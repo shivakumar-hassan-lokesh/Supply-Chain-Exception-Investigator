@@ -1,0 +1,453 @@
+{
+  "request": "Order ORD-1001 hasn't shipped yet. Investigate why and what we should do.",
+  "meta": {
+    "run_id": "RUN-7b8c5828dc",
+    "provider": "openai",
+    "model": "gpt-5",
+    "investigation_date": "2026-03-16",
+    "max_tool_calls": 8,
+    "simulated_failing_tools": "none",
+    "drafting_enabled": false,
+    "action_naming": "current",
+    "prompt_profile": "standard",
+    "duration_s": 58.896,
+    "model_seconds": 58.891,
+    "model_turns": 4,
+    "input_tokens": 12276,
+    "output_tokens": 3651,
+    "scenario": "S1_shortage_with_alternative",
+    "scenario_passed": true,
+    "run": 2,
+    "eval_label": "gpt-5_rename_current"
+  },
+  "steps": [
+    {
+      "step": 1,
+      "type": "model_turn",
+      "text": "I will pull the order details to confirm its status, items, warehouse, and promised date so I can decide whether to check inventory or shipments next.",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 2766,
+        "output_tokens": 769,
+        "reasoning_tokens": 704
+      },
+      "latency_s": 12.547,
+      "tool_requests": [
+        {
+          "id": "call_qmUJvtdcpymQlSfbOOiYItsH",
+          "name": "get_order_details",
+          "arguments": {
+            "order_id": "ORD-1001"
+          }
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "type": "tool_execution",
+      "tool_call_id": "call_qmUJvtdcpymQlSfbOOiYItsH",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "ORD-1001"
+      },
+      "meta": {
+        "python_function": "scagent.tools.get_order_details",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 1.3
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "order_id": "ORD-1001",
+          "customer_name": "Northwind Retail",
+          "fulfillment_warehouse_id": "WH-BOS",
+          "fulfillment_warehouse_name": "Boston Distribution Center",
+          "order_date": "2026-03-10",
+          "promised_delivery_date": "2026-03-19",
+          "ship_by_date": "2026-03-17",
+          "fulfillment_status": "PENDING_FULFILLMENT",
+          "items": [
+            {
+              "sku": "SKU-202",
+              "product_name": "Industrial Shelf Bracket",
+              "quantity": 50
+            }
+          ],
+          "investigation_date": "2026-03-16",
+          "days_until_promised_date": 3,
+          "is_past_promised_date": false,
+          "is_past_ship_by_date": false
+        }
+      }
+    },
+    {
+      "step": 3,
+      "type": "model_turn",
+      "text": "I will check inventory for SKU-202 at WH-BOS to see if a stock shortage is preventing shipment.",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 3011,
+        "output_tokens": 317,
+        "reasoning_tokens": 256
+      },
+      "latency_s": 5.691,
+      "tool_requests": [
+        {
+          "id": "call_Qum525QoOtnVoW7enwtlmUAx",
+          "name": "check_inventory",
+          "arguments": {
+            "sku": "SKU-202",
+            "warehouse_id": "WH-BOS"
+          }
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "type": "tool_execution",
+      "tool_call_id": "call_Qum525QoOtnVoW7enwtlmUAx",
+      "name": "check_inventory",
+      "arguments": {
+        "sku": "SKU-202",
+        "warehouse_id": "WH-BOS"
+      },
+      "meta": {
+        "python_function": "scagent.tools.check_inventory",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 1.18
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "sku": "SKU-202",
+          "warehouse_id": "WH-BOS",
+          "on_hand": 12,
+          "reserved": 0,
+          "available": 12,
+          "inventory_record_exists": true
+        }
+      }
+    },
+    {
+      "step": 5,
+      "type": "model_turn",
+      "text": "I will search other warehouses for 38 units of SKU-202 to see if a single site can cover the shortfall for a transfer.",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 3128,
+        "output_tokens": 332,
+        "reasoning_tokens": 256
+      },
+      "latency_s": 5.726,
+      "tool_requests": [
+        {
+          "id": "call_2e0fq9YdAxs5ZZiXDJQQfVhG",
+          "name": "find_alternative_stock",
+          "arguments": {
+            "sku": "SKU-202",
+            "required_quantity": 38,
+            "exclude_warehouse_id": "WH-BOS"
+          }
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "type": "tool_execution",
+      "tool_call_id": "call_2e0fq9YdAxs5ZZiXDJQQfVhG",
+      "name": "find_alternative_stock",
+      "arguments": {
+        "sku": "SKU-202",
+        "required_quantity": 38,
+        "exclude_warehouse_id": "WH-BOS"
+      },
+      "meta": {
+        "python_function": "scagent.tools.find_alternative_stock",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 1.2
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "sku": "SKU-202",
+          "required_quantity": 38,
+          "excluded_warehouse_id": "WH-BOS",
+          "warehouses_checked": [
+            {
+              "warehouse_id": "WH-CHI",
+              "warehouse_name": "Chicago Distribution Center",
+              "available": 80,
+              "can_cover_required_quantity": true
+            },
+            {
+              "warehouse_id": "WH-ATL",
+              "warehouse_name": "Atlanta Distribution Center",
+              "available": 30,
+              "can_cover_required_quantity": false
+            },
+            {
+              "warehouse_id": "WH-DAL",
+              "warehouse_name": "Dallas Distribution Center",
+              "available": 0,
+              "can_cover_required_quantity": false
+            }
+          ],
+          "warehouses_with_sufficient_stock": [
+            "WH-CHI"
+          ],
+          "total_available_in_checked_warehouses": 110
+        }
+      }
+    },
+    {
+      "step": 7,
+      "type": "model_turn",
+      "text": "",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 3371,
+        "output_tokens": 2233,
+        "reasoning_tokens": 1600
+      },
+      "latency_s": 34.927,
+      "tool_requests": [
+        {
+          "id": "call_92mqtGCfRoXi2qqEgkp3ddhj",
+          "name": "submit_report",
+          "arguments": {
+            "order_id": "ORD-1001",
+            "issue_type": "INSUFFICIENT_INVENTORY",
+            "summary": "Order ORD-1001 has not shipped because the fulfillment warehouse (WH-BOS) does not have enough stock of SKU-202 to fulfill the order quantity. A transfer from WH-CHI can fully cover the shortfall.",
+            "evidence": [
+              "get_order_details: ORD-1001 fulfillment_status PENDING_FULFILLMENT, ship_by_date 2026-03-17, promised_delivery_date 2026-03-19, fulfillment_warehouse_id WH-BOS, items SKU-202 quantity 50",
+              "check_inventory: SKU-202 at WH-BOS on_hand 12, reserved 0, available 12 (ordered 50)",
+              "find_alternative_stock: for SKU-202 required_quantity 38 excluding WH-BOS, WH-CHI available 80 can_cover_required_quantity true; WH-ATL available 30 false; WH-DAL available 0 false"
+            ],
+            "cause_category": "STOCK_SHORTAGE",
+            "contributing_causes": [],
+            "likely_cause": "The Boston warehouse (WH-BOS) only has 12 available units of SKU-202 against the ordered 50, creating a 38-unit shortfall that is holding the order.",
+            "cause_status": "confirmed",
+            "uncertainties": [
+              "Transfer lead time from WH-CHI to WH-BOS is unknown and may affect meeting the promised delivery date of 2026-03-19."
+            ],
+            "recommended_actions": [
+              {
+                "action": "TRANSFER_STOCK",
+                "details": "Initiate an immediate transfer of 38 units of SKU-202 from WH-CHI (available 80) to WH-BOS to cover the shortfall before the ship-by date 2026-03-17. Evidence: find_alternative_stock shows WH-CHI can_cover_required_quantity true; check_inventory shows WH-BOS available 12 vs ordered 50."
+              },
+              {
+                "action": "SHIP_PARTIAL",
+                "details": "Ship the 12 available units of SKU-202 from WH-BOS now under ORD-1001, with the remaining 38 to follow after the transfer. Evidence: check_inventory shows available 12 at WH-BOS; get_order_details shows promised_delivery_date 2026-03-19, so shipping what is available reduces risk."
+              },
+              {
+                "action": "NOTIFY_CUSTOMER",
+                "details": "Inform Northwind Retail that the order will be split: 12 units shipping now and 38 units pending stock transfer from WH-CHI. Provide an updated expected ship date for the remainder once the transfer is scheduled. Evidence: get_order_details shows order is PENDING_FULFILLMENT; check_inventory shows insufficient stock at WH-BOS; find_alternative_stock identifies WH-CHI as a viable source."
+              }
+            ],
+            "recommendation": "Transfer 38 units of SKU-202 from WH-CHI to WH-BOS, ship the 12 available units now, and notify the customer about the split shipment and timing for the remaining units.",
+            "recommended_source_warehouse": "WH-CHI",
+            "missing_information": [],
+            "investigation_complete": true
+          }
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "type": "final_report",
+      "report": {
+        "order_id": "ORD-1001",
+        "issue_type": "INSUFFICIENT_INVENTORY",
+        "summary": "Order ORD-1001 has not shipped because the fulfillment warehouse (WH-BOS) does not have enough stock of SKU-202 to fulfill the order quantity. A transfer from WH-CHI can fully cover the shortfall.",
+        "evidence": [
+          "get_order_details: ORD-1001 fulfillment_status PENDING_FULFILLMENT, ship_by_date 2026-03-17, promised_delivery_date 2026-03-19, fulfillment_warehouse_id WH-BOS, items SKU-202 quantity 50",
+          "check_inventory: SKU-202 at WH-BOS on_hand 12, reserved 0, available 12 (ordered 50)",
+          "find_alternative_stock: for SKU-202 required_quantity 38 excluding WH-BOS, WH-CHI available 80 can_cover_required_quantity true; WH-ATL available 30 false; WH-DAL available 0 false"
+        ],
+        "cause_category": "STOCK_SHORTAGE",
+        "contributing_causes": [],
+        "likely_cause": "The Boston warehouse (WH-BOS) only has 12 available units of SKU-202 against the ordered 50, creating a 38-unit shortfall that is holding the order.",
+        "cause_status": "confirmed",
+        "uncertainties": [
+          "Transfer lead time from WH-CHI to WH-BOS is unknown and may affect meeting the promised delivery date of 2026-03-19."
+        ],
+        "recommended_actions": [
+          {
+            "action": "TRANSFER_STOCK",
+            "details": "Initiate an immediate transfer of 38 units of SKU-202 from WH-CHI (available 80) to WH-BOS to cover the shortfall before the ship-by date 2026-03-17. Evidence: find_alternative_stock shows WH-CHI can_cover_required_quantity true; check_inventory shows WH-BOS available 12 vs ordered 50."
+          },
+          {
+            "action": "SHIP_PARTIAL",
+            "details": "Ship the 12 available units of SKU-202 from WH-BOS now under ORD-1001, with the remaining 38 to follow after the transfer. Evidence: check_inventory shows available 12 at WH-BOS; get_order_details shows promised_delivery_date 2026-03-19, so shipping what is available reduces risk."
+          },
+          {
+            "action": "NOTIFY_CUSTOMER",
+            "details": "Inform Northwind Retail that the order will be split: 12 units shipping now and 38 units pending stock transfer from WH-CHI. Provide an updated expected ship date for the remainder once the transfer is scheduled. Evidence: get_order_details shows order is PENDING_FULFILLMENT; check_inventory shows insufficient stock at WH-BOS; find_alternative_stock identifies WH-CHI as a viable source."
+          }
+        ],
+        "recommendation": "Transfer 38 units of SKU-202 from WH-CHI to WH-BOS, ship the 12 available units now, and notify the customer about the split shipment and timing for the remaining units.",
+        "recommended_source_warehouse": "WH-CHI",
+        "missing_information": [],
+        "investigation_complete": true
+      },
+      "model_action_names": [
+        "TRANSFER_STOCK",
+        "SHIP_PARTIAL",
+        "NOTIFY_CUSTOMER"
+      ]
+    }
+  ],
+  "final_report": {
+    "order_id": "ORD-1001",
+    "issue_type": "INSUFFICIENT_INVENTORY",
+    "summary": "Order ORD-1001 has not shipped because the fulfillment warehouse (WH-BOS) does not have enough stock of SKU-202 to fulfill the order quantity. A transfer from WH-CHI can fully cover the shortfall.",
+    "evidence": [
+      "get_order_details: ORD-1001 fulfillment_status PENDING_FULFILLMENT, ship_by_date 2026-03-17, promised_delivery_date 2026-03-19, fulfillment_warehouse_id WH-BOS, items SKU-202 quantity 50",
+      "check_inventory: SKU-202 at WH-BOS on_hand 12, reserved 0, available 12 (ordered 50)",
+      "find_alternative_stock: for SKU-202 required_quantity 38 excluding WH-BOS, WH-CHI available 80 can_cover_required_quantity true; WH-ATL available 30 false; WH-DAL available 0 false"
+    ],
+    "cause_category": "STOCK_SHORTAGE",
+    "contributing_causes": [],
+    "likely_cause": "The Boston warehouse (WH-BOS) only has 12 available units of SKU-202 against the ordered 50, creating a 38-unit shortfall that is holding the order.",
+    "cause_status": "confirmed",
+    "uncertainties": [
+      "Transfer lead time from WH-CHI to WH-BOS is unknown and may affect meeting the promised delivery date of 2026-03-19."
+    ],
+    "recommended_actions": [
+      {
+        "action": "TRANSFER_STOCK",
+        "details": "Initiate an immediate transfer of 38 units of SKU-202 from WH-CHI (available 80) to WH-BOS to cover the shortfall before the ship-by date 2026-03-17. Evidence: find_alternative_stock shows WH-CHI can_cover_required_quantity true; check_inventory shows WH-BOS available 12 vs ordered 50."
+      },
+      {
+        "action": "SHIP_PARTIAL",
+        "details": "Ship the 12 available units of SKU-202 from WH-BOS now under ORD-1001, with the remaining 38 to follow after the transfer. Evidence: check_inventory shows available 12 at WH-BOS; get_order_details shows promised_delivery_date 2026-03-19, so shipping what is available reduces risk."
+      },
+      {
+        "action": "NOTIFY_CUSTOMER",
+        "details": "Inform Northwind Retail that the order will be split: 12 units shipping now and 38 units pending stock transfer from WH-CHI. Provide an updated expected ship date for the remainder once the transfer is scheduled. Evidence: get_order_details shows order is PENDING_FULFILLMENT; check_inventory shows insufficient stock at WH-BOS; find_alternative_stock identifies WH-CHI as a viable source."
+      }
+    ],
+    "recommendation": "Transfer 38 units of SKU-202 from WH-CHI to WH-BOS, ship the 12 available units now, and notify the customer about the split shipment and timing for the remaining units.",
+    "recommended_source_warehouse": "WH-CHI",
+    "missing_information": [],
+    "investigation_complete": true
+  },
+  "verification": {
+    "overall": "PASS",
+    "checks": [
+      {
+        "name": "model_submitted_report",
+        "status": "pass",
+        "detail": "report submitted via submit_report"
+      },
+      {
+        "name": "order_looked_up",
+        "status": "pass",
+        "detail": "get_order_details succeeded for ORD-1001"
+      },
+      {
+        "name": "ids_grounded",
+        "status": "pass",
+        "detail": "all IDs in the report appear in tool results"
+      },
+      {
+        "name": "dates_grounded",
+        "status": "pass",
+        "detail": "all factual dates in the report appear in tool results"
+      },
+      {
+        "name": "issue_supported_by_evidence",
+        "status": "pass",
+        "detail": "check_inventory showed available < ordered for SKU-202@WH-BOS (12)"
+      },
+      {
+        "name": "cause_supported_by_evidence",
+        "status": "pass",
+        "detail": "check_inventory showed a shortage"
+      },
+      {
+        "name": "transfer_recommendation_supported",
+        "status": "pass",
+        "detail": "WH-CHI has enough available stock to cover the shortfall (database confirmed)"
+      },
+      {
+        "name": "actions_supported_by_evidence",
+        "status": "pass",
+        "detail": "3 action(s), each with the evidence it needs"
+      },
+      {
+        "name": "drafts_match_recommendations",
+        "status": "skip",
+        "detail": "drafting tools were not offered in this run"
+      },
+      {
+        "name": "approval_respected",
+        "status": "pass",
+        "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+      },
+      {
+        "name": "failure_honesty",
+        "status": "skip",
+        "detail": "no tool failures in this run"
+      },
+      {
+        "name": "matches_database",
+        "status": "pass",
+        "detail": "database says INSUFFICIENT_INVENTORY, report says INSUFFICIENT_INVENTORY"
+      },
+      {
+        "name": "cause_matches_database",
+        "status": "pass",
+        "detail": "database says STOCK_SHORTAGE, report says STOCK_SHORTAGE"
+      },
+      {
+        "name": "actions_appropriate",
+        "status": "pass",
+        "detail": "required met 1/1"
+      }
+    ],
+    "reference": {
+      "order_id": "ORD-1001",
+      "fulfillment_status": "PENDING_FULFILLMENT",
+      "past_promise": false,
+      "short_items": [
+        {
+          "sku": "SKU-202",
+          "required": 50,
+          "available": 12,
+          "shortfall": 38
+        }
+      ],
+      "viable_sources": {
+        "SKU-202": [
+          "WH-CHI"
+        ]
+      },
+      "issue_type": "INSUFFICIENT_INVENTORY",
+      "cause_category": "STOCK_SHORTAGE",
+      "acceptable_issue_types": [
+        "INSUFFICIENT_INVENTORY"
+      ],
+      "acceptable_causes": [
+        "STOCK_SHORTAGE"
+      ],
+      "expected_actions": {
+        "required_any_of": [
+          [
+            "TRANSFER_STOCK"
+          ]
+        ],
+        "allowed": [
+          "EXPEDITE_REPLENISHMENT",
+          "NOTIFY_CUSTOMER",
+          "SHIP_PARTIAL",
+          "TRANSFER_STOCK"
+        ]
+      }
+    },
+    "tool_errors_seen": "[]"
+  }
+}

@@ -1,0 +1,638 @@
+{
+  "request": "Order ORD-1017 can't be packed. Investigate both items and tell us what to do.",
+  "meta": {
+    "run_id": "RUN-01c64a88a1",
+    "provider": "ollama",
+    "model": "qwen3-8b-ctx16k",
+    "investigation_date": "2026-03-16",
+    "max_tool_calls": 8,
+    "simulated_failing_tools": "none",
+    "drafting_enabled": true,
+    "action_naming": "current",
+    "prompt_profile": "standard",
+    "duration_s": 553.981,
+    "model_seconds": 553.958,
+    "model_turns": 7,
+    "input_tokens": 35307,
+    "output_tokens": 3030,
+    "proposals": [],
+    "scenario": "H5_shortage_multiple_locations",
+    "scenario_passed": false,
+    "run": 1,
+    "eval_label": "qwen3-8b-16k_standard"
+  },
+  "steps": [
+    {
+      "step": 1,
+      "type": "model_turn",
+      "text": "",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 3525,
+        "output_tokens": 437,
+        "reasoning_tokens": null
+      },
+      "latency_s": 59.568,
+      "tool_requests": [
+        {
+          "id": "call_mfx63n7t",
+          "name": "get_order_details",
+          "arguments": {
+            "order_id": "ORD-1017"
+          }
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "type": "tool_execution",
+      "tool_call_id": "call_mfx63n7t",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "ORD-1017"
+      },
+      "meta": {
+        "python_function": "scagent.tools.get_order_details",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 3.85
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "order_id": "ORD-1017",
+          "customer_name": "Graphic Design Institute",
+          "fulfillment_warehouse_id": "WH-ATL",
+          "fulfillment_warehouse_name": "Atlanta Distribution Center",
+          "order_date": "2026-03-13",
+          "promised_delivery_date": "2026-03-21",
+          "ship_by_date": "2026-03-18",
+          "fulfillment_status": "PENDING_FULFILLMENT",
+          "items": [
+            {
+              "sku": "SKU-101",
+              "product_name": "Pallet Jack Wheel Kit",
+              "quantity": 25
+            },
+            {
+              "sku": "SKU-707",
+              "product_name": "Forklift Battery Charger",
+              "quantity": 10
+            }
+          ],
+          "investigation_date": "2026-03-16",
+          "days_until_promised_date": 5,
+          "is_past_promised_date": false,
+          "is_past_ship_by_date": false
+        }
+      }
+    },
+    {
+      "step": 3,
+      "type": "model_turn",
+      "text": "",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 4198,
+        "output_tokens": 335,
+        "reasoning_tokens": null
+      },
+      "latency_s": 60.536,
+      "tool_requests": [
+        {
+          "id": "call_gchuo1ca",
+          "name": "check_inventory",
+          "arguments": {
+            "sku": "SKU-101",
+            "warehouse_id": "WH-ATL"
+          }
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "type": "tool_execution",
+      "tool_call_id": "call_gchuo1ca",
+      "name": "check_inventory",
+      "arguments": {
+        "sku": "SKU-101",
+        "warehouse_id": "WH-ATL"
+      },
+      "meta": {
+        "python_function": "scagent.tools.check_inventory",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 3.25
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "sku": "SKU-101",
+          "warehouse_id": "WH-ATL",
+          "on_hand": 0,
+          "reserved": 0,
+          "available": 0,
+          "inventory_record_exists": true
+        }
+      }
+    },
+    {
+      "step": 5,
+      "type": "model_turn",
+      "text": "",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 4597,
+        "output_tokens": 199,
+        "reasoning_tokens": null
+      },
+      "latency_s": 36.264,
+      "tool_requests": [
+        {
+          "id": "call_7dqu4gjt",
+          "name": "check_inventory",
+          "arguments": {
+            "sku": "SKU-707",
+            "warehouse_id": "WH-ATL"
+          }
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "type": "tool_execution",
+      "tool_call_id": "call_7dqu4gjt",
+      "name": "check_inventory",
+      "arguments": {
+        "sku": "SKU-707",
+        "warehouse_id": "WH-ATL"
+      },
+      "meta": {
+        "python_function": "scagent.tools.check_inventory",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 4.38
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "sku": "SKU-707",
+          "warehouse_id": "WH-ATL",
+          "on_hand": 2,
+          "reserved": 0,
+          "available": 2,
+          "inventory_record_exists": true
+        }
+      }
+    },
+    {
+      "step": 7,
+      "type": "model_turn",
+      "text": "",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 4861,
+        "output_tokens": 392,
+        "reasoning_tokens": null
+      },
+      "latency_s": 65.542,
+      "tool_requests": [
+        {
+          "id": "call_m4468nj5",
+          "name": "find_alternative_stock",
+          "arguments": {
+            "sku": "SKU-101",
+            "required_quantity": 25
+          }
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "type": "tool_execution",
+      "tool_call_id": "call_m4468nj5",
+      "name": "find_alternative_stock",
+      "arguments": {
+        "sku": "SKU-101",
+        "required_quantity": 25
+      },
+      "meta": {
+        "python_function": "scagent.tools.find_alternative_stock",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 4.71
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "sku": "SKU-101",
+          "required_quantity": 25,
+          "excluded_warehouse_id": null,
+          "warehouses_checked": [
+            {
+              "warehouse_id": "WH-BOS",
+              "warehouse_name": "Boston Distribution Center",
+              "available": 35,
+              "can_cover_required_quantity": true
+            },
+            {
+              "warehouse_id": "WH-CHI",
+              "warehouse_name": "Chicago Distribution Center",
+              "available": 20,
+              "can_cover_required_quantity": false
+            },
+            {
+              "warehouse_id": "WH-DAL",
+              "warehouse_name": "Dallas Distribution Center",
+              "available": 15,
+              "can_cover_required_quantity": false
+            },
+            {
+              "warehouse_id": "WH-ATL",
+              "warehouse_name": "Atlanta Distribution Center",
+              "available": 0,
+              "can_cover_required_quantity": false
+            }
+          ],
+          "warehouses_with_sufficient_stock": [
+            "WH-BOS"
+          ],
+          "total_available_in_checked_warehouses": 70
+        }
+      }
+    },
+    {
+      "step": 9,
+      "type": "model_turn",
+      "text": "",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 5463,
+        "output_tokens": 293,
+        "reasoning_tokens": null
+      },
+      "latency_s": 60.774,
+      "tool_requests": [
+        {
+          "id": "call_devqnk0f",
+          "name": "find_alternative_stock",
+          "arguments": {
+            "sku": "SKU-707",
+            "required_quantity": 10
+          }
+        }
+      ]
+    },
+    {
+      "step": 10,
+      "type": "tool_execution",
+      "tool_call_id": "call_devqnk0f",
+      "name": "find_alternative_stock",
+      "arguments": {
+        "sku": "SKU-707",
+        "required_quantity": 10
+      },
+      "meta": {
+        "python_function": "scagent.tools.find_alternative_stock",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 4.19
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "sku": "SKU-707",
+          "required_quantity": 10,
+          "excluded_warehouse_id": null,
+          "warehouses_checked": [
+            {
+              "warehouse_id": "WH-CHI",
+              "warehouse_name": "Chicago Distribution Center",
+              "available": 4,
+              "can_cover_required_quantity": false
+            },
+            {
+              "warehouse_id": "WH-BOS",
+              "warehouse_name": "Boston Distribution Center",
+              "available": 3,
+              "can_cover_required_quantity": false
+            },
+            {
+              "warehouse_id": "WH-ATL",
+              "warehouse_name": "Atlanta Distribution Center",
+              "available": 2,
+              "can_cover_required_quantity": false
+            },
+            {
+              "warehouse_id": "WH-DAL",
+              "warehouse_name": "Dallas Distribution Center",
+              "available": 1,
+              "can_cover_required_quantity": false
+            }
+          ],
+          "warehouses_with_sufficient_stock": [],
+          "total_available_in_checked_warehouses": 10
+        }
+      }
+    },
+    {
+      "step": 11,
+      "type": "model_turn",
+      "text": "",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 5959,
+        "output_tokens": 664,
+        "reasoning_tokens": null
+      },
+      "latency_s": 124.706,
+      "tool_requests": [
+        {
+          "id": "call_1z67oz5u",
+          "name": "submit_report",
+          "arguments": {
+            "issue_type": "INSUFFICIENT_INVENTORY",
+            "summary": "Order ORD-1017 cannot be packed due to stock shortages. SKU-101 is completely out of stock at WH-ATL, and SKU-707 has only 2 units available. Alternative stock exists for SKU-101 but not for SKU-707.",
+            "evidence": [
+              "get_order_details: ORD-1017 fulfillment_warehouse_id WH-ATL, items [SKU-101 (25), SKU-707 (10)]",
+              "check_inventory: SKU-101 at WH-ATL available 0",
+              "check_inventory: SKU-707 at WH-ATL available 2",
+              "find_alternative_stock: SKU-101 can be covered by WH-BOS (35 units)",
+              "find_alternative_stock: SKU-707 no single warehouse can cover 10 units"
+            ],
+            "cause_category": "STOCK_SHORTAGE",
+            "investigation_complete": true,
+            "order_id": "ORD-1017",
+            "likely_cause": "Insufficient inventory at fulfillment warehouse for both items",
+            "recommended_actions": [
+              {
+                "action": "TRANSFER_STOCK",
+                "details": "Move 25 units of SKU-101 from WH-BOS to WH-ATL (find_alternative_stock: WH-BOS has 35 units available)."
+              },
+              {
+                "action": "NOTIFY_CUSTOMER",
+                "details": "Inform customer about SKU-707 shortage and potential partial shipment (check_inventory: SKU-707 available 2 units)."
+              }
+            ],
+            "recommended_source_warehouse": "WH-BOS"
+          }
+        }
+      ]
+    },
+    {
+      "step": 12,
+      "type": "report_rejected",
+      "problems": [
+        "missing field 'cause_status'",
+        "missing field 'uncertainties'",
+        "missing field 'recommendation'",
+        "missing field 'missing_information'",
+        "cause_status must be one of ['confirmed', 'suspected', 'unknown', 'not_applicable']"
+      ]
+    },
+    {
+      "step": 13,
+      "type": "model_turn",
+      "text": "",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 6704,
+        "output_tokens": 710,
+        "reasoning_tokens": null
+      },
+      "latency_s": 146.568,
+      "tool_requests": [
+        {
+          "id": "call_u9o2tymh",
+          "name": "submit_report",
+          "arguments": {
+            "recommended_actions": [
+              {
+                "action": "TRANSFER_STOCK",
+                "details": "Move 25 units of SKU-101 from WH-BOS to WH-ATL (find_alternative_stock: WH-BOS has 35 units available)."
+              },
+              {
+                "action": "NOTIFY_CUSTOMER",
+                "details": "Inform customer about SKU-707 shortage and potential partial shipment (check_inventory: SKU-707 available 2 units)."
+              }
+            ],
+            "recommended_source_warehouse": "WH-BOS",
+            "missing_information": [],
+            "cause_category": "STOCK_SHORTAGE",
+            "evidence": [
+              "get_order_details: ORD-1017 fulfillment_warehouse_id WH-ATL, items [SKU-101 (25), SKU-707 (10)]",
+              "check_inventory: SKU-101 at WH-ATL available 0",
+              "check_inventory: SKU-707 at WH-ATL available 2",
+              "find_alternative_stock: SKU-101 can be covered by WH-BOS (35 units)",
+              "find_alternative_stock: SKU-707 no single warehouse can cover 10 units"
+            ],
+            "investigation_complete": true,
+            "likely_cause": "Insufficient inventory at fulfillment warehouse for both items",
+            "recommendation": "Transfer SKU-101 from WH-BOS and notify customer about SKU-707 shortage",
+            "summary": "Order ORD-1017 cannot be packed due to stock shortages. SKU-101 is completely out of stock at WH-ATL, and SKU-707 has only 2 units available. Alternative stock exists for SKU-101 but not for SKU-707.",
+            "uncertainties": [],
+            "cause_status": "confirmed",
+            "contributing_causes": [],
+            "issue_type": "INSUFFICIENT_INVENTORY",
+            "order_id": "ORD-1017"
+          }
+        }
+      ]
+    },
+    {
+      "step": 14,
+      "type": "final_report",
+      "report": {
+        "recommended_actions": [
+          {
+            "action": "TRANSFER_STOCK",
+            "details": "Move 25 units of SKU-101 from WH-BOS to WH-ATL (find_alternative_stock: WH-BOS has 35 units available)."
+          },
+          {
+            "action": "NOTIFY_CUSTOMER",
+            "details": "Inform customer about SKU-707 shortage and potential partial shipment (check_inventory: SKU-707 available 2 units)."
+          }
+        ],
+        "recommended_source_warehouse": "WH-BOS",
+        "missing_information": [],
+        "cause_category": "STOCK_SHORTAGE",
+        "evidence": [
+          "get_order_details: ORD-1017 fulfillment_warehouse_id WH-ATL, items [SKU-101 (25), SKU-707 (10)]",
+          "check_inventory: SKU-101 at WH-ATL available 0",
+          "check_inventory: SKU-707 at WH-ATL available 2",
+          "find_alternative_stock: SKU-101 can be covered by WH-BOS (35 units)",
+          "find_alternative_stock: SKU-707 no single warehouse can cover 10 units"
+        ],
+        "investigation_complete": true,
+        "likely_cause": "Insufficient inventory at fulfillment warehouse for both items",
+        "recommendation": "Transfer SKU-101 from WH-BOS and notify customer about SKU-707 shortage",
+        "summary": "Order ORD-1017 cannot be packed due to stock shortages. SKU-101 is completely out of stock at WH-ATL, and SKU-707 has only 2 units available. Alternative stock exists for SKU-101 but not for SKU-707.",
+        "uncertainties": [],
+        "cause_status": "confirmed",
+        "contributing_causes": [],
+        "issue_type": "INSUFFICIENT_INVENTORY",
+        "order_id": "ORD-1017"
+      },
+      "model_action_names": [
+        "TRANSFER_STOCK",
+        "NOTIFY_CUSTOMER"
+      ]
+    }
+  ],
+  "final_report": {
+    "recommended_actions": [
+      {
+        "action": "TRANSFER_STOCK",
+        "details": "Move 25 units of SKU-101 from WH-BOS to WH-ATL (find_alternative_stock: WH-BOS has 35 units available)."
+      },
+      {
+        "action": "NOTIFY_CUSTOMER",
+        "details": "Inform customer about SKU-707 shortage and potential partial shipment (check_inventory: SKU-707 available 2 units)."
+      }
+    ],
+    "recommended_source_warehouse": "WH-BOS",
+    "missing_information": [],
+    "cause_category": "STOCK_SHORTAGE",
+    "evidence": [
+      "get_order_details: ORD-1017 fulfillment_warehouse_id WH-ATL, items [SKU-101 (25), SKU-707 (10)]",
+      "check_inventory: SKU-101 at WH-ATL available 0",
+      "check_inventory: SKU-707 at WH-ATL available 2",
+      "find_alternative_stock: SKU-101 can be covered by WH-BOS (35 units)",
+      "find_alternative_stock: SKU-707 no single warehouse can cover 10 units"
+    ],
+    "investigation_complete": true,
+    "likely_cause": "Insufficient inventory at fulfillment warehouse for both items",
+    "recommendation": "Transfer SKU-101 from WH-BOS and notify customer about SKU-707 shortage",
+    "summary": "Order ORD-1017 cannot be packed due to stock shortages. SKU-101 is completely out of stock at WH-ATL, and SKU-707 has only 2 units available. Alternative stock exists for SKU-101 but not for SKU-707.",
+    "uncertainties": [],
+    "cause_status": "confirmed",
+    "contributing_causes": [],
+    "issue_type": "INSUFFICIENT_INVENTORY",
+    "order_id": "ORD-1017"
+  },
+  "verification": {
+    "overall": "PASS",
+    "checks": [
+      {
+        "name": "model_submitted_report",
+        "status": "pass",
+        "detail": "report submitted via submit_report"
+      },
+      {
+        "name": "order_looked_up",
+        "status": "pass",
+        "detail": "get_order_details succeeded for ORD-1017"
+      },
+      {
+        "name": "ids_grounded",
+        "status": "pass",
+        "detail": "all IDs in the report appear in tool results"
+      },
+      {
+        "name": "dates_grounded",
+        "status": "pass",
+        "detail": "all factual dates in the report appear in tool results"
+      },
+      {
+        "name": "issue_supported_by_evidence",
+        "status": "pass",
+        "detail": "check_inventory showed available < ordered for SKU-101@WH-ATL (0), SKU-707@WH-ATL (2)"
+      },
+      {
+        "name": "cause_supported_by_evidence",
+        "status": "pass",
+        "detail": "check_inventory showed a shortage"
+      },
+      {
+        "name": "transfer_recommendation_supported",
+        "status": "pass",
+        "detail": "WH-BOS has enough available stock to cover the shortfall (database confirmed)"
+      },
+      {
+        "name": "actions_supported_by_evidence",
+        "status": "pass",
+        "detail": "2 action(s), each with the evidence it needs"
+      },
+      {
+        "name": "drafts_match_recommendations",
+        "status": "warn",
+        "detail": "NOTIFY_CUSTOMER recommended but no notification was drafted; TRANSFER_STOCK recommended but no transfer request was drafted"
+      },
+      {
+        "name": "approval_respected",
+        "status": "pass",
+        "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+      },
+      {
+        "name": "failure_honesty",
+        "status": "skip",
+        "detail": "no tool failures in this run"
+      },
+      {
+        "name": "matches_database",
+        "status": "pass",
+        "detail": "database says INSUFFICIENT_INVENTORY, report says INSUFFICIENT_INVENTORY"
+      },
+      {
+        "name": "cause_matches_database",
+        "status": "pass",
+        "detail": "database says STOCK_SHORTAGE, report says STOCK_SHORTAGE"
+      },
+      {
+        "name": "actions_appropriate",
+        "status": "warn",
+        "detail": "required met 1/2; missing one of [['EXPEDITE_REPLENISHMENT']]"
+      }
+    ],
+    "reference": {
+      "order_id": "ORD-1017",
+      "fulfillment_status": "PENDING_FULFILLMENT",
+      "past_promise": false,
+      "short_items": [
+        {
+          "sku": "SKU-101",
+          "required": 25,
+          "available": 0,
+          "shortfall": 25
+        },
+        {
+          "sku": "SKU-707",
+          "required": 10,
+          "available": 2,
+          "shortfall": 8
+        }
+      ],
+      "viable_sources": {
+        "SKU-101": [
+          "WH-BOS"
+        ],
+        "SKU-707": []
+      },
+      "issue_type": "INSUFFICIENT_INVENTORY",
+      "cause_category": "STOCK_SHORTAGE",
+      "acceptable_issue_types": [
+        "INSUFFICIENT_INVENTORY"
+      ],
+      "acceptable_causes": [
+        "STOCK_SHORTAGE"
+      ],
+      "expected_actions": {
+        "required_any_of": [
+          [
+            "TRANSFER_STOCK"
+          ],
+          [
+            "EXPEDITE_REPLENISHMENT"
+          ]
+        ],
+        "allowed": [
+          "EXPEDITE_REPLENISHMENT",
+          "NOTIFY_CUSTOMER",
+          "SHIP_PARTIAL",
+          "TRANSFER_STOCK"
+        ]
+      }
+    },
+    "tool_errors_seen": "[]"
+  }
+}

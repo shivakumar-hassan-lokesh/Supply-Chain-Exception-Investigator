@@ -5,6 +5,10 @@ __pycache__/
 data/supply_chain.db
 traces/*
 !traces/examples/
+!traces/evals/
+traces/evals/logs/
+traces/evals/**/actions.db
+data/actions.db
 .pytest_cache/
 dist/
 .DS_Store

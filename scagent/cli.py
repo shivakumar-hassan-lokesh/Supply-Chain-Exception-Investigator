@@ -6,6 +6,16 @@
     python -m scagent tool get_order_details '{"order_id": "ORD-1003"}'
     python -m scagent scenarios [--only S1_shortage_with_alternative]
     python -m scagent truth ORD-1003
+
+Final project:
+    python -m scagent evaluate --label gpt5 --provider openai --model gpt-5 --repeat 2 --workers 4
+    python -m scagent compare traces/evals/gpt5 traces/evals/qwen --out docs/results/MODEL_COMPARISON.md
+    python -m scagent actions list [--status PENDING_APPROVAL]
+    python -m scagent actions show ACT-1A2B3C4D
+    python -m scagent actions approve ACT-1A2B3C4D --by "Jane Doe" [--note "..."]
+    python -m scagent actions reject  ACT-1A2B3C4D --by "Jane Doe" --note "wrong ETA"
+    python -m scagent actions execute ACT-1A2B3C4D --by "Jane Doe"
+    python -m scagent actions audit [--proposal ACT-1A2B3C4D]
 """
 from __future__ import annotations
 
@@ -13,6 +23,7 @@ import argparse
 import json
 import sys
 from dataclasses import replace
+from pathlib import Path
 
 from .config import load_config
 from .db import init_db
@@ -137,6 +148,105 @@ def cmd_scenarios(args) -> int:
     return 0 if passed == len(outcomes) else 1
 
 
+def cmd_evaluate(args) -> int:
+    from .evaluate import run_evaluation, select_scenarios
+
+    overrides = {k: v for k, v in {"provider": args.provider, "model": args.model,
+                                   "action_naming": args.naming, "prompt_profile": args.profile,
+                                   "max_tool_calls": args.max_tool_calls}.items() if v}
+    if args.provider and not args.model:
+        from .config import DEFAULT_MODELS
+        overrides["model"] = DEFAULT_MODELS.get(args.provider, "")
+    cfg = load_config(**overrides)
+    if args.no_drafting:
+        cfg = replace(cfg, enable_drafting=False)
+    scenarios = select_scenarios(args.set, args.only)
+    if not scenarios:
+        print("No scenarios selected.", file=sys.stderr)
+        return 2
+    label = args.label or f"{cfg.model.replace(':', '-')}_{cfg.action_naming}_{cfg.prompt_profile}"
+    print(f"Evaluating {len(scenarios)} scenario(s) x {args.repeat} with {cfg.provider}/{cfg.model} "
+          f"(naming={cfg.action_naming}, profile={cfg.prompt_profile}, drafting={cfg.enable_drafting}, "
+          f"workers={args.workers}) -> traces/evals/{label}/")
+    summary = run_evaluation(cfg, label, scenarios, repeat=args.repeat, workers=args.workers)
+    from .scenarios import format_metrics
+    print(format_metrics(summary["metrics"]) if summary["metrics"] else "no scored runs")
+    return 0
+
+
+def cmd_rescore(args) -> int:
+    from .evaluate import rescore_evaluation
+
+    cfg = load_config()
+    for folder in args.evals:
+        rescore_evaluation(Path(folder), cfg)
+    return 0
+
+
+def cmd_compare(args) -> int:
+    from .reporting import write_comparison
+
+    path = write_comparison([Path(d) for d in args.evals], Path(args.out), title=args.title)
+    print(f"Comparison written to {path}")
+    return 0
+
+
+def cmd_rename_report(args) -> int:
+    from .reporting import write_rename_report
+
+    path = write_rename_report(Path(args.before), Path(args.after), Path(args.out),
+                               historical=Path(args.historical) if args.historical else None)
+    print(f"Rename report written to {path}")
+    return 0
+
+
+def cmd_actions(args) -> int:
+    """Human side of the approval workflow. The agent has no access to any of this."""
+    from .approvals import ActionStore, ApprovalError
+    from .execution import execute_approved
+
+    cfg = load_config()
+    store = ActionStore(cfg.actions_db_path)
+    try:
+        if args.action_cmd == "list":
+            rows = store.list(status=args.status)
+            if not rows:
+                print("No proposals.")
+            for r in rows:
+                print(f"{r['proposal_id']}  {r['status']:<16} {r['kind']:<22} {r['order_id']}  "
+                      f"{r['created_at']}  by {r['proposed_by']}")
+        elif args.action_cmd == "show":
+            r = store.get(args.proposal_id)
+            if not r:
+                print(f"No proposal {args.proposal_id}", file=sys.stderr)
+                return 1
+            print(json.dumps(r, indent=2))
+        elif args.action_cmd == "approve":
+            r = store.get(args.proposal_id)
+            if r and not args.yes:
+                print(json.dumps(r["payload"], indent=2))
+                if input(f"Approve {args.proposal_id} exactly as shown above? [y/N] ").strip().lower() != "y":
+                    print("Not approved.")
+                    return 1
+            r = store.approve(args.proposal_id, args.by, args.note or "",
+                              seen_sha256=r["payload_sha256"] if r else None)
+            print(f"{r['proposal_id']} is now {r['status']} (by {r['decided_by']}). It has NOT been executed yet.")
+        elif args.action_cmd == "reject":
+            r = store.reject(args.proposal_id, args.by, args.note or "")
+            print(f"{r['proposal_id']} is now {r['status']} (by {r['decided_by']}).")
+        elif args.action_cmd == "execute":
+            r = execute_approved(store, args.proposal_id, args.by)
+            print(f"{r['proposal_id']} is now {r['status']}: {r['execution_result']['effect']}")
+        elif args.action_cmd == "audit":
+            for e in reversed(store.audit_log(args.proposal)):
+                print(f"#{e['entry_id']:<4} {e['at']}  {e['event']:<18} {e['proposal_id'] or '-':<13} "
+                      f"by {e['actor']}  {json.dumps(e['details'])[:160]}")
+    except ApprovalError as exc:
+        print(f"Refused: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def cmd_web(args) -> int:
     from .web import run_server
 
@@ -176,6 +286,52 @@ def main(argv=None) -> int:
     web.add_argument("--port", type=int, default=8000)
     web.add_argument("--open", action="store_true", help="open the page in your browser")
     web.set_defaults(func=cmd_web)
+
+    ev = sub.add_parser("evaluate", help="run a labelled evaluation (final project: all metrics, parallel)")
+    ev.add_argument("--label", help="folder name under traces/evals/")
+    ev.add_argument("--provider", choices=["openai", "anthropic", "ollama"])
+    ev.add_argument("--model")
+    ev.add_argument("--set", default="all", choices=["all", "original", "hard"])
+    ev.add_argument("--only", nargs="*")
+    ev.add_argument("--repeat", type=int, default=1)
+    ev.add_argument("--workers", type=int, default=1, help="parallel runs (keep 1 for a local model)")
+    ev.add_argument("--naming", choices=["current", "legacy"], help="name of the do-nothing action shown to the model")
+    ev.add_argument("--profile", choices=["standard", "assisted"], help="prompt profile")
+    ev.add_argument("--no-drafting", action="store_true", help="do not offer the drafting tools")
+    ev.add_argument("--max-tool-calls", type=int)
+    ev.set_defaults(func=cmd_evaluate)
+
+    rs = sub.add_parser("rescore", help="re-score saved evaluation traces with the current scoring code (no model calls)")
+    rs.add_argument("evals", nargs="+")
+    rs.set_defaults(func=cmd_rescore)
+
+    cp = sub.add_parser("compare", help="write a comparison report (tables + SVG charts) from evaluation folders")
+    cp.add_argument("evals", nargs="+")
+    cp.add_argument("--out", default="docs/results/MODEL_COMPARISON.md")
+    cp.add_argument("--title", default="Model comparison")
+    cp.set_defaults(func=cmd_compare)
+
+    rr = sub.add_parser("rename-report", help="before/after report for the NO_ACTION_MONITOR rename")
+    rr.add_argument("--before", required=True, help="evaluation folder run with --naming legacy")
+    rr.add_argument("--after", required=True, help="evaluation folder run with --naming current")
+    rr.add_argument("--historical", help="optional: the original evaluation 1 summary.json")
+    rr.add_argument("--out", default="docs/results/RENAME_REMEASURE.md")
+    rr.set_defaults(func=cmd_rename_report)
+
+    ac = sub.add_parser("actions", help="review, approve, reject and execute drafted actions (human only)")
+    asub = ac.add_subparsers(dest="action_cmd", required=True)
+    al = asub.add_parser("list"); al.add_argument("--status")  # noqa: E702
+    ash = asub.add_parser("show"); ash.add_argument("proposal_id")  # noqa: E702
+    for name in ("approve", "reject", "execute"):
+        x = asub.add_parser(name)
+        x.add_argument("proposal_id")
+        x.add_argument("--by", required=True, help="your name (the agent can never approve)")
+        if name != "execute":
+            x.add_argument("--note")
+        if name == "approve":
+            x.add_argument("--yes", action="store_true", help="skip the confirmation prompt")
+    aa = asub.add_parser("audit"); aa.add_argument("--proposal")  # noqa: E702
+    ac.set_defaults(func=cmd_actions)
 
     tr = sub.add_parser("truth", help="show the database reference assessment for an order")
     tr.add_argument("order_id")

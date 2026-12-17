@@ -26,7 +26,7 @@ def test_index_and_meta(client):
     meta = client.get("/api/meta").get_json()
     assert {t["name"] for t in meta["tools"]} == {"get_order_details", "get_shipment_status", "check_inventory",
                                                    "find_alternative_stock", "get_carrier_alerts"}
-    assert len(meta["examples"]) == 13 and meta["access_code_required"] is False
+    assert len(meta["examples"]) == 22 and meta["access_code_required"] is False
 
 
 def test_investigate_streams_steps_then_report(client):
@@ -60,7 +60,7 @@ def test_input_validation(client, body, msg):
 
 def test_data_and_truth(client):
     data = client.get("/api/data").get_json()
-    assert len(data["orders"]) == 12 and any(s["shipment_id"] == "SHP-5003" for s in data["shipments"])
+    assert len(data["orders"]) == 19 and any(s["shipment_id"] == "SHP-5003" for s in data["shipments"])
     assert client.get("/api/truth/ORD-1001").get_json()["issue_type"] == "INSUFFICIENT_INVENTORY"
 
 
@@ -126,3 +126,50 @@ def test_history_and_replay(client):
 @pytest.mark.parametrize("bad", ["../.env", "../../README.md", "/etc/passwd", "scenarios/summary.json", ""])
 def test_trace_endpoint_blocks_path_traversal(client, bad):
     assert client.get("/api/trace", query_string={"id": bad}).status_code == 404
+
+
+# ---------------------------------------------------------------- human approval endpoints
+from fakes import with_drafting  # noqa: E402
+
+
+@pytest.fixture()
+def dclient(cfg):
+    app = create_app(cfg, provider_factory=lambda c: ScriptedProvider(with_drafting(reactive_policy)), access_code="")
+    return app.test_client()
+
+
+def test_investigation_drafts_appear_pending(dclient):
+    done = events(dclient.post("/api/investigate", json={"request": "Order ORD-1012 still hasn't shipped."}))[-1]
+    kinds = {p["kind"] for p in done["proposals"]}
+    assert kinds == {"CUSTOMER_NOTIFICATION", "STOCK_TRANSFER_REQUEST"}
+    listing = dclient.get("/api/actions?status=PENDING_APPROVAL").get_json()
+    assert listing["counts"]["PENDING_APPROVAL"] == 2
+
+
+def test_approve_reject_execute_flow(dclient):
+    events(dclient.post("/api/investigate", json={"request": "Order ORD-1012 still hasn't shipped."}))
+    props = dclient.get("/api/actions").get_json()["proposals"]
+    a, b = props[0], props[1]
+    # execute before approval is refused with 403 and audited
+    r = dclient.post(f"/api/actions/{a['proposal_id']}/execute", json={"actor": "Jane Doe"})
+    assert r.status_code == 403
+    # a name is required to approve
+    assert dclient.post(f"/api/actions/{a['proposal_id']}/approve", json={"approver": ""}).status_code == 409
+    r = dclient.post(f"/api/actions/{a['proposal_id']}/approve",
+                     json={"approver": "Jane Doe", "seen_sha256": a["payload_sha256"]})
+    assert r.status_code == 200 and r.get_json()["proposal"]["status"] == "APPROVED"
+    r = dclient.post(f"/api/actions/{a['proposal_id']}/execute", json={"actor": "Jane Doe"})
+    assert r.get_json()["proposal"]["status"] == "EXECUTED"
+    assert dclient.post(f"/api/actions/{b['proposal_id']}/reject",
+                        json={"approver": "Jane Doe", "note": "not needed"}).status_code == 200
+    assert dclient.post(f"/api/actions/{b['proposal_id']}/execute", json={"actor": "Jane Doe"}).status_code == 403
+    audit = [e["event"] for e in dclient.get("/api/audit").get_json()["entries"]]
+    for ev in ("PROPOSED", "APPROVED", "REJECTED", "EXECUTED", "EXECUTION_BLOCKED", "DECISION_BLOCKED"):
+        assert ev in audit
+    box = dclient.get("/api/outbox").get_json()
+    assert len(box["notifications"]) + len(box["transfer_requests"]) == 1
+    detail = dclient.get(f"/api/actions/{a['proposal_id']}").get_json()
+    evs = [e["event"] for e in detail["audit"]]
+    if evs[0] != "PROPOSED":
+        evs.reverse()
+    assert evs == ["PROPOSED", "EXECUTION_BLOCKED", "DECISION_BLOCKED", "APPROVED", "EXECUTED"]

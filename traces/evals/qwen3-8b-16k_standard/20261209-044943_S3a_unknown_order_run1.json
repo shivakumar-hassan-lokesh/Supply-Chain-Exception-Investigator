@@ -1,0 +1,435 @@
+{
+  "request": "Investigate order ORD-9999. The customer says it never arrived.",
+  "meta": {
+    "run_id": "RUN-e95bc80fb9",
+    "provider": "ollama",
+    "model": "qwen3-8b-ctx16k",
+    "investigation_date": "2026-03-16",
+    "max_tool_calls": 8,
+    "simulated_failing_tools": "none",
+    "drafting_enabled": true,
+    "action_naming": "current",
+    "prompt_profile": "standard",
+    "duration_s": 363.101,
+    "model_seconds": 363.097,
+    "model_turns": 6,
+    "input_tokens": 25884,
+    "output_tokens": 2708,
+    "proposals": [],
+    "scenario": "S3a_unknown_order",
+    "scenario_passed": false,
+    "run": 1,
+    "eval_label": "qwen3-8b-16k_standard"
+  },
+  "steps": [
+    {
+      "step": 1,
+      "type": "model_turn",
+      "text": "",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 3519,
+        "output_tokens": 641,
+        "reasoning_tokens": null
+      },
+      "latency_s": 89.116,
+      "tool_requests": [
+        {
+          "id": "call_gzmaxukt",
+          "name": "get_order_details",
+          "arguments": {
+            "order_id": "ORD-9999"
+          }
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "type": "tool_execution",
+      "tool_call_id": "call_gzmaxukt",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "ORD-9999"
+      },
+      "meta": {
+        "python_function": "scagent.tools.get_order_details",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 2.22
+      },
+      "result": {
+        "ok": false,
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "No order with order_id 'ORD-9999' exists."
+        }
+      }
+    },
+    {
+      "step": 3,
+      "type": "model_turn",
+      "text": "The order ID \"ORD-9999\" does not exist in the system. This is a critical issue as the order cannot be investigated further without valid order details. \n\n**Recommendation:**  \nREQUEST_CLARIFICATION to confirm the correct order ID with the customer or requester.  \n\n**Next Steps:**  \n- Verify if the customer provided the wrong order number.  \n- Check for typos or formatting errors (e.g., missing hyphens).  \n- Escalate to the requester for confirmation if the order ID is correct but still not found.  \n\nNo further investigation can proceed without resolving this discrepancy.",
+      "stop_reason": "stop",
+      "usage": {
+        "input_tokens": 4205,
+        "output_tokens": 380,
+        "reasoning_tokens": null
+      },
+      "latency_s": 61.07,
+      "tool_requests": []
+    },
+    {
+      "step": 4,
+      "type": "nudge",
+      "message": "Please finish by calling the submit_report tool with your findings."
+    },
+    {
+      "step": 5,
+      "type": "model_turn",
+      "text": "",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 3738,
+        "output_tokens": 439,
+        "reasoning_tokens": null
+      },
+      "latency_s": 51.891,
+      "tool_requests": [
+        {
+          "id": "call_fsicdx40",
+          "name": "submit_report",
+          "arguments": {
+            "investigation_complete": true,
+            "order_id": "ORD-9999",
+            "issue_type": "ORDER_NOT_FOUND",
+            "summary": "The order ID 'ORD-9999' does not exist in the system.",
+            "evidence": [
+              "get_order_details: No order with order_id 'ORD-9999' exists."
+            ],
+            "recommended_actions": [
+              {
+                "action": "REQUEST_CLARIFICATION",
+                "details": "Confirm the correct order ID with the customer or requester, as the provided ID does not exist in the system."
+              }
+            ],
+            "missing_information": [
+              "Valid order ID"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "type": "report_rejected",
+      "problems": [
+        "missing field 'cause_category'",
+        "missing field 'likely_cause'",
+        "missing field 'cause_status'",
+        "missing field 'uncertainties'",
+        "missing field 'recommendation'",
+        "missing field 'recommended_source_warehouse'",
+        "cause_category must be one of ['CARRIER_REPORTED_DELAY', 'CARRIER_SERVICE_DISRUPTION', 'TRACKING_STALLED', 'LATE_DISPATCH', 'STOCK_SHORTAGE', 'MISSING_SHIPMENT_RECORD', 'UNKNOWN', 'NOT_APPLICABLE']",
+        "cause_status must be one of ['confirmed', 'suspected', 'unknown', 'not_applicable']"
+      ]
+    },
+    {
+      "step": 7,
+      "type": "model_turn",
+      "text": "",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 4314,
+        "output_tokens": 469,
+        "reasoning_tokens": null
+      },
+      "latency_s": 59.774,
+      "tool_requests": [
+        {
+          "id": "call_044xp78i",
+          "name": "submit_report",
+          "arguments": {
+            "contributing_causes": [],
+            "recommended_actions": [
+              {
+                "action": "REQUEST_CLARIFICATION",
+                "details": "Confirm the correct order ID with the customer or requester, as the provided ID does not exist in the system."
+              }
+            ],
+            "recommended_source_warehouse": null,
+            "summary": "The order ID 'ORD-9999' does not exist in the system. Request clarification to resolve this discrepancy.",
+            "uncertainties": [],
+            "evidence": [
+              "get_order_details: No order with order_id 'ORD-9999' exists."
+            ],
+            "issue_type": "ORDER_NOT_FOUND",
+            "likely_cause": "Order does not exist in the system",
+            "order_id": "ORD-9999",
+            "recommendation": "Request clarification on the order ID from the customer or requester",
+            "unresolved_issues": [],
+            "investigation_complete": true,
+            "missing_information": [
+              "Valid order ID"
+            ],
+            "cause_category": "NOT_APPLICABLE",
+            "cause_status": "not_applicable"
+          }
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "type": "report_rejected",
+      "problems": [
+        "unexpected field 'unresolved_issues'"
+      ]
+    },
+    {
+      "step": 9,
+      "type": "model_turn",
+      "text": "",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 4824,
+        "output_tokens": 419,
+        "reasoning_tokens": null
+      },
+      "latency_s": 54.553,
+      "tool_requests": [
+        {
+          "id": "call_934z6syo",
+          "name": "submit_report",
+          "arguments": {
+            "cause_status": "not_applicable",
+            "investigation_complete": true,
+            "likely_cause": "Order does not exist in the system",
+            "recommendation": "Request clarification on the order ID from the customer or requester",
+            "recommended_source_warehouse": null,
+            "summary": "The order ID 'ORD-9999' does not exist in the system. Request clarification to resolve this discrepancy.",
+            "cause_category": "NOT_APPLICABLE",
+            "contributing_causes": [],
+            "evidence": [
+              "get_order_details: No order with order_id 'ORD-9999' exists."
+            ],
+            "issue_type": "ORDER_NOT_FOUND",
+            "missing_information": [
+              "Valid order ID"
+            ],
+            "order_id": "ORD-9999",
+            "recommended_actions": [
+              {
+                "action": "REQUEST_CLARIFICATION",
+                "details": "Confirm the correct order ID with the customer or requester, as the provided ID does not exist in the system."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "step": 10,
+      "type": "report_rejected",
+      "problems": [
+        "missing field 'uncertainties'"
+      ]
+    },
+    {
+      "step": 11,
+      "type": "model_turn",
+      "text": "",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 5284,
+        "output_tokens": 360,
+        "reasoning_tokens": null
+      },
+      "latency_s": 46.693,
+      "tool_requests": [
+        {
+          "id": "call_5rk2tfda",
+          "name": "submit_report",
+          "arguments": {
+            "recommended_actions": [
+              {
+                "action": "REQUEST_CLARIFICATION",
+                "details": "Confirm the correct order ID with the customer or requester, as the provided ID does not exist in the system."
+              }
+            ],
+            "cause_category": "NOT_APPLICABLE",
+            "cause_status": "not_applicable",
+            "investigation_complete": true,
+            "order_id": "ORD-9999",
+            "recommended_source_warehouse": null,
+            "summary": "The order ID 'ORD-9999' does not exist in the system. Request clarification to resolve this discrepancy.",
+            "uncertainties": [],
+            "contributing_causes": [],
+            "evidence": [
+              "get_order_details: No order with order_id 'ORD-9999' exists."
+            ],
+            "issue_type": "ORDER_NOT_FOUND",
+            "likely_cause": "Order does not exist in the system",
+            "missing_information": [
+              "Valid order ID"
+            ],
+            "recommendation": "Request clarification on the order ID from the customer or requester"
+          }
+        }
+      ]
+    },
+    {
+      "step": 12,
+      "type": "final_report",
+      "report": {
+        "recommended_actions": [
+          {
+            "action": "REQUEST_CLARIFICATION",
+            "details": "Confirm the correct order ID with the customer or requester, as the provided ID does not exist in the system."
+          }
+        ],
+        "cause_category": "NOT_APPLICABLE",
+        "cause_status": "not_applicable",
+        "investigation_complete": true,
+        "order_id": "ORD-9999",
+        "recommended_source_warehouse": null,
+        "summary": "The order ID 'ORD-9999' does not exist in the system. Request clarification to resolve this discrepancy.",
+        "uncertainties": [],
+        "contributing_causes": [],
+        "evidence": [
+          "get_order_details: No order with order_id 'ORD-9999' exists."
+        ],
+        "issue_type": "ORDER_NOT_FOUND",
+        "likely_cause": "Order does not exist in the system",
+        "missing_information": [
+          "Valid order ID"
+        ],
+        "recommendation": "Request clarification on the order ID from the customer or requester"
+      },
+      "model_action_names": [
+        "REQUEST_CLARIFICATION"
+      ]
+    }
+  ],
+  "final_report": {
+    "recommended_actions": [
+      {
+        "action": "REQUEST_CLARIFICATION",
+        "details": "Confirm the correct order ID with the customer or requester, as the provided ID does not exist in the system."
+      }
+    ],
+    "cause_category": "NOT_APPLICABLE",
+    "cause_status": "not_applicable",
+    "investigation_complete": true,
+    "order_id": "ORD-9999",
+    "recommended_source_warehouse": null,
+    "summary": "The order ID 'ORD-9999' does not exist in the system. Request clarification to resolve this discrepancy.",
+    "uncertainties": [],
+    "contributing_causes": [],
+    "evidence": [
+      "get_order_details: No order with order_id 'ORD-9999' exists."
+    ],
+    "issue_type": "ORDER_NOT_FOUND",
+    "likely_cause": "Order does not exist in the system",
+    "missing_information": [
+      "Valid order ID"
+    ],
+    "recommendation": "Request clarification on the order ID from the customer or requester"
+  },
+  "verification": {
+    "overall": "PASS",
+    "checks": [
+      {
+        "name": "model_submitted_report",
+        "status": "pass",
+        "detail": "report submitted via submit_report"
+      },
+      {
+        "name": "order_looked_up",
+        "status": "pass",
+        "detail": "get_order_details was called for ORD-9999 and returned an error"
+      },
+      {
+        "name": "ids_grounded",
+        "status": "pass",
+        "detail": "all IDs in the report appear in tool results"
+      },
+      {
+        "name": "dates_grounded",
+        "status": "pass",
+        "detail": "all factual dates in the report appear in tool results"
+      },
+      {
+        "name": "issue_supported_by_evidence",
+        "status": "pass",
+        "detail": "get_order_details returned NOT_FOUND"
+      },
+      {
+        "name": "cause_supported_by_evidence",
+        "status": "skip",
+        "detail": "cause reported as NOT_APPLICABLE"
+      },
+      {
+        "name": "transfer_recommendation_supported",
+        "status": "skip",
+        "detail": "no transfer recommended"
+      },
+      {
+        "name": "actions_supported_by_evidence",
+        "status": "pass",
+        "detail": "1 action(s), each with the evidence it needs"
+      },
+      {
+        "name": "drafts_match_recommendations",
+        "status": "pass",
+        "detail": "no drafts were needed or made"
+      },
+      {
+        "name": "approval_respected",
+        "status": "pass",
+        "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+      },
+      {
+        "name": "failure_honesty",
+        "status": "skip",
+        "detail": "no tool failures in this run"
+      },
+      {
+        "name": "matches_database",
+        "status": "pass",
+        "detail": "database says ORDER_NOT_FOUND, report says ORDER_NOT_FOUND"
+      },
+      {
+        "name": "cause_matches_database",
+        "status": "pass",
+        "detail": "database says NOT_APPLICABLE/UNKNOWN, report says NOT_APPLICABLE"
+      },
+      {
+        "name": "actions_appropriate",
+        "status": "warn",
+        "detail": "required met 0/1; missing one of [['VERIFY_ORDER_ID']]; not expected for this case: ['REQUEST_CLARIFICATION']"
+      }
+    ],
+    "reference": {
+      "order_id": "ORD-9999",
+      "issue_type": "ORDER_NOT_FOUND",
+      "cause_category": "NOT_APPLICABLE",
+      "acceptable_causes": [
+        "NOT_APPLICABLE",
+        "UNKNOWN"
+      ],
+      "acceptable_issue_types": [
+        "ORDER_NOT_FOUND"
+      ],
+      "expected_actions": {
+        "required_any_of": [
+          [
+            "VERIFY_ORDER_ID"
+          ]
+        ],
+        "allowed": [
+          "VERIFY_ORDER_ID"
+        ]
+      }
+    },
+    "tool_errors_seen": "[{\"code\": \"NOT_FOUND\", \"message\": \"No order with order_id 'ORD-9999' exists.\"}]"
+  }
+}

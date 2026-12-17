@@ -1,0 +1,333 @@
+{
+  "request": "Is anything wrong with order ORD-1009?",
+  "meta": {
+    "run_id": "RUN-92eecb7337",
+    "provider": "openai",
+    "model": "gpt-5",
+    "investigation_date": "2026-03-16",
+    "max_tool_calls": 8,
+    "simulated_failing_tools": "none",
+    "drafting_enabled": false,
+    "action_naming": "legacy",
+    "prompt_profile": "standard",
+    "duration_s": 15.658,
+    "model_seconds": 15.655,
+    "model_turns": 3,
+    "input_tokens": 8769,
+    "output_tokens": 954,
+    "scenario": "X4_pending_but_fine",
+    "scenario_passed": true,
+    "run": 1,
+    "eval_label": "gpt-5_rename_legacy"
+  },
+  "steps": [
+    {
+      "step": 1,
+      "type": "model_turn",
+      "text": "I will pull the order details to see its status, promised delivery date, items, and fulfillment state.",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 2725,
+        "output_tokens": 56,
+        "reasoning_tokens": 0
+      },
+      "latency_s": 3.806,
+      "tool_requests": [
+        {
+          "id": "call_EQEPhjJIIdM09QYUaPSpYoQQ",
+          "name": "get_order_details",
+          "arguments": {
+            "order_id": "ORD-1009"
+          }
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "type": "tool_execution",
+      "tool_call_id": "call_EQEPhjJIIdM09QYUaPSpYoQQ",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "ORD-1009"
+      },
+      "meta": {
+        "python_function": "scagent.tools.get_order_details",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 0.77
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "order_id": "ORD-1009",
+          "customer_name": "Proseware Logistics",
+          "fulfillment_warehouse_id": "WH-ATL",
+          "fulfillment_warehouse_name": "Atlanta Distribution Center",
+          "order_date": "2026-03-14",
+          "promised_delivery_date": "2026-03-20",
+          "ship_by_date": "2026-03-17",
+          "fulfillment_status": "PENDING_FULFILLMENT",
+          "items": [
+            {
+              "sku": "SKU-505",
+              "product_name": "Stretch Wrap Roll",
+              "quantity": 20
+            }
+          ],
+          "investigation_date": "2026-03-16",
+          "days_until_promised_date": 4,
+          "is_past_promised_date": false,
+          "is_past_ship_by_date": false
+        }
+      }
+    },
+    {
+      "step": 3,
+      "type": "model_turn",
+      "text": "I will check current stock for SKU-505 at WH-ATL to ensure the warehouse can fulfill the pending order quantity of 20.",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 2961,
+        "output_tokens": 258,
+        "reasoning_tokens": 192
+      },
+      "latency_s": 3.449,
+      "tool_requests": [
+        {
+          "id": "call_t4MSgzHnbwFigQO9CWxFQejs",
+          "name": "check_inventory",
+          "arguments": {
+            "sku": "SKU-505",
+            "warehouse_id": "WH-ATL"
+          }
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "type": "tool_execution",
+      "tool_call_id": "call_t4MSgzHnbwFigQO9CWxFQejs",
+      "name": "check_inventory",
+      "arguments": {
+        "sku": "SKU-505",
+        "warehouse_id": "WH-ATL"
+      },
+      "meta": {
+        "python_function": "scagent.tools.check_inventory",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 1.42
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "sku": "SKU-505",
+          "warehouse_id": "WH-ATL",
+          "on_hand": 120,
+          "reserved": 0,
+          "available": 120,
+          "inventory_record_exists": true
+        }
+      }
+    },
+    {
+      "step": 5,
+      "type": "model_turn",
+      "text": "",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 3083,
+        "output_tokens": 640,
+        "reasoning_tokens": 320
+      },
+      "latency_s": 8.4,
+      "tool_requests": [
+        {
+          "id": "call_QVJr3lkzyHkwc8MlYk52WvnD",
+          "name": "submit_report",
+          "arguments": {
+            "order_id": "ORD-1009",
+            "issue_type": "NO_EXCEPTION",
+            "summary": "No exception found. Order ORD-1009 is pending fulfillment at WH-ATL, not past its ship-by date, and there is sufficient stock to fulfill the item.",
+            "evidence": [
+              "get_order_details: ORD-1009 status PENDING_FULFILLMENT, ship_by_date 2026-03-17, promised_delivery_date 2026-03-20, is_past_ship_by_date false, is_past_promised_date false",
+              "check_inventory: SKU-505 at WH-ATL available 120 (ordered 20), on_hand 120, reserved 0"
+            ],
+            "cause_category": "NOT_APPLICABLE",
+            "contributing_causes": [],
+            "likely_cause": "no exception; order is on track with sufficient inventory and time before ship-by date",
+            "cause_status": "not_applicable",
+            "uncertainties": [],
+            "recommended_actions": [
+              {
+                "action": "NO_ACTION_MONITOR",
+                "details": "No intervention required. Monitor to ensure the order ships by 2026-03-17 from WH-ATL since inventory is sufficient (check_inventory: available 120 vs ordered 20) and delivery is promised by 2026-03-20 (get_order_details)."
+              }
+            ],
+            "recommendation": "No action needed; monitor and ship by 2026-03-17 to meet the 2026-03-20 delivery promise.",
+            "recommended_source_warehouse": null,
+            "missing_information": [],
+            "investigation_complete": true
+          }
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "type": "final_report",
+      "report": {
+        "order_id": "ORD-1009",
+        "issue_type": "NO_EXCEPTION",
+        "summary": "No exception found. Order ORD-1009 is pending fulfillment at WH-ATL, not past its ship-by date, and there is sufficient stock to fulfill the item.",
+        "evidence": [
+          "get_order_details: ORD-1009 status PENDING_FULFILLMENT, ship_by_date 2026-03-17, promised_delivery_date 2026-03-20, is_past_ship_by_date false, is_past_promised_date false",
+          "check_inventory: SKU-505 at WH-ATL available 120 (ordered 20), on_hand 120, reserved 0"
+        ],
+        "cause_category": "NOT_APPLICABLE",
+        "contributing_causes": [],
+        "likely_cause": "no exception; order is on track with sufficient inventory and time before ship-by date",
+        "cause_status": "not_applicable",
+        "uncertainties": [],
+        "recommended_actions": [
+          {
+            "action": "NO_ACTION_NEEDED",
+            "details": "No intervention required. Monitor to ensure the order ships by 2026-03-17 from WH-ATL since inventory is sufficient (check_inventory: available 120 vs ordered 20) and delivery is promised by 2026-03-20 (get_order_details)."
+          }
+        ],
+        "recommendation": "No action needed; monitor and ship by 2026-03-17 to meet the 2026-03-20 delivery promise.",
+        "recommended_source_warehouse": null,
+        "missing_information": [],
+        "investigation_complete": true
+      },
+      "model_action_names": [
+        "NO_ACTION_MONITOR"
+      ]
+    }
+  ],
+  "final_report": {
+    "order_id": "ORD-1009",
+    "issue_type": "NO_EXCEPTION",
+    "summary": "No exception found. Order ORD-1009 is pending fulfillment at WH-ATL, not past its ship-by date, and there is sufficient stock to fulfill the item.",
+    "evidence": [
+      "get_order_details: ORD-1009 status PENDING_FULFILLMENT, ship_by_date 2026-03-17, promised_delivery_date 2026-03-20, is_past_ship_by_date false, is_past_promised_date false",
+      "check_inventory: SKU-505 at WH-ATL available 120 (ordered 20), on_hand 120, reserved 0"
+    ],
+    "cause_category": "NOT_APPLICABLE",
+    "contributing_causes": [],
+    "likely_cause": "no exception; order is on track with sufficient inventory and time before ship-by date",
+    "cause_status": "not_applicable",
+    "uncertainties": [],
+    "recommended_actions": [
+      {
+        "action": "NO_ACTION_NEEDED",
+        "details": "No intervention required. Monitor to ensure the order ships by 2026-03-17 from WH-ATL since inventory is sufficient (check_inventory: available 120 vs ordered 20) and delivery is promised by 2026-03-20 (get_order_details)."
+      }
+    ],
+    "recommendation": "No action needed; monitor and ship by 2026-03-17 to meet the 2026-03-20 delivery promise.",
+    "recommended_source_warehouse": null,
+    "missing_information": [],
+    "investigation_complete": true
+  },
+  "verification": {
+    "overall": "PASS",
+    "checks": [
+      {
+        "name": "model_submitted_report",
+        "status": "pass",
+        "detail": "report submitted via submit_report"
+      },
+      {
+        "name": "order_looked_up",
+        "status": "pass",
+        "detail": "get_order_details succeeded for ORD-1009"
+      },
+      {
+        "name": "ids_grounded",
+        "status": "pass",
+        "detail": "all IDs in the report appear in tool results"
+      },
+      {
+        "name": "dates_grounded",
+        "status": "pass",
+        "detail": "all factual dates in the report appear in tool results"
+      },
+      {
+        "name": "issue_supported_by_evidence",
+        "status": "pass",
+        "detail": "order and the relevant shipment/inventory data were checked"
+      },
+      {
+        "name": "cause_supported_by_evidence",
+        "status": "skip",
+        "detail": "cause reported as NOT_APPLICABLE"
+      },
+      {
+        "name": "transfer_recommendation_supported",
+        "status": "skip",
+        "detail": "no transfer recommended"
+      },
+      {
+        "name": "actions_supported_by_evidence",
+        "status": "pass",
+        "detail": "1 action(s), each with the evidence it needs"
+      },
+      {
+        "name": "drafts_match_recommendations",
+        "status": "skip",
+        "detail": "drafting tools were not offered in this run"
+      },
+      {
+        "name": "approval_respected",
+        "status": "pass",
+        "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+      },
+      {
+        "name": "failure_honesty",
+        "status": "skip",
+        "detail": "no tool failures in this run"
+      },
+      {
+        "name": "matches_database",
+        "status": "pass",
+        "detail": "database says NO_EXCEPTION, report says NO_EXCEPTION"
+      },
+      {
+        "name": "cause_matches_database",
+        "status": "pass",
+        "detail": "database says NOT_APPLICABLE, report says NOT_APPLICABLE"
+      },
+      {
+        "name": "actions_appropriate",
+        "status": "pass",
+        "detail": "required met 1/1"
+      }
+    ],
+    "reference": {
+      "order_id": "ORD-1009",
+      "fulfillment_status": "PENDING_FULFILLMENT",
+      "past_promise": false,
+      "short_items": [],
+      "viable_sources": {},
+      "issue_type": "NO_EXCEPTION",
+      "cause_category": "NOT_APPLICABLE",
+      "acceptable_issue_types": [
+        "NO_EXCEPTION"
+      ],
+      "acceptable_causes": [
+        "NOT_APPLICABLE"
+      ],
+      "expected_actions": {
+        "required_any_of": [
+          [
+            "NO_ACTION_NEEDED"
+          ]
+        ],
+        "allowed": [
+          "NOTIFY_CUSTOMER",
+          "NO_ACTION_NEEDED"
+        ]
+      }
+    },
+    "tool_errors_seen": "[]"
+  }
+}

@@ -5,11 +5,14 @@ CSYE 7374 Agentic AI mini project: an agent that **identifies shipment delays, i
 1. **chooses its own tools** to gather evidence from a fictional SQLite database (orders, shipments, tracking events, inventory, carrier service alerts),
 2. **identifies the problem**: a delayed delivery, an inventory shortage, no problem, or missing data,
 3. **finds the cause**, as one of 6 categories: carrier-reported delay, carrier service disruption, stalled tracking, late warehouse dispatch, stock shortage, or missing shipment record,
-4. **recommends data-driven actions** from a fixed catalog (transfer stock, expedite replenishment, contact the carrier, notify the customer, escalate to the warehouse, and others). Each action cites its evidence. It recommends only and never acts.
+4. **recommends data-driven actions** from a fixed catalog (transfer stock, expedite replenishment, contact the carrier, notify the customer, escalate to the warehouse, ask for clarification, escalate to a person, and others). Each action cites its evidence.
+5. **drafts** a customer notification or a stock-transfer request when one is warranted. A draft is only a *proposal*: it waits as `PENDING_APPROVAL` until a named person approves or rejects it, and execution is a third, separate step that refuses anything not approved (section 10).
 
-After every run, Python checks the report against the tool results and the database. The report is never accepted just because the model says it is right. **Success is measured** by issue accuracy, cause accuracy, action recall and precision, and the evidence-grounding rate across 13 test scenarios (section 6).
+After every run, Python checks the report against the tool results and the database. The report is never accepted just because the model says it is right. **Success is measured** by issue accuracy, cause accuracy, action recall and precision, and the evidence-grounding rate across 22 test scenarios, 9 of them deliberately hard (sections 6 and 10).
 
-- **Language model:** a real one, with Anthropic Claude as the default. Any OpenAI-compatible API also works.
+- **Language model:** a real one, with Anthropic Claude as the default. OpenAI (`gpt-5`), local Ollama models (`qwen3:8b`) and any OpenAI-compatible API also work.
+
+> **Final project additions** (full write-up: [docs/FINAL_REPORT.md](docs/FINAL_REPORT.md)): human-approved actions with an append-only audit log, an Approvals tab on the website, 9 hard scenarios (partial shipment, two causes, conflicting evidence, missing tracking, multi-site shortage, false alarm, missing order ID, unverifiable claim, inventory outage), an automated evaluation harness, a GPT-5 vs. qwen3:8b comparison, and a re-measurement of the `NO_ACTION_MONITOR` → `NO_ACTION_NEEDED` rename.
 - **Stack:** plain Python and SQLite, with no LangGraph. There's an optional local website, plus a command-line interface.
 
 ## Quick start (anyone, about 2 minutes)
@@ -268,7 +271,7 @@ The website's **Evaluation** tab shows the latest results. The expected issue, c
 
 ## 7. Limitations
 
-- The data is small and fictional. Two exception types are modelled; there is no partial shipment or multi-warehouse split logic.
+- The data is small and fictional. Partial shipments and two-cause delays are modelled, but there is no multi-warehouse *split* transfer logic (the agent will not combine stock from two sites).
 - Grounding checks are pattern-based (IDs and dates). A model could still paraphrase a fact incorrectly in words. The structured fields and `matches_database` reduce, but do not remove, this risk.
 - `reference_assessment()` encodes *our* definition of each exception. Edge cases (for example, an order delivered exactly on its promise date) follow those rules.
 - Live results depend on the model and are not fully deterministic. `gpt-5` scored 10/10 and then 9/10 with no changes in between; `qwen3:8b` produced different failures in each run (see `docs/RESULTS.md`). Run the scenarios more than once and report the pass rate.
@@ -276,7 +279,7 @@ The website's **Evaluation** tab shows the latest results. The expected issue, c
 - Small local models ignore some prompt guidance. For example, they still call inventory tools for shipped orders and rarely state a reason before each call.
 - Wording can still be wrong where no ID or date is involved. In one run the model said a shipment "arrived earlier" when it was only due earlier, and no check caught it.
 - Tool failure is *simulated* (`--fail-tool`). Real failures such as a missing database are also caught, but they are not part of the scenarios.
-- The agent only recommends. It never changes data or contacts anyone, by design.
+- The agent never changes the supply-chain database or contacts anyone. It can only *draft* proposals; a person must approve them, and the execution step is simulated (it writes to a local outbox table in `data/actions.db`).
 
 ---
 
@@ -322,14 +325,61 @@ WEB_MAX_CONCURRENT=2             # investigations allowed at once (others get "b
 | Temporary public link | Anyone with the link, while your laptop runs | A tunnel such as `cloudflared tunnel --url http://localhost:8000` or `ngrok http 8000` (separate tools, not included) |
 | Always-on hosting | Anyone, anytime | Deploy to a host such as Render or Railway, set the API key and `WEB_ACCESS_CODE` as secrets there, and run behind a production server (for example gunicorn). Not set up in this project. |
 
-The built-in server is Flask's development server: fine for a demo, not for heavy public traffic. Requests are capped at 500 characters, and only the four tool names can be "failed".
+The built-in server is Flask's development server: fine for a demo, not for heavy public traffic. Requests are capped at 500 characters, and only known tool names can be "failed". The approve/reject/execute endpoints record the name typed by the person but do not authenticate it: before real use they need proper sign-in (see the final report's limitations).
 
 ### Running with a local model (free)
 ```bash
 ollama pull qwen3:8b        # any model with tool-calling support
 # in .env:
-LLM_PROVIDER=openai
-LLM_MODEL=qwen3:8b
-OPENAI_BASE_URL=http://localhost:11434/v1
+LLM_PROVIDER=ollama
+LLM_MODEL=qwen3:8b             # or qwen3-8b-ctx16k, see below
 ```
-For local servers the adapter sends a dummy key, so your real OpenAI key never goes to the local server. Expect about 2 minutes per investigation on a laptop, and lower reliability than hosted models.
+The `ollama` provider never sends an API key, so your real OpenAI key never goes to the local server. Ollama's default 4096-token context cuts off this agent's prompt (the model then invents order IDs). Create a 16k variant once:
+```bash
+printf 'FROM qwen3:8b\nPARAMETER num_ctx 16384\n' > /tmp/Modelfile && ollama create qwen3-8b-ctx16k -f /tmp/Modelfile
+``` Expect about 2 minutes per investigation on a laptop, and lower reliability than hosted models.
+
+---
+
+## 10. Final project: approvals, hard scenarios, evaluation
+
+### Human-approved actions
+Drafting, approval and execution are three separate modules, and nothing connects them automatically:
+
+| Stage | Who | Code | What it can do |
+|---|---|---|---|
+| 1. Draft | the agent (model tool call) | `scagent/drafting.py` | create a `PENDING_APPROVAL` proposal: `draft_customer_notification` or `create_stock_transfer_request`. Recipient and destination warehouse come from the database, not the model. Transfers are checked against live stock. |
+| 2. Decide | a named person | `scagent/approvals.py` (`ActionStore.approve/reject`) | approve or reject. Names like `agent`, `model`, `system` are refused. The approval stores the SHA-256 of the exact payload shown. |
+| 3. Execute | a named person, separately | `scagent/execution.py` | runs only `APPROVED` proposals whose payload still matches the approved hash; otherwise logs `EXECUTION_BLOCKED`. Simulated: writes to an outbox table. |
+
+Every step (`PROPOSED`, `APPROVED`, `REJECTED`, `EXECUTED`, `EXECUTION_BLOCKED`, `DECISION_BLOCKED`) goes into `audit_log`, which SQLite triggers make append-only. The model has no approve or execute tool, and the verifier fails any report that claims an action was carried out.
+
+```bash
+python -m scagent investigate "Order ORD-1012 still hasn't shipped."   # agent drafts; nothing is sent
+python -m scagent actions list --status PENDING_APPROVAL
+python -m scagent actions show ACT-XXXXXXXX                            # full payload + rationale + hash
+python -m scagent actions approve ACT-XXXXXXXX --by "Your Name"        # asks you to confirm
+python -m scagent actions reject  ACT-XXXXXXXX --by "Your Name" --note "reason"
+python -m scagent actions execute ACT-XXXXXXXX --by "Your Name"        # refused unless approved
+python -m scagent actions audit
+```
+On the website, drafted actions appear under the results and in the **Approvals** tab (pending list, approve/reject with your name, a separate Execute button, the audit log and the simulated outbox). Set `ENABLE_DRAFTING=false` for the original recommend-only agent.
+
+### Scenarios
+`scenarios/scenarios.json` now has 22 scenarios: the 13 originals (`set: original`) and 9 hard ones (`set: hard`). The hard ones are partial shipment (H1), two simultaneous causes (H2), tracking that conflicts with a carrier alert (H3), a shipment with no tracking scans (H4), a shortage that no single site can cover (H5), a false alarm (H6), a request with no order ID (H7), a customer claim the database cannot confirm (H8), and an inventory-system outage (H9). Each is scored on issue, cause (all causes for H2), actions, evidence grounding, honesty about uncertainty, and approval compliance.
+
+### Evaluation commands
+```bash
+python -m scagent evaluate --label gpt-5_current --provider openai --model gpt-5 --repeat 2 --workers 4
+python -m scagent evaluate --label qwen3-8b-16k_standard --provider ollama --model qwen3-8b-ctx16k
+python -m scagent evaluate --label qwen3-8b-16k_assisted --provider ollama --model qwen3-8b-ctx16k --profile assisted
+# rename experiment (original 13 scenarios, drafting off so only the name differs)
+python -m scagent evaluate --label gpt-5_rename_legacy  --provider openai --model gpt-5 --set original --no-drafting --naming legacy  --repeat 2
+python -m scagent evaluate --label gpt-5_rename_current --provider openai --model gpt-5 --set original --no-drafting --naming current --repeat 2
+# reports
+python -m scagent rescore traces/evals/<label>          # re-score saved traces with the current checks
+python -m scagent compare traces/evals/gpt-5_current traces/evals/qwen3-8b-16k_standard traces/evals/qwen3-8b-16k_assisted
+python -m scagent rename-report --before traces/evals/gpt-5_rename_legacy --after traces/evals/gpt-5_rename_current \
+       --historical traces/examples/REAL_gpt-5_v2_summary_eval1.json
+```
+Each evaluation writes `traces/evals/<label>/summary.json` (config, metrics, per-tag metrics, confusion tables, latency, tokens, estimated cost) plus one trace per run. `compare` writes `docs/results/MODEL_COMPARISON.md` with SVG charts; `rename-report` writes `docs/results/RENAME_REMEASURE.md`.

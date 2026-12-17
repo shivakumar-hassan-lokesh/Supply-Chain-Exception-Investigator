@@ -31,4 +31,4 @@ def conn(db_path):
 def cfg(db_path, tmp_path):
     return Config(provider="test", model="test-double", db_path=db_path,
                   investigation_date=TODAY, max_tool_calls=8, max_model_turns=12,
-                  trace_dir=tmp_path / "traces")
+                  trace_dir=tmp_path / "traces", actions_db_path=tmp_path / "actions.db")

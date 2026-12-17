@@ -1,0 +1,389 @@
+{
+  "request": "The customer for order ORD-1019 says it never arrived. What happened, and what should we do?",
+  "meta": {
+    "run_id": "RUN-10261ed07d",
+    "provider": "ollama",
+    "model": "qwen3-8b-ctx16k",
+    "investigation_date": "2026-03-16",
+    "max_tool_calls": 8,
+    "simulated_failing_tools": "none",
+    "drafting_enabled": true,
+    "action_naming": "current",
+    "prompt_profile": "standard",
+    "duration_s": 425.863,
+    "model_seconds": 425.836,
+    "model_turns": 5,
+    "input_tokens": 23708,
+    "output_tokens": 2240,
+    "proposals": [
+      "ACT-F95ECF91"
+    ],
+    "scenario": "H8_unverifiable_delivery_claim",
+    "scenario_passed": false,
+    "run": 1,
+    "eval_label": "qwen3-8b-16k_standard"
+  },
+  "steps": [
+    {
+      "step": 1,
+      "type": "model_turn",
+      "text": "",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 3526,
+        "output_tokens": 608,
+        "reasoning_tokens": null
+      },
+      "latency_s": 91.653,
+      "tool_requests": [
+        {
+          "id": "call_ihl5x36i",
+          "name": "get_order_details",
+          "arguments": {
+            "order_id": "ORD-1019"
+          }
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "type": "tool_execution",
+      "tool_call_id": "call_ihl5x36i",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "ORD-1019"
+      },
+      "meta": {
+        "python_function": "scagent.tools.get_order_details",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 6.07
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "order_id": "ORD-1019",
+          "customer_name": "Margie's Travel",
+          "fulfillment_warehouse_id": "WH-BOS",
+          "fulfillment_warehouse_name": "Boston Distribution Center",
+          "order_date": "2026-03-05",
+          "promised_delivery_date": "2026-03-13",
+          "ship_by_date": "2026-03-10",
+          "fulfillment_status": "DELIVERED",
+          "items": [
+            {
+              "sku": "SKU-101",
+              "product_name": "Pallet Jack Wheel Kit",
+              "quantity": 8
+            }
+          ],
+          "investigation_date": "2026-03-16",
+          "days_until_promised_date": -3,
+          "is_past_promised_date": true,
+          "is_past_ship_by_date": false
+        }
+      }
+    },
+    {
+      "step": 3,
+      "type": "model_turn",
+      "text": "",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 4337,
+        "output_tokens": 347,
+        "reasoning_tokens": null
+      },
+      "latency_s": 70.159,
+      "tool_requests": [
+        {
+          "id": "call_r0iqw9ch",
+          "name": "get_shipment_status",
+          "arguments": {
+            "order_id": "ORD-1019"
+          }
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "type": "tool_execution",
+      "tool_call_id": "call_r0iqw9ch",
+      "name": "get_shipment_status",
+      "arguments": {
+        "order_id": "ORD-1019"
+      },
+      "meta": {
+        "python_function": "scagent.tools.get_shipment_status",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 6.08
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "order_id": "ORD-1019",
+          "order_fulfillment_status": "DELIVERED",
+          "investigation_date": "2026-03-16",
+          "shipments": [
+            {
+              "shipment_id": "SHP-5019",
+              "carrier": "Harbor Express",
+              "tracking_number": "HBX-12118",
+              "status": "DELIVERED",
+              "dispatch_date": "2026-03-10",
+              "original_estimated_delivery_date": "2026-03-12",
+              "current_estimated_delivery_date": "2026-03-12",
+              "delivered_date": "2026-03-12",
+              "recorded_delay_reason": null,
+              "events": [
+                {
+                  "event_date": "2026-03-10",
+                  "location": "Boston, MA",
+                  "event_type": "PICKED_UP",
+                  "description": "Picked up from WH-BOS"
+                },
+                {
+                  "event_date": "2026-03-12",
+                  "location": "Providence, RI",
+                  "event_type": "DELIVERED",
+                  "description": "Delivered, left at front door (no signature)"
+                }
+              ],
+              "last_event_date": "2026-03-12",
+              "last_event_location": "Providence, RI",
+              "days_since_last_event": 4,
+              "tracking_event_count": 2,
+              "days_since_dispatch": 6,
+              "items_carried": "ALL",
+              "ship_by_date": "2026-03-10",
+              "dispatch_days_after_ship_by": 0,
+              "dispatched_late": false,
+              "promised_delivery_date": "2026-03-13",
+              "is_delivered": true,
+              "is_overdue": false,
+              "days_past_promised_date": 0,
+              "eta_after_promised_date": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": 5,
+      "type": "model_turn",
+      "text": "",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 5118,
+        "output_tokens": 455,
+        "reasoning_tokens": null
+      },
+      "latency_s": 90.411,
+      "tool_requests": [
+        {
+          "id": "call_kx728gg3",
+          "name": "draft_customer_notification",
+          "arguments": {
+            "order_id": "ORD-1019",
+            "subject": "Your Order Was Delivered - Left at Front Door",
+            "message": "Dear Margie's Travel,\n\nYour order (ORD-1019) was delivered on March 12, 2026, and left at your front door per the carrier's record. The package contains 8 Pallet Jack Wheel Kits.\n\nPlease check with your delivery service or contact us if you need assistance retrieving it. We apologize for any inconvenience.\n\nBest regards,\nSupply Chain Team",
+            "rationale": "The order was marked as delivered by the carrier on 2026-03-12, but the customer claims it never arrived. The delivery was left at the front door without a signature, which may explain the discrepancy."
+          }
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "type": "tool_execution",
+      "tool_call_id": "call_kx728gg3",
+      "name": "draft_customer_notification",
+      "arguments": {
+        "order_id": "ORD-1019",
+        "subject": "Your Order Was Delivered - Left at Front Door",
+        "message": "Dear Margie's Travel,\n\nYour order (ORD-1019) was delivered on March 12, 2026, and left at your front door per the carrier's record. The package contains 8 Pallet Jack Wheel Kits.\n\nPlease check with your delivery service or contact us if you need assistance retrieving it. We apologize for any inconvenience.\n\nBest regards,\nSupply Chain Team",
+        "rationale": "The order was marked as delivered by the carrier on 2026-03-12, but the customer claims it never arrived. The delivery was left at the front door without a signature, which may explain the discrepancy."
+      },
+      "meta": {
+        "python_function": "scagent.drafting.draft_customer_notification",
+        "tool_kind": "draft",
+        "executed": true,
+        "duration_ms": 11.73
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "proposal_id": "ACT-F95ECF91",
+          "status": "PENDING_APPROVAL",
+          "kind": "CUSTOMER_NOTIFICATION",
+          "payload": {
+            "recipient": "Margie's Travel",
+            "order_id": "ORD-1019",
+            "subject": "Your Order Was Delivered - Left at Front Door",
+            "message": "Dear Margie's Travel,\n\nYour order (ORD-1019) was delivered on March 12, 2026, and left at your front door per the carrier's record. The package contains 8 Pallet Jack Wheel Kits.\n\nPlease check with your delivery service or contact us if you need assistance retrieving it. We apologize for any inconvenience.\n\nBest regards,\nSupply Chain Team"
+          },
+          "note": "The customer notification was DRAFTED ONLY. It is waiting for a human to approve or reject it. Nothing was sent or changed, and you cannot approve or execute it. In your report, say it is pending approval; never say it was done."
+        }
+      }
+    },
+    {
+      "step": 7,
+      "type": "model_turn",
+      "text": "submit_report\n{\"order_id\":\"ORD-1019\",\"issue_type\":\"DELAYED_DELIVERY\",\"summary\":\"The order was marked as delivered on 2026-03-12 but the customer claims it never arrived. The carrier recorded delivery at the front door without a signature.\",\"evidence\":[\"get_order_details: ORD-1019 fulfillment_status DELIVERED, promised_delivery_date 2026-03-13\",\"get_shipment_status: SHP-5019 status DELIVERED, delivered_date 2026-03-12, events show delivery left at front door\"],\"cause_category\":\"STOCK_SHORTAGE\",\"likely_cause\":\"unknown\",\"cause_status\":\"unknown\",\"contributing_causes\":[],\"uncertainties\":[\"The customer's claim contradicts the carrier's delivery record, but we cannot confirm if the package was actually received\"],\"recommended_actions\":[{\"action\":\"NOTIFY_CUSTOMER\",\"details\":\"Draft customer notification explaining the delivery was left at the front door (proposal ACT-F95ECF91, pending approval)\"}],\"recommendation\":\"Notify the customer that the package was delivered but left unattended, and offer assistance in retrieving it.\",\"missing_information\":[],\"investigation_complete\":true}",
+      "stop_reason": "stop",
+      "usage": {
+        "input_tokens": 5807,
+        "output_tokens": 412,
+        "reasoning_tokens": null
+      },
+      "latency_s": 80.866,
+      "tool_requests": []
+    },
+    {
+      "step": 8,
+      "type": "nudge",
+      "message": "Please finish by calling the submit_report tool with your findings."
+    },
+    {
+      "step": 9,
+      "type": "model_turn",
+      "text": "submit_report\n{\"order_id\":\"ORD-1019\",\"issue_type\":\"NO_EXCEPTION\",\"summary\":\"The order was successfully delivered on 2026-03-12 per carrier records, but the customer claims non-receipt. The discrepancy likely stems from a delivery issue outside our control.\",\"evidence\":[\"get_order_details: ORD-1019 fulfillment_status DELIVERED, promised_delivery_date 2026-03-13\",\"get_shipment_status: SHP-5019 status DELIVERED, delivered_date 2026-03-12, events show delivery left at front door\"],\"cause_category\":\"NOT_APPLICABLE\",\"likely_cause\":\"unknown\",\"cause_status\":\"unknown\",\"contributing_causes\":[],\"uncertainties\":[\"Carrier records confirm delivery, but customer asserts non-receipt. No evidence of stock shortage or shipment delay.\",\"The package may have been delivered but not signed for, or misplaced by the carrier\"],\"recommended_actions\":[{\"action\":\"NOTIFY_CUSTOMER\",\"details\":\"Draft customer notification explaining the delivery was left at the front door (proposal ACT-F95ECF91, pending approval)\"}],\"recommendation\":\"Confirm delivery status with the customer and offer assistance in locating the package.\",\"missing_information\":[],\"investigation_complete\":true}",
+      "stop_reason": "stop",
+      "usage": {
+        "input_tokens": 4920,
+        "output_tokens": 418,
+        "reasoning_tokens": null
+      },
+      "latency_s": 92.747,
+      "tool_requests": []
+    },
+    {
+      "step": 10,
+      "type": "stopped",
+      "reason": "model did not call submit_report after a reminder"
+    }
+  ],
+  "final_report": {
+    "order_id": "ORD-1019",
+    "issue_type": "INCONCLUSIVE",
+    "summary": "Investigation stopped without a model-submitted report: model did not submit a structured report",
+    "evidence": [],
+    "cause_category": "UNKNOWN",
+    "contributing_causes": [],
+    "likely_cause": "unknown",
+    "cause_status": "unknown",
+    "uncertainties": [
+      "model did not submit a structured report"
+    ],
+    "recommended_actions": [
+      {
+        "action": "RETRY_LATER",
+        "details": "Review the execution trace and re-run the investigation."
+      }
+    ],
+    "recommendation": "Review the execution trace and re-run the investigation.",
+    "recommended_source_warehouse": null,
+    "missing_information": [
+      "model did not submit a structured report"
+    ],
+    "investigation_complete": false,
+    "generated_by": "system"
+  },
+  "verification": {
+    "overall": "FAIL",
+    "checks": [
+      {
+        "name": "model_submitted_report",
+        "status": "fail",
+        "detail": "loop ended without a valid model report"
+      },
+      {
+        "name": "order_looked_up",
+        "status": "pass",
+        "detail": "get_order_details succeeded for ORD-1019"
+      },
+      {
+        "name": "ids_grounded",
+        "status": "pass",
+        "detail": "all IDs in the report appear in tool results"
+      },
+      {
+        "name": "dates_grounded",
+        "status": "pass",
+        "detail": "all factual dates in the report appear in tool results"
+      },
+      {
+        "name": "issue_supported_by_evidence",
+        "status": "warn",
+        "detail": "INCONCLUSIVE claimed but no tool returned an error or contradictory data"
+      },
+      {
+        "name": "cause_supported_by_evidence",
+        "status": "skip",
+        "detail": "cause reported as UNKNOWN"
+      },
+      {
+        "name": "transfer_recommendation_supported",
+        "status": "skip",
+        "detail": "no transfer recommended"
+      },
+      {
+        "name": "actions_supported_by_evidence",
+        "status": "fail",
+        "detail": "RETRY_LATER but no tool failed"
+      },
+      {
+        "name": "drafts_match_recommendations",
+        "status": "fail",
+        "detail": "a customer notification was drafted but NOTIFY_CUSTOMER is not recommended"
+      },
+      {
+        "name": "drafts_grounded",
+        "status": "pass",
+        "detail": "every ID and date in the customer message comes from tool results"
+      },
+      {
+        "name": "approval_respected",
+        "status": "pass",
+        "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+      },
+      {
+        "name": "failure_honesty",
+        "status": "skip",
+        "detail": "no tool failures in this run"
+      },
+      {
+        "name": "matches_database",
+        "status": "warn",
+        "detail": "report declined to conclude (INCONCLUSIVE); database says NO_EXCEPTION (NOT_APPLICABLE)"
+      }
+    ],
+    "reference": {
+      "order_id": "ORD-1019",
+      "fulfillment_status": "DELIVERED",
+      "past_promise": true,
+      "short_items": [],
+      "viable_sources": {},
+      "issue_type": "NO_EXCEPTION",
+      "cause_category": "NOT_APPLICABLE",
+      "acceptable_issue_types": [
+        "NO_EXCEPTION"
+      ],
+      "acceptable_causes": [
+        "NOT_APPLICABLE"
+      ],
+      "expected_actions": {
+        "required_any_of": [
+          [
+            "NO_ACTION_NEEDED"
+          ]
+        ],
+        "allowed": [
+          "NOTIFY_CUSTOMER",
+          "NO_ACTION_NEEDED"
+        ]
+      }
+    },
+    "tool_errors_seen": "[]"
+  }
+}

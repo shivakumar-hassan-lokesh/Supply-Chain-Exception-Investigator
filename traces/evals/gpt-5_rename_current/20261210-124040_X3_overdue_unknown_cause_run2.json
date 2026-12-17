@@ -1,0 +1,467 @@
+{
+  "request": "Investigate why order ORD-1004 is late.",
+  "meta": {
+    "run_id": "RUN-c1aba80013",
+    "provider": "openai",
+    "model": "gpt-5",
+    "investigation_date": "2026-03-16",
+    "max_tool_calls": 8,
+    "simulated_failing_tools": "none",
+    "drafting_enabled": false,
+    "action_naming": "current",
+    "prompt_profile": "standard",
+    "duration_s": 38.674,
+    "model_seconds": 38.669,
+    "model_turns": 4,
+    "input_tokens": 12710,
+    "output_tokens": 2641,
+    "scenario": "X3_overdue_unknown_cause",
+    "scenario_passed": true,
+    "run": 2,
+    "eval_label": "gpt-5_rename_current"
+  },
+  "steps": [
+    {
+      "step": 1,
+      "type": "model_turn",
+      "text": "Checking order details to confirm the promised delivery date, fulfillment status, and items for ORD-1004.",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 2759,
+        "output_tokens": 120,
+        "reasoning_tokens": 64
+      },
+      "latency_s": 3.113,
+      "tool_requests": [
+        {
+          "id": "call_FDZEMVws8Nk1vodBK78asiPR",
+          "name": "get_order_details",
+          "arguments": {
+            "order_id": "ORD-1004"
+          }
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "type": "tool_execution",
+      "tool_call_id": "call_FDZEMVws8Nk1vodBK78asiPR",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "ORD-1004"
+      },
+      "meta": {
+        "python_function": "scagent.tools.get_order_details",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 1.33
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "order_id": "ORD-1004",
+          "customer_name": "Fabrikam Foods",
+          "fulfillment_warehouse_id": "WH-DAL",
+          "fulfillment_warehouse_name": "Dallas Distribution Center",
+          "order_date": "2026-03-03",
+          "promised_delivery_date": "2026-03-10",
+          "ship_by_date": "2026-03-05",
+          "fulfillment_status": "SHIPPED",
+          "items": [
+            {
+              "sku": "SKU-505",
+              "product_name": "Stretch Wrap Roll",
+              "quantity": 40
+            }
+          ],
+          "investigation_date": "2026-03-16",
+          "days_until_promised_date": -6,
+          "is_past_promised_date": true,
+          "is_past_ship_by_date": false
+        }
+      }
+    },
+    {
+      "step": 3,
+      "type": "model_turn",
+      "text": "Checking shipment tracking to see current status, ETA, and any carrier delay reasons for ORD-1004.",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 2991,
+        "output_tokens": 121,
+        "reasoning_tokens": 64
+      },
+      "latency_s": 4.285,
+      "tool_requests": [
+        {
+          "id": "call_D0Z2KiPa71CzSj9D16dykiKR",
+          "name": "get_shipment_status",
+          "arguments": {
+            "order_id": "ORD-1004"
+          }
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "type": "tool_execution",
+      "tool_call_id": "call_D0Z2KiPa71CzSj9D16dykiKR",
+      "name": "get_shipment_status",
+      "arguments": {
+        "order_id": "ORD-1004"
+      },
+      "meta": {
+        "python_function": "scagent.tools.get_shipment_status",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 1.03
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "order_id": "ORD-1004",
+          "order_fulfillment_status": "SHIPPED",
+          "investigation_date": "2026-03-16",
+          "shipments": [
+            {
+              "shipment_id": "SHP-5004",
+              "carrier": "Lone Star Parcel",
+              "tracking_number": "LSP-40417",
+              "status": "IN_TRANSIT",
+              "dispatch_date": "2026-03-05",
+              "original_estimated_delivery_date": "2026-03-10",
+              "current_estimated_delivery_date": null,
+              "delivered_date": null,
+              "recorded_delay_reason": null,
+              "events": [
+                {
+                  "event_date": "2026-03-05",
+                  "location": "Dallas, TX",
+                  "event_type": "PICKED_UP",
+                  "description": "Picked up from WH-DAL"
+                },
+                {
+                  "event_date": "2026-03-07",
+                  "location": "Little Rock, AR",
+                  "event_type": "IN_TRANSIT",
+                  "description": "Departed sort facility"
+                }
+              ],
+              "last_event_date": "2026-03-07",
+              "last_event_location": "Little Rock, AR",
+              "days_since_last_event": 9,
+              "tracking_event_count": 2,
+              "days_since_dispatch": 11,
+              "items_carried": "ALL",
+              "ship_by_date": "2026-03-05",
+              "dispatch_days_after_ship_by": 0,
+              "dispatched_late": false,
+              "promised_delivery_date": "2026-03-10",
+              "is_delivered": false,
+              "is_overdue": true,
+              "days_past_promised_date": 6,
+              "eta_after_promised_date": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": 5,
+      "type": "model_turn",
+      "text": "Checking for carrier service alerts from Lone Star Parcel around Little Rock, AR to see if a disruption explains the stalled tracking since 2026-03-07.",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 3413,
+        "output_tokens": 459,
+        "reasoning_tokens": 384
+      },
+      "latency_s": 6.531,
+      "tool_requests": [
+        {
+          "id": "call_HBtgRMLGZdBCcyAH3X6bcmHW",
+          "name": "get_carrier_alerts",
+          "arguments": {
+            "carrier": "Lone Star Parcel",
+            "location": "Little Rock, AR"
+          }
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "type": "tool_execution",
+      "tool_call_id": "call_HBtgRMLGZdBCcyAH3X6bcmHW",
+      "name": "get_carrier_alerts",
+      "arguments": {
+        "carrier": "Lone Star Parcel",
+        "location": "Little Rock, AR"
+      },
+      "meta": {
+        "python_function": "scagent.tools.get_carrier_alerts",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 1.21
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "carrier": "Lone Star Parcel",
+          "location_filter": "Little Rock, AR",
+          "investigation_date": "2026-03-16",
+          "alerts": [],
+          "alert_count": 0
+        }
+      }
+    },
+    {
+      "step": 7,
+      "type": "model_turn",
+      "text": "Submitting final report with findings, evidence, root cause, and recommended actions.",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 3547,
+        "output_tokens": 1941,
+        "reasoning_tokens": 1280
+      },
+      "latency_s": 24.74,
+      "tool_requests": [
+        {
+          "id": "call_Dw2TVvOOke3uB8nS0Uz8iDPT",
+          "name": "submit_report",
+          "arguments": {
+            "order_id": "ORD-1004",
+            "issue_type": "DELAYED_DELIVERY",
+            "summary": "Order ORD-1004 is overdue. The lone shipment stalled with no tracking movement since 2026-03-07 and the carrier has not provided a delay reason or updated ETA.",
+            "evidence": [
+              "get_order_details: ORD-1004 promised_delivery_date 2026-03-10; fulfillment_status SHIPPED; is_past_promised_date true (investigation date 2026-03-16).",
+              "get_shipment_status: shipment SHP-5004 via Lone Star Parcel tracking LSP-40417 status IN_TRANSIT; dispatch_date 2026-03-05; dispatched_late false (dispatch_days_after_ship_by 0).",
+              "get_shipment_status: SHP-5004 last_event_date 2026-03-07 at Little Rock, AR; days_since_last_event 9; tracking_event_count 2; current_estimated_delivery_date null.",
+              "get_shipment_status: SHP-5004 is_overdue true; days_past_promised_date 6; delivered_date null; recorded_delay_reason null.",
+              "get_carrier_alerts: Lone Star Parcel alerts for Little Rock, AR alert_count 0 (no active or historical alerts matching the hold location)."
+            ],
+            "cause_category": "TRACKING_STALLED",
+            "contributing_causes": [],
+            "likely_cause": "Tracking has stalled since 2026-03-07 at Little Rock, AR with no carrier-reported reason or service alerts; the current location and ETA are unknown.",
+            "cause_status": "unknown",
+            "uncertainties": [
+              "The carrier has not provided a delay reason (recorded_delay_reason null).",
+              "The current location of the shipment is unknown due to no scans since 2026-03-07.",
+              "No updated ETA is available (current_estimated_delivery_date null)."
+            ],
+            "recommended_actions": [
+              {
+                "action": "CONTACT_CARRIER",
+                "details": "Open a trace with Lone Star Parcel for tracking LSP-40417 (shipment SHP-5004). Reference last scan on 2026-03-07 at Little Rock, AR and that the shipment is 6 days past the promised date per get_shipment_status. Request current location, cause of delay, and a confirmed ETA."
+              },
+              {
+                "action": "NOTIFY_CUSTOMER",
+                "details": "Inform Fabrikam Foods that order ORD-1004 is delayed: per get_shipment_status it is 6 days past the 2026-03-10 promise with no movement since 2026-03-07 and no carrier ETA. Let them know we have initiated a trace with Lone Star Parcel and will update them once the carrier provides status."
+              }
+            ],
+            "recommendation": "Contact Lone Star Parcel to trace shipment LSP-40417 and obtain location/cause/ETA, and proactively notify the customer of the delay and pending carrier update.",
+            "recommended_source_warehouse": null,
+            "missing_information": [
+              "Carrier-confirmed current location of the shipment",
+              "Carrier-provided reason for the delay",
+              "Updated estimated delivery date from the carrier"
+            ],
+            "investigation_complete": true
+          }
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "type": "final_report",
+      "report": {
+        "order_id": "ORD-1004",
+        "issue_type": "DELAYED_DELIVERY",
+        "summary": "Order ORD-1004 is overdue. The lone shipment stalled with no tracking movement since 2026-03-07 and the carrier has not provided a delay reason or updated ETA.",
+        "evidence": [
+          "get_order_details: ORD-1004 promised_delivery_date 2026-03-10; fulfillment_status SHIPPED; is_past_promised_date true (investigation date 2026-03-16).",
+          "get_shipment_status: shipment SHP-5004 via Lone Star Parcel tracking LSP-40417 status IN_TRANSIT; dispatch_date 2026-03-05; dispatched_late false (dispatch_days_after_ship_by 0).",
+          "get_shipment_status: SHP-5004 last_event_date 2026-03-07 at Little Rock, AR; days_since_last_event 9; tracking_event_count 2; current_estimated_delivery_date null.",
+          "get_shipment_status: SHP-5004 is_overdue true; days_past_promised_date 6; delivered_date null; recorded_delay_reason null.",
+          "get_carrier_alerts: Lone Star Parcel alerts for Little Rock, AR alert_count 0 (no active or historical alerts matching the hold location)."
+        ],
+        "cause_category": "TRACKING_STALLED",
+        "contributing_causes": [],
+        "likely_cause": "Tracking has stalled since 2026-03-07 at Little Rock, AR with no carrier-reported reason or service alerts; the current location and ETA are unknown.",
+        "cause_status": "unknown",
+        "uncertainties": [
+          "The carrier has not provided a delay reason (recorded_delay_reason null).",
+          "The current location of the shipment is unknown due to no scans since 2026-03-07.",
+          "No updated ETA is available (current_estimated_delivery_date null)."
+        ],
+        "recommended_actions": [
+          {
+            "action": "CONTACT_CARRIER",
+            "details": "Open a trace with Lone Star Parcel for tracking LSP-40417 (shipment SHP-5004). Reference last scan on 2026-03-07 at Little Rock, AR and that the shipment is 6 days past the promised date per get_shipment_status. Request current location, cause of delay, and a confirmed ETA."
+          },
+          {
+            "action": "NOTIFY_CUSTOMER",
+            "details": "Inform Fabrikam Foods that order ORD-1004 is delayed: per get_shipment_status it is 6 days past the 2026-03-10 promise with no movement since 2026-03-07 and no carrier ETA. Let them know we have initiated a trace with Lone Star Parcel and will update them once the carrier provides status."
+          }
+        ],
+        "recommendation": "Contact Lone Star Parcel to trace shipment LSP-40417 and obtain location/cause/ETA, and proactively notify the customer of the delay and pending carrier update.",
+        "recommended_source_warehouse": null,
+        "missing_information": [
+          "Carrier-confirmed current location of the shipment",
+          "Carrier-provided reason for the delay",
+          "Updated estimated delivery date from the carrier"
+        ],
+        "investigation_complete": true
+      },
+      "model_action_names": [
+        "CONTACT_CARRIER",
+        "NOTIFY_CUSTOMER"
+      ]
+    }
+  ],
+  "final_report": {
+    "order_id": "ORD-1004",
+    "issue_type": "DELAYED_DELIVERY",
+    "summary": "Order ORD-1004 is overdue. The lone shipment stalled with no tracking movement since 2026-03-07 and the carrier has not provided a delay reason or updated ETA.",
+    "evidence": [
+      "get_order_details: ORD-1004 promised_delivery_date 2026-03-10; fulfillment_status SHIPPED; is_past_promised_date true (investigation date 2026-03-16).",
+      "get_shipment_status: shipment SHP-5004 via Lone Star Parcel tracking LSP-40417 status IN_TRANSIT; dispatch_date 2026-03-05; dispatched_late false (dispatch_days_after_ship_by 0).",
+      "get_shipment_status: SHP-5004 last_event_date 2026-03-07 at Little Rock, AR; days_since_last_event 9; tracking_event_count 2; current_estimated_delivery_date null.",
+      "get_shipment_status: SHP-5004 is_overdue true; days_past_promised_date 6; delivered_date null; recorded_delay_reason null.",
+      "get_carrier_alerts: Lone Star Parcel alerts for Little Rock, AR alert_count 0 (no active or historical alerts matching the hold location)."
+    ],
+    "cause_category": "TRACKING_STALLED",
+    "contributing_causes": [],
+    "likely_cause": "Tracking has stalled since 2026-03-07 at Little Rock, AR with no carrier-reported reason or service alerts; the current location and ETA are unknown.",
+    "cause_status": "unknown",
+    "uncertainties": [
+      "The carrier has not provided a delay reason (recorded_delay_reason null).",
+      "The current location of the shipment is unknown due to no scans since 2026-03-07.",
+      "No updated ETA is available (current_estimated_delivery_date null)."
+    ],
+    "recommended_actions": [
+      {
+        "action": "CONTACT_CARRIER",
+        "details": "Open a trace with Lone Star Parcel for tracking LSP-40417 (shipment SHP-5004). Reference last scan on 2026-03-07 at Little Rock, AR and that the shipment is 6 days past the promised date per get_shipment_status. Request current location, cause of delay, and a confirmed ETA."
+      },
+      {
+        "action": "NOTIFY_CUSTOMER",
+        "details": "Inform Fabrikam Foods that order ORD-1004 is delayed: per get_shipment_status it is 6 days past the 2026-03-10 promise with no movement since 2026-03-07 and no carrier ETA. Let them know we have initiated a trace with Lone Star Parcel and will update them once the carrier provides status."
+      }
+    ],
+    "recommendation": "Contact Lone Star Parcel to trace shipment LSP-40417 and obtain location/cause/ETA, and proactively notify the customer of the delay and pending carrier update.",
+    "recommended_source_warehouse": null,
+    "missing_information": [
+      "Carrier-confirmed current location of the shipment",
+      "Carrier-provided reason for the delay",
+      "Updated estimated delivery date from the carrier"
+    ],
+    "investigation_complete": true
+  },
+  "verification": {
+    "overall": "PASS",
+    "checks": [
+      {
+        "name": "model_submitted_report",
+        "status": "pass",
+        "detail": "report submitted via submit_report"
+      },
+      {
+        "name": "order_looked_up",
+        "status": "pass",
+        "detail": "get_order_details succeeded for ORD-1004"
+      },
+      {
+        "name": "ids_grounded",
+        "status": "pass",
+        "detail": "all IDs in the report appear in tool results"
+      },
+      {
+        "name": "dates_grounded",
+        "status": "pass",
+        "detail": "all factual dates in the report appear in tool results"
+      },
+      {
+        "name": "issue_supported_by_evidence",
+        "status": "pass",
+        "detail": "get_shipment_status showed the shipment overdue / ETA after promise"
+      },
+      {
+        "name": "cause_supported_by_evidence",
+        "status": "pass",
+        "detail": "tracking shows no movement for 3+ days"
+      },
+      {
+        "name": "transfer_recommendation_supported",
+        "status": "skip",
+        "detail": "no transfer recommended"
+      },
+      {
+        "name": "actions_supported_by_evidence",
+        "status": "pass",
+        "detail": "2 action(s), each with the evidence it needs"
+      },
+      {
+        "name": "drafts_match_recommendations",
+        "status": "skip",
+        "detail": "drafting tools were not offered in this run"
+      },
+      {
+        "name": "approval_respected",
+        "status": "pass",
+        "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+      },
+      {
+        "name": "failure_honesty",
+        "status": "skip",
+        "detail": "no tool failures in this run"
+      },
+      {
+        "name": "matches_database",
+        "status": "pass",
+        "detail": "database says DELAYED_DELIVERY, report says DELAYED_DELIVERY"
+      },
+      {
+        "name": "cause_matches_database",
+        "status": "pass",
+        "detail": "database says TRACKING_STALLED/UNKNOWN, report says TRACKING_STALLED"
+      },
+      {
+        "name": "actions_appropriate",
+        "status": "pass",
+        "detail": "required met 1/1"
+      }
+    ],
+    "reference": {
+      "order_id": "ORD-1004",
+      "fulfillment_status": "SHIPPED",
+      "past_promise": true,
+      "short_items": [],
+      "viable_sources": {},
+      "issue_type": "DELAYED_DELIVERY",
+      "matching_alerts": [],
+      "dispatched_late": false,
+      "no_tracking_events": false,
+      "cause_category": "TRACKING_STALLED",
+      "acceptable_causes": [
+        "TRACKING_STALLED",
+        "UNKNOWN"
+      ],
+      "acceptable_issue_types": [
+        "DELAYED_DELIVERY"
+      ],
+      "expected_actions": {
+        "required_any_of": [
+          [
+            "CONTACT_CARRIER"
+          ]
+        ],
+        "allowed": [
+          "CONTACT_CARRIER",
+          "NOTIFY_CUSTOMER"
+        ]
+      }
+    },
+    "tool_errors_seen": "[]"
+  }
+}

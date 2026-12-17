@@ -13,6 +13,10 @@ Safety for shared use:
   * WEB_MAX_CONCURRENT (env, default 2): investigations running at once.
   * Requests are length-limited; only known tool names may be "failed".
 Every investigation spends API credits on the key configured in .env.
+
+Human approval (final project): the agent's drafted actions appear under /api/actions.
+Approve, reject and execute are separate POST endpoints, each requiring a person's name;
+execution is refused unless a person approved first. Every step is in /api/audit.
 """
 from __future__ import annotations
 
@@ -29,7 +33,9 @@ from flask import Flask, Response, jsonify, request, send_from_directory
 
 from .config import PROJECT_ROOT, Config, load_config
 from .db import connect, init_db
-from .executor import TOOL_SPECS
+from .approvals import ActionStore, ApprovalError, ApprovalRequired
+from .execution import execute_approved, outbox
+from .executor import ALL_SPECS, DRAFT_SPECS, TOOL_SPECS
 from .report import ACTION_CATALOG, CAUSE_CATEGORIES, render_report
 from .scenarios import load_scenarios
 from .verifier import reference_assessment
@@ -49,6 +55,7 @@ def create_app(cfg: Config | None = None, provider_factory: Callable | None = No
     slots = threading.BoundedSemaphore(max_concurrent or int(os.environ.get("WEB_MAX_CONCURRENT", "2")))
     if not Path(cfg.db_path).exists():
         init_db(cfg.db_path)
+    store = ActionStore(cfg.actions_db_path)
 
     app = Flask(__name__, static_folder=None)
 
@@ -72,6 +79,8 @@ def create_app(cfg: Config | None = None, provider_factory: Callable | None = No
             "investigation_date": cfg.investigation_date.isoformat(),
             "max_tool_calls": cfg.max_tool_calls,
             "tools": [{"name": s.name, "description": s.description} for s in TOOL_SPECS.values()],
+            "draft_tools": [{"name": s.name, "description": s.description} for s in DRAFT_SPECS.values()]
+                           if cfg.enable_drafting else [],
             "causes": CAUSE_CATEGORIES,
             "actions": ACTION_CATALOG,
             "examples": [{"id": s["id"], "request": s["request"], "fail_tools": s.get("fail_tools", []),
@@ -214,7 +223,7 @@ def create_app(cfg: Config | None = None, provider_factory: Callable | None = No
             return jsonify({"error": "Please enter a request."}), 400
         if len(text) > MAX_REQUEST_CHARS:
             return jsonify({"error": f"Request is limited to {MAX_REQUEST_CHARS} characters."}), 400
-        if not isinstance(fail_tools, list) or any(t not in TOOL_SPECS for t in fail_tools):
+        if not isinstance(fail_tools, list) or any(t not in ALL_SPECS for t in fail_tools):
             return jsonify({"error": "fail_tools must be a list of known tool names."}), 400
         if not slots.acquire(blocking=False):
             return jsonify({"error": "The agent is busy with other investigations. Try again in a minute."}), 429
@@ -229,6 +238,7 @@ def create_app(cfg: Config | None = None, provider_factory: Callable | None = No
                                      on_step=lambda s: events.put({"event": "step", "step": s}))
                 json_path, _ = result.trace.save(run_cfg.trace_dir / "web", result.report.get("order_id") or "run")
                 events.put({"event": "done", "report": result.report, "rendered": render_report(result.report),
+                            "proposals": [store.get(pid) for pid in result.trace.meta.get("proposals", [])],
                             "verification": result.verification, "tool_calls_used": result.tool_calls_used,
                             "trace_file": str(json_path.relative_to(PROJECT_ROOT)) if json_path.is_relative_to(PROJECT_ROOT) else json_path.name,
                             "trace_id": json_path.relative_to(Path(run_cfg.trace_dir)).as_posix()})
@@ -252,6 +262,61 @@ def create_app(cfg: Config | None = None, provider_factory: Callable | None = No
         return Response(stream(), mimetype="application/x-ndjson",
                         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
+    # ------------------------------------------------------------------ human approval
+    def _person(body, key):
+        name = str(body.get(key, "")).strip()
+        return name[:80]
+
+    @app.get("/api/actions")
+    def actions_list():
+        status = request.args.get("status") or None
+        return jsonify({"proposals": store.list(status=status), "counts": store.counts()})
+
+    @app.get("/api/actions/<proposal_id>")
+    def action_detail(proposal_id: str):
+        p = store.get(proposal_id[:20])
+        if p is None:
+            return jsonify({"error": "No such proposal"}), 404
+        return jsonify({"proposal": p, "audit": store.audit_log(proposal_id)})
+
+    @app.post("/api/actions/<proposal_id>/approve")
+    def action_approve(proposal_id: str):
+        body = request.get_json(silent=True) or {}
+        try:
+            p = store.approve(proposal_id[:20], _person(body, "approver"), str(body.get("note", ""))[:500],
+                              seen_sha256=body.get("seen_sha256") or None)
+        except ApprovalError as exc:
+            return jsonify({"error": str(exc)}), 409
+        return jsonify({"proposal": p})
+
+    @app.post("/api/actions/<proposal_id>/reject")
+    def action_reject(proposal_id: str):
+        body = request.get_json(silent=True) or {}
+        try:
+            p = store.reject(proposal_id[:20], _person(body, "approver"), str(body.get("note", ""))[:500])
+        except ApprovalError as exc:
+            return jsonify({"error": str(exc)}), 409
+        return jsonify({"proposal": p})
+
+    @app.post("/api/actions/<proposal_id>/execute")
+    def action_execute(proposal_id: str):
+        body = request.get_json(silent=True) or {}
+        try:
+            p = execute_approved(store, proposal_id[:20], _person(body, "actor"))
+        except ApprovalRequired as exc:
+            return jsonify({"error": str(exc)}), 403
+        except ApprovalError as exc:
+            return jsonify({"error": str(exc)}), 409
+        return jsonify({"proposal": p})
+
+    @app.get("/api/audit")
+    def audit():
+        return jsonify({"entries": store.audit_log(request.args.get("proposal") or None, limit=300)})
+
+    @app.get("/api/outbox")
+    def outbox_view():
+        return jsonify(outbox(store))
+
     return app
 
 
@@ -263,6 +328,8 @@ def _key_problem(cfg: Config) -> str | None:
         return None if os.environ.get("OPENAI_API_KEY") else "OPENAI_API_KEY is empty"
     if cfg.provider == "anthropic":
         return None if os.environ.get("ANTHROPIC_API_KEY") else "ANTHROPIC_API_KEY is empty"
+    if cfg.provider == "ollama":
+        return None
     return f"unknown LLM_PROVIDER '{cfg.provider}'"
 
 

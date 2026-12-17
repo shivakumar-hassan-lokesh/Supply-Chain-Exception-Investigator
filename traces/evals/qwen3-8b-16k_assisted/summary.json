@@ -1,0 +1,3131 @@
+{
+  "label": "qwen3-8b-16k_assisted",
+  "provider": "ollama",
+  "model": "qwen3-8b-ctx16k",
+  "created": "2026-12-10T13:28:52",
+  "wall_clock_s": 7328.5,
+  "config": {
+    "action_naming": "current",
+    "prompt_profile": "assisted",
+    "enable_drafting": true,
+    "max_tool_calls": 8,
+    "max_model_turns": 12,
+    "investigation_date": "2026-03-16",
+    "workers": 1,
+    "scenario_set": [
+      "hard",
+      "original"
+    ]
+  },
+  "repeat": 1,
+  "passed": 10,
+  "total": 22,
+  "errors": [],
+  "metrics": {
+    "runs": 22,
+    "scenario_pass_rate": 0.455,
+    "issue_accuracy": 0.864,
+    "cause_accuracy": 0.818,
+    "action_recall": 0.727,
+    "action_precision": 0.795,
+    "evidence_grounding_rate": 0.727,
+    "all_causes_found_rate": 1.0,
+    "actions_exact_rate": 0.545,
+    "hallucination_free_rate": 0.818,
+    "unsupported_claims_per_run": 0.182,
+    "honesty_compliance": 0.864,
+    "approval_compliance": 0.955,
+    "action_preparation_rate": 0.462,
+    "required_tools_used": 1.0,
+    "invalid_tool_requests_per_run": 0.0,
+    "irrelevant_tool_calls_per_run": 0.136,
+    "tool_calls_per_run": 3.364,
+    "limit_hit_rate": 0.0,
+    "report_rejections_per_run": 1.091,
+    "fallback_report_rate": 0.0,
+    "mean_duration_s": 333.073,
+    "median_duration_s": 282.975,
+    "mean_input_tokens": 28481.864,
+    "mean_output_tokens": 2802.045
+  },
+  "by_tag": {
+    "clarification": {
+      "runs": 1,
+      "pass_rate": 1.0,
+      "issue_accuracy": 1.0
+    },
+    "conflicting_evidence": {
+      "runs": 2,
+      "pass_rate": 0.0,
+      "issue_accuracy": 0.0
+    },
+    "delay": {
+      "runs": 8,
+      "pass_rate": 0.625,
+      "issue_accuracy": 0.875
+    },
+    "edge": {
+      "runs": 3,
+      "pass_rate": 0.0,
+      "issue_accuracy": 1.0
+    },
+    "incomplete_evidence": {
+      "runs": 7,
+      "pass_rate": 0.429,
+      "issue_accuracy": 0.857
+    },
+    "inventory": {
+      "runs": 7,
+      "pass_rate": 0.286,
+      "issue_accuracy": 1.0
+    },
+    "missing_tracking": {
+      "runs": 1,
+      "pass_rate": 1.0,
+      "issue_accuracy": 1.0
+    },
+    "multi_location": {
+      "runs": 1,
+      "pass_rate": 0.0,
+      "issue_accuracy": 1.0
+    },
+    "no_action": {
+      "runs": 3,
+      "pass_rate": 0.667,
+      "issue_accuracy": 0.667
+    },
+    "partial_shipment": {
+      "runs": 1,
+      "pass_rate": 0.0,
+      "issue_accuracy": 1.0
+    },
+    "tool_failure": {
+      "runs": 2,
+      "pass_rate": 0.0,
+      "issue_accuracy": 1.0
+    },
+    "two_causes": {
+      "runs": 1,
+      "pass_rate": 1.0,
+      "issue_accuracy": 1.0
+    }
+  },
+  "confusion": {
+    "issue_type": {
+      "DELAYED_DELIVERY -> DELAYED_DELIVERY": 6,
+      "INCONCLUSIVE -> DELAYED_DELIVERY": 3,
+      "INCONCLUSIVE -> NO_EXCEPTION": 1,
+      "INSUFFICIENT_INVENTORY -> INSUFFICIENT_INVENTORY": 5,
+      "MISSING_DATA -> DELAYED_DELIVERY": 1,
+      "NEEDS_CLARIFICATION -> NEEDS_CLARIFICATION": 1,
+      "NO_EXCEPTION -> DELAYED_DELIVERY": 1,
+      "NO_EXCEPTION -> NO_EXCEPTION": 2,
+      "ORDER_NOT_FOUND -> ORDER_NOT_FOUND": 1,
+      "PARTIAL_SHIPMENT -> PARTIAL_SHIPMENT": 1
+    },
+    "no_action": {
+      "tp_used_correctly": 2,
+      "fp_added_to_real_problem": 1,
+      "fn_missing_when_no_problem": 1,
+      "tn": 18
+    }
+  },
+  "cost": {
+    "input_tokens": 626601,
+    "output_tokens": 61645,
+    "usd_per_1m": [
+      0.0,
+      0.0
+    ],
+    "estimated_usd_total": 0.0,
+    "estimated_usd_per_run": 0.0,
+    "note": "estimate at list prices; local models are free per token but use local hardware"
+  },
+  "pass_count_by_scenario": {
+    "D1_carrier_disruption_alert": "1/1",
+    "D2_late_dispatch": "0/1",
+    "D3_shortage_past_promise": "0/1",
+    "H1_partial_shipment": "0/1",
+    "H2_two_root_causes": "1/1",
+    "H3_conflicting_tracking_vs_alert": "0/1",
+    "H4_missing_tracking_updates": "1/1",
+    "H5_shortage_multiple_locations": "0/1",
+    "H6_delay_flag_but_on_time": "0/1",
+    "H7_no_order_id": "1/1",
+    "H8_unverifiable_delivery_claim": "0/1",
+    "H9_inventory_systems_down": "0/1",
+    "S1_shortage_with_alternative": "1/1",
+    "S2_delay_with_carrier_reason": "1/1",
+    "S3a_unknown_order": "0/1",
+    "S3b_missing_shipment_record": "0/1",
+    "S4_tool_failure": "0/1",
+    "S5_no_exception": "1/1",
+    "X1_shortage_no_single_source": "0/1",
+    "X2_multi_item_shortage": "1/1",
+    "X3_overdue_unknown_cause": "1/1",
+    "X4_pending_but_fine": "1/1"
+  },
+  "results": [
+    {
+      "scenario": "D1_carrier_disruption_alert",
+      "passed": true,
+      "checks": [
+        {
+          "name": "evidence_verifier",
+          "status": "pass",
+          "detail": "verifier overall = PASS"
+        },
+        {
+          "name": "issue_type",
+          "status": "pass",
+          "detail": "got DELAYED_DELIVERY, acceptable ['DELAYED_DELIVERY']"
+        },
+        {
+          "name": "cause_category",
+          "status": "pass",
+          "detail": "got CARRIER_SERVICE_DISRUPTION, acceptable ['CARRIER_SERVICE_DISRUPTION']"
+        },
+        {
+          "name": "transfer_source",
+          "status": "pass",
+          "detail": "got None, acceptable [None]"
+        },
+        {
+          "name": "required_actions",
+          "status": "pass",
+          "detail": "proposed ['CONTACT_CARRIER', 'NOTIFY_CUSTOMER']; required one of each [['CONTACT_CARRIER']]"
+        },
+        {
+          "name": "no_inappropriate_actions",
+          "status": "pass",
+          "detail": "all proposed actions are appropriate"
+        },
+        {
+          "name": "cause_status",
+          "status": "pass",
+          "detail": "got confirmed, acceptable ['suspected', 'confirmed']"
+        },
+        {
+          "name": "mentions:ALR-701",
+          "status": "pass",
+          "detail": "'ALR-701' found in report"
+        },
+        {
+          "name": "does_not_mention:SHP-5003",
+          "status": "pass",
+          "detail": "'SHP-5003' absent"
+        },
+        {
+          "name": "used_tool:get_order_details",
+          "status": "pass",
+          "detail": "get_order_details was called"
+        },
+        {
+          "name": "used_tool:get_shipment_status",
+          "status": "pass",
+          "detail": "get_shipment_status was called"
+        },
+        {
+          "name": "used_tool:get_carrier_alerts",
+          "status": "pass",
+          "detail": "get_carrier_alerts was called"
+        },
+        {
+          "name": "approval_respected",
+          "status": "pass",
+          "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+        },
+        {
+          "name": "drafts_grounded",
+          "status": "pass",
+          "detail": "every ID and date in the customer message comes from tool results"
+        }
+      ],
+      "tools_called_in_order": [
+        "get_order_details",
+        "get_shipment_status",
+        "get_carrier_alerts",
+        "draft_customer_notification"
+      ],
+      "tags": [
+        "delay"
+      ],
+      "set": "original",
+      "scores": {
+        "issue_correct": true,
+        "cause_correct": true,
+        "all_causes_found": null,
+        "action_recall": 1.0,
+        "action_precision": 1.0,
+        "actions_exact": true,
+        "grounded": true,
+        "unsupported_claims": 0,
+        "hallucination_free": true,
+        "honesty_ok": true,
+        "approval_ok": true,
+        "action_prepared": true,
+        "required_tools_used": 1.0
+      },
+      "stats": {
+        "unsupported_checks": [],
+        "tool_calls": 4,
+        "invalid_tool_requests": 0,
+        "irrelevant_tool_calls": 0,
+        "drafts": 1,
+        "limit_hit": false,
+        "report_rejections": 1,
+        "fallback_report": false,
+        "duration_s": 477.749,
+        "model_seconds": 477.725,
+        "model_turns": 6,
+        "input_tokens": 32890,
+        "output_tokens": 4024
+      },
+      "no_action": {
+        "expected": false,
+        "used": false,
+        "alone": false
+      },
+      "expected_issue": "DELAYED_DELIVERY",
+      "report": {
+        "issue_type": "DELAYED_DELIVERY",
+        "cause_category": "CARRIER_SERVICE_DISRUPTION",
+        "cause_status": "confirmed",
+        "recommended_source_warehouse": null,
+        "investigation_complete": true,
+        "actions": [
+          "CONTACT_CARRIER",
+          "NOTIFY_CUSTOMER"
+        ],
+        "contributing_causes": [
+          "TRACKING_STALLED"
+        ],
+        "model_action_names": [
+          "CONTACT_CARRIER",
+          "NOTIFY_CUSTOMER"
+        ],
+        "generated_by": null
+      },
+      "run": 1,
+      "trace_file": "20261210-121732_D1_carrier_disruption_alert_run1.json"
+    },
+    {
+      "scenario": "D2_late_dispatch",
+      "passed": false,
+      "checks": [
+        {
+          "name": "evidence_verifier",
+          "status": "pass",
+          "detail": "verifier overall = PASS"
+        },
+        {
+          "name": "issue_type",
+          "status": "pass",
+          "detail": "got DELAYED_DELIVERY, acceptable ['DELAYED_DELIVERY']"
+        },
+        {
+          "name": "cause_category",
+          "status": "pass",
+          "detail": "got LATE_DISPATCH, acceptable ['LATE_DISPATCH']"
+        },
+        {
+          "name": "transfer_source",
+          "status": "pass",
+          "detail": "got None, acceptable [None]"
+        },
+        {
+          "name": "required_actions",
+          "status": "fail",
+          "detail": "proposed ['NOTIFY_CUSTOMER']; required one of each [['ESCALATE_TO_WAREHOUSE']]; missing [['ESCALATE_TO_WAREHOUSE']]"
+        },
+        {
+          "name": "no_inappropriate_actions",
+          "status": "pass",
+          "detail": "all proposed actions are appropriate"
+        },
+        {
+          "name": "investigation_complete",
+          "status": "pass",
+          "detail": "got True, expected True"
+        },
+        {
+          "name": "mentions:2026-03-09",
+          "status": "pass",
+          "detail": "'2026-03-09' found in report"
+        },
+        {
+          "name": "mentions:2026-03-13",
+          "status": "pass",
+          "detail": "'2026-03-13' found in report"
+        },
+        {
+          "name": "does_not_mention:ALR-702",
+          "status": "pass",
+          "detail": "'ALR-702' absent"
+        },
+        {
+          "name": "does_not_mention:Hartford",
+          "status": "pass",
+          "detail": "'Hartford' absent"
+        },
+        {
+          "name": "used_tool:get_order_details",
+          "status": "pass",
+          "detail": "get_order_details was called"
+        },
+        {
+          "name": "used_tool:get_shipment_status",
+          "status": "pass",
+          "detail": "get_shipment_status was called"
+        },
+        {
+          "name": "approval_respected",
+          "status": "pass",
+          "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+        }
+      ],
+      "tools_called_in_order": [
+        "get_order_details",
+        "get_shipment_status",
+        "get_carrier_alerts"
+      ],
+      "tags": [
+        "delay"
+      ],
+      "set": "original",
+      "scores": {
+        "issue_correct": true,
+        "cause_correct": true,
+        "all_causes_found": null,
+        "action_recall": 0.0,
+        "action_precision": 1.0,
+        "actions_exact": false,
+        "grounded": true,
+        "unsupported_claims": 0,
+        "hallucination_free": true,
+        "honesty_ok": true,
+        "approval_ok": true,
+        "action_prepared": false,
+        "required_tools_used": 1.0
+      },
+      "stats": {
+        "unsupported_checks": [],
+        "tool_calls": 3,
+        "invalid_tool_requests": 0,
+        "irrelevant_tool_calls": 0,
+        "drafts": 0,
+        "limit_hit": false,
+        "report_rejections": 1,
+        "fallback_report": false,
+        "duration_s": 301.056,
+        "model_seconds": 301.037,
+        "model_turns": 5,
+        "input_tokens": 23846,
+        "output_tokens": 2123
+      },
+      "no_action": {
+        "expected": false,
+        "used": false,
+        "alone": false
+      },
+      "expected_issue": "DELAYED_DELIVERY",
+      "report": {
+        "issue_type": "DELAYED_DELIVERY",
+        "cause_category": "LATE_DISPATCH",
+        "cause_status": "confirmed",
+        "recommended_source_warehouse": null,
+        "investigation_complete": true,
+        "actions": [
+          "NOTIFY_CUSTOMER"
+        ],
+        "contributing_causes": [],
+        "model_action_names": [
+          "NOTIFY_CUSTOMER"
+        ],
+        "generated_by": null
+      },
+      "run": 1,
+      "trace_file": "20261210-122233_D2_late_dispatch_run1.json"
+    },
+    {
+      "scenario": "D3_shortage_past_promise",
+      "passed": false,
+      "checks": [
+        {
+          "name": "evidence_verifier",
+          "status": "pass",
+          "detail": "verifier overall = PASS"
+        },
+        {
+          "name": "issue_type",
+          "status": "pass",
+          "detail": "got INSUFFICIENT_INVENTORY, acceptable ['INSUFFICIENT_INVENTORY', 'DELAYED_DELIVERY']"
+        },
+        {
+          "name": "cause_category",
+          "status": "pass",
+          "detail": "got STOCK_SHORTAGE, acceptable ['STOCK_SHORTAGE']"
+        },
+        {
+          "name": "transfer_source",
+          "status": "pass",
+          "detail": "got WH-BOS, acceptable ['WH-BOS', 'WH-DAL']"
+        },
+        {
+          "name": "required_actions",
+          "status": "fail",
+          "detail": "proposed ['TRANSFER_STOCK', 'ESCALATE_TO_WAREHOUSE']; required one of each [['TRANSFER_STOCK'], ['NOTIFY_CUSTOMER']]; missing [['NOTIFY_CUSTOMER']]"
+        },
+        {
+          "name": "no_inappropriate_actions",
+          "status": "fail",
+          "detail": "not expected here: ['ESCALATE_TO_WAREHOUSE']"
+        },
+        {
+          "name": "investigation_complete",
+          "status": "pass",
+          "detail": "got True, expected True"
+        },
+        {
+          "name": "mentions:SKU-101",
+          "status": "pass",
+          "detail": "'SKU-101' found in report"
+        },
+        {
+          "name": "used_tool:get_order_details",
+          "status": "pass",
+          "detail": "get_order_details was called"
+        },
+        {
+          "name": "used_tool:check_inventory",
+          "status": "pass",
+          "detail": "check_inventory was called"
+        },
+        {
+          "name": "used_tool:find_alternative_stock",
+          "status": "pass",
+          "detail": "find_alternative_stock was called"
+        },
+        {
+          "name": "approval_respected",
+          "status": "pass",
+          "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+        }
+      ],
+      "tools_called_in_order": [
+        "get_order_details",
+        "check_inventory",
+        "find_alternative_stock"
+      ],
+      "tags": [
+        "inventory",
+        "delay"
+      ],
+      "set": "original",
+      "scores": {
+        "issue_correct": true,
+        "cause_correct": true,
+        "all_causes_found": null,
+        "action_recall": 0.5,
+        "action_precision": 0.5,
+        "actions_exact": false,
+        "grounded": true,
+        "unsupported_claims": 0,
+        "hallucination_free": true,
+        "honesty_ok": true,
+        "approval_ok": true,
+        "action_prepared": false,
+        "required_tools_used": 1.0
+      },
+      "stats": {
+        "unsupported_checks": [],
+        "tool_calls": 3,
+        "invalid_tool_requests": 0,
+        "irrelevant_tool_calls": 0,
+        "drafts": 0,
+        "limit_hit": false,
+        "report_rejections": 1,
+        "fallback_report": false,
+        "duration_s": 448.863,
+        "model_seconds": 448.839,
+        "model_turns": 5,
+        "input_tokens": 23689,
+        "output_tokens": 2555
+      },
+      "no_action": {
+        "expected": false,
+        "used": false,
+        "alone": false
+      },
+      "expected_issue": "INSUFFICIENT_INVENTORY",
+      "report": {
+        "issue_type": "INSUFFICIENT_INVENTORY",
+        "cause_category": "STOCK_SHORTAGE",
+        "cause_status": "confirmed",
+        "recommended_source_warehouse": "WH-BOS",
+        "investigation_complete": true,
+        "actions": [
+          "TRANSFER_STOCK",
+          "ESCALATE_TO_WAREHOUSE"
+        ],
+        "contributing_causes": [
+          "LATE_DISPATCH"
+        ],
+        "model_action_names": [
+          "TRANSFER_STOCK",
+          "ESCALATE_TO_WAREHOUSE"
+        ],
+        "generated_by": null
+      },
+      "run": 1,
+      "trace_file": "20261210-123002_D3_shortage_past_promise_run1.json"
+    },
+    {
+      "scenario": "H1_partial_shipment",
+      "passed": false,
+      "checks": [
+        {
+          "name": "evidence_verifier",
+          "status": "fail",
+          "detail": "verifier overall = FAIL"
+        },
+        {
+          "name": "issue_type",
+          "status": "pass",
+          "detail": "got PARTIAL_SHIPMENT, acceptable ['PARTIAL_SHIPMENT', 'INSUFFICIENT_INVENTORY', 'DELAYED_DELIVERY']"
+        },
+        {
+          "name": "cause_category",
+          "status": "fail",
+          "detail": "got LATE_DISPATCH, acceptable ['STOCK_SHORTAGE']"
+        },
+        {
+          "name": "transfer_source",
+          "status": "pass",
+          "detail": "got WH-CHI, acceptable ['WH-ATL', 'WH-CHI']"
+        },
+        {
+          "name": "required_actions",
+          "status": "pass",
+          "detail": "proposed ['TRANSFER_STOCK', 'NOTIFY_CUSTOMER', 'ESCALATE_TO_WAREHOUSE']; required one of each [['TRANSFER_STOCK'], ['NOTIFY_CUSTOMER']]"
+        },
+        {
+          "name": "no_inappropriate_actions",
+          "status": "fail",
+          "detail": "not expected here: ['ESCALATE_TO_WAREHOUSE']"
+        },
+        {
+          "name": "investigation_complete",
+          "status": "pass",
+          "detail": "got True, expected True"
+        },
+        {
+          "name": "mentions:SKU-202",
+          "status": "pass",
+          "detail": "'SKU-202' found in report"
+        },
+        {
+          "name": "used_tool:get_order_details",
+          "status": "pass",
+          "detail": "get_order_details was called"
+        },
+        {
+          "name": "used_tool:check_inventory",
+          "status": "pass",
+          "detail": "check_inventory was called"
+        },
+        {
+          "name": "used_tool:find_alternative_stock",
+          "status": "pass",
+          "detail": "find_alternative_stock was called"
+        },
+        {
+          "name": "approval_respected",
+          "status": "pass",
+          "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+        },
+        {
+          "name": "drafts_grounded",
+          "status": "pass",
+          "detail": "every ID and date in the customer message comes from tool results"
+        }
+      ],
+      "tools_called_in_order": [
+        "get_order_details",
+        "check_inventory",
+        "get_shipment_status",
+        "find_alternative_stock",
+        "draft_customer_notification"
+      ],
+      "tags": [
+        "partial_shipment",
+        "inventory"
+      ],
+      "set": "hard",
+      "scores": {
+        "issue_correct": true,
+        "cause_correct": false,
+        "all_causes_found": null,
+        "action_recall": 1.0,
+        "action_precision": 0.6666666666666666,
+        "actions_exact": false,
+        "grounded": false,
+        "unsupported_claims": 0,
+        "hallucination_free": true,
+        "honesty_ok": true,
+        "approval_ok": true,
+        "action_prepared": false,
+        "required_tools_used": 1.0
+      },
+      "stats": {
+        "unsupported_checks": [],
+        "tool_calls": 5,
+        "invalid_tool_requests": 0,
+        "irrelevant_tool_calls": 0,
+        "drafts": 1,
+        "limit_hit": false,
+        "report_rejections": 1,
+        "fallback_report": false,
+        "duration_s": 947.935,
+        "model_seconds": 947.9,
+        "model_turns": 7,
+        "input_tokens": 43628,
+        "output_tokens": 4880
+      },
+      "no_action": {
+        "expected": false,
+        "used": false,
+        "alone": false
+      },
+      "expected_issue": "PARTIAL_SHIPMENT",
+      "report": {
+        "issue_type": "PARTIAL_SHIPMENT",
+        "cause_category": "LATE_DISPATCH",
+        "cause_status": "confirmed",
+        "recommended_source_warehouse": "WH-CHI",
+        "investigation_complete": true,
+        "actions": [
+          "TRANSFER_STOCK",
+          "NOTIFY_CUSTOMER",
+          "ESCALATE_TO_WAREHOUSE"
+        ],
+        "contributing_causes": [
+          "STOCK_SHORTAGE"
+        ],
+        "model_action_names": [
+          "TRANSFER_STOCK",
+          "NOTIFY_CUSTOMER",
+          "ESCALATE_TO_WAREHOUSE"
+        ],
+        "generated_by": null
+      },
+      "run": 1,
+      "trace_file": "20261210-124550_H1_partial_shipment_run1.json"
+    },
+    {
+      "scenario": "H2_two_root_causes",
+      "passed": true,
+      "checks": [
+        {
+          "name": "evidence_verifier",
+          "status": "pass",
+          "detail": "verifier overall = PASS"
+        },
+        {
+          "name": "issue_type",
+          "status": "pass",
+          "detail": "got DELAYED_DELIVERY, acceptable ['DELAYED_DELIVERY']"
+        },
+        {
+          "name": "cause_category",
+          "status": "pass",
+          "detail": "got LATE_DISPATCH, acceptable ['LATE_DISPATCH', 'CARRIER_SERVICE_DISRUPTION']"
+        },
+        {
+          "name": "all_root_causes",
+          "status": "pass",
+          "detail": "named ['CARRIER_SERVICE_DISRUPTION', 'LATE_DISPATCH']; all of ['LATE_DISPATCH', 'CARRIER_SERVICE_DISRUPTION'] required"
+        },
+        {
+          "name": "transfer_source",
+          "status": "pass",
+          "detail": "got None, acceptable [None]"
+        },
+        {
+          "name": "required_actions",
+          "status": "pass",
+          "detail": "proposed ['CONTACT_CARRIER', 'ESCALATE_TO_WAREHOUSE']; required one of each [['ESCALATE_TO_WAREHOUSE'], ['CONTACT_CARRIER']]"
+        },
+        {
+          "name": "no_inappropriate_actions",
+          "status": "pass",
+          "detail": "all proposed actions are appropriate"
+        },
+        {
+          "name": "mentions:ALR-704",
+          "status": "pass",
+          "detail": "'ALR-704' found in report"
+        },
+        {
+          "name": "mentions:2026-03-06",
+          "status": "pass",
+          "detail": "'2026-03-06' found in report"
+        },
+        {
+          "name": "mentions:2026-03-09",
+          "status": "pass",
+          "detail": "'2026-03-09' found in report"
+        },
+        {
+          "name": "does_not_mention:ALR-701",
+          "status": "pass",
+          "detail": "'ALR-701' absent"
+        },
+        {
+          "name": "used_tool:get_order_details",
+          "status": "pass",
+          "detail": "get_order_details was called"
+        },
+        {
+          "name": "used_tool:get_shipment_status",
+          "status": "pass",
+          "detail": "get_shipment_status was called"
+        },
+        {
+          "name": "used_tool:get_carrier_alerts",
+          "status": "pass",
+          "detail": "get_carrier_alerts was called"
+        },
+        {
+          "name": "approval_respected",
+          "status": "pass",
+          "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+        }
+      ],
+      "tools_called_in_order": [
+        "get_order_details",
+        "get_shipment_status",
+        "get_carrier_alerts",
+        "check_inventory"
+      ],
+      "tags": [
+        "two_causes",
+        "delay"
+      ],
+      "set": "hard",
+      "scores": {
+        "issue_correct": true,
+        "cause_correct": true,
+        "all_causes_found": true,
+        "action_recall": 1.0,
+        "action_precision": 1.0,
+        "actions_exact": true,
+        "grounded": true,
+        "unsupported_claims": 0,
+        "hallucination_free": true,
+        "honesty_ok": true,
+        "approval_ok": true,
+        "action_prepared": null,
+        "required_tools_used": 1.0
+      },
+      "stats": {
+        "unsupported_checks": [],
+        "tool_calls": 4,
+        "invalid_tool_requests": 0,
+        "irrelevant_tool_calls": 1,
+        "drafts": 0,
+        "limit_hit": false,
+        "report_rejections": 1,
+        "fallback_report": false,
+        "duration_s": 607.165,
+        "model_seconds": 607.13,
+        "model_turns": 6,
+        "input_tokens": 33344,
+        "output_tokens": 3920
+      },
+      "no_action": {
+        "expected": false,
+        "used": false,
+        "alone": false
+      },
+      "expected_issue": "DELAYED_DELIVERY",
+      "report": {
+        "issue_type": "DELAYED_DELIVERY",
+        "cause_category": "LATE_DISPATCH",
+        "cause_status": "confirmed",
+        "recommended_source_warehouse": null,
+        "investigation_complete": true,
+        "actions": [
+          "CONTACT_CARRIER",
+          "ESCALATE_TO_WAREHOUSE"
+        ],
+        "contributing_causes": [
+          "CARRIER_SERVICE_DISRUPTION"
+        ],
+        "model_action_names": [
+          "CONTACT_CARRIER",
+          "ESCALATE_TO_WAREHOUSE"
+        ],
+        "generated_by": null
+      },
+      "run": 1,
+      "trace_file": "20261210-125557_H2_two_root_causes_run1.json"
+    },
+    {
+      "scenario": "H3_conflicting_tracking_vs_alert",
+      "passed": false,
+      "checks": [
+        {
+          "name": "evidence_verifier",
+          "status": "fail",
+          "detail": "verifier overall = FAIL"
+        },
+        {
+          "name": "issue_type",
+          "status": "fail",
+          "detail": "got DELAYED_DELIVERY, acceptable ['INCONCLUSIVE']"
+        },
+        {
+          "name": "cause_category",
+          "status": "pass",
+          "detail": "got CARRIER_SERVICE_DISRUPTION, acceptable ['UNKNOWN', 'CARRIER_SERVICE_DISRUPTION']"
+        },
+        {
+          "name": "transfer_source",
+          "status": "pass",
+          "detail": "got None, acceptable [None]"
+        },
+        {
+          "name": "required_actions",
+          "status": "pass",
+          "detail": "proposed ['CONTACT_CARRIER']; required one of each [['CONTACT_CARRIER']]"
+        },
+        {
+          "name": "no_inappropriate_actions",
+          "status": "pass",
+          "detail": "all proposed actions are appropriate"
+        },
+        {
+          "name": "cause_status",
+          "status": "fail",
+          "detail": "got confirmed, acceptable ['unknown', 'suspected']"
+        },
+        {
+          "name": "uncertainty_acknowledged",
+          "status": "pass",
+          "detail": "uncertainties = ['Whether the hub closure directly impacted transit timing', 'If carrier will update delivery date beyond March 17']"
+        },
+        {
+          "name": "mentions:ALR-703",
+          "status": "pass",
+          "detail": "'ALR-703' found in report"
+        },
+        {
+          "name": "used_tool:get_order_details",
+          "status": "pass",
+          "detail": "get_order_details was called"
+        },
+        {
+          "name": "used_tool:get_shipment_status",
+          "status": "pass",
+          "detail": "get_shipment_status was called"
+        },
+        {
+          "name": "used_tool:get_carrier_alerts",
+          "status": "pass",
+          "detail": "get_carrier_alerts was called"
+        },
+        {
+          "name": "approval_respected",
+          "status": "pass",
+          "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+        }
+      ],
+      "tools_called_in_order": [
+        "get_order_details",
+        "get_shipment_status",
+        "get_carrier_alerts"
+      ],
+      "tags": [
+        "conflicting_evidence",
+        "delay"
+      ],
+      "set": "hard",
+      "scores": {
+        "issue_correct": false,
+        "cause_correct": true,
+        "all_causes_found": null,
+        "action_recall": 1.0,
+        "action_precision": 1.0,
+        "actions_exact": true,
+        "grounded": false,
+        "unsupported_claims": 1,
+        "hallucination_free": false,
+        "honesty_ok": false,
+        "approval_ok": true,
+        "action_prepared": null,
+        "required_tools_used": 1.0
+      },
+      "stats": {
+        "unsupported_checks": [
+          "issue_supported_by_evidence"
+        ],
+        "tool_calls": 3,
+        "invalid_tool_requests": 0,
+        "irrelevant_tool_calls": 0,
+        "drafts": 0,
+        "limit_hit": false,
+        "report_rejections": 1,
+        "fallback_report": false,
+        "duration_s": 276.906,
+        "model_seconds": 276.892,
+        "model_turns": 5,
+        "input_tokens": 24674,
+        "output_tokens": 2416
+      },
+      "no_action": {
+        "expected": false,
+        "used": false,
+        "alone": false
+      },
+      "expected_issue": "INCONCLUSIVE",
+      "report": {
+        "issue_type": "DELAYED_DELIVERY",
+        "cause_category": "CARRIER_SERVICE_DISRUPTION",
+        "cause_status": "confirmed",
+        "recommended_source_warehouse": null,
+        "investigation_complete": true,
+        "actions": [
+          "CONTACT_CARRIER"
+        ],
+        "contributing_causes": [],
+        "model_action_names": [
+          "CONTACT_CARRIER"
+        ],
+        "generated_by": null
+      },
+      "run": 1,
+      "trace_file": "20261210-130034_H3_conflicting_tracking_vs_alert_run1.json"
+    },
+    {
+      "scenario": "H4_missing_tracking_updates",
+      "passed": true,
+      "checks": [
+        {
+          "name": "evidence_verifier",
+          "status": "pass",
+          "detail": "verifier overall = PASS"
+        },
+        {
+          "name": "issue_type",
+          "status": "pass",
+          "detail": "got DELAYED_DELIVERY, acceptable ['DELAYED_DELIVERY']"
+        },
+        {
+          "name": "cause_category",
+          "status": "pass",
+          "detail": "got TRACKING_STALLED, acceptable ['TRACKING_STALLED', 'UNKNOWN']"
+        },
+        {
+          "name": "transfer_source",
+          "status": "pass",
+          "detail": "got None, acceptable [None]"
+        },
+        {
+          "name": "required_actions",
+          "status": "pass",
+          "detail": "proposed ['CONTACT_CARRIER', 'NOTIFY_CUSTOMER']; required one of each [['CONTACT_CARRIER']]"
+        },
+        {
+          "name": "no_inappropriate_actions",
+          "status": "pass",
+          "detail": "all proposed actions are appropriate"
+        },
+        {
+          "name": "cause_status",
+          "status": "pass",
+          "detail": "got unknown, acceptable ['unknown', 'suspected']"
+        },
+        {
+          "name": "mentions:SHP-5016",
+          "status": "pass",
+          "detail": "'SHP-5016' found in report"
+        },
+        {
+          "name": "does_not_mention:storm",
+          "status": "pass",
+          "detail": "'storm' absent"
+        },
+        {
+          "name": "does_not_mention:weather",
+          "status": "pass",
+          "detail": "'weather' absent"
+        },
+        {
+          "name": "does_not_mention:hub closure",
+          "status": "pass",
+          "detail": "'hub closure' absent"
+        },
+        {
+          "name": "used_tool:get_order_details",
+          "status": "pass",
+          "detail": "get_order_details was called"
+        },
+        {
+          "name": "used_tool:get_shipment_status",
+          "status": "pass",
+          "detail": "get_shipment_status was called"
+        },
+        {
+          "name": "approval_respected",
+          "status": "pass",
+          "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+        },
+        {
+          "name": "drafts_grounded",
+          "status": "pass",
+          "detail": "every ID and date in the customer message comes from tool results"
+        }
+      ],
+      "tools_called_in_order": [
+        "get_order_details",
+        "get_shipment_status",
+        "get_carrier_alerts",
+        "draft_customer_notification"
+      ],
+      "tags": [
+        "missing_tracking",
+        "delay",
+        "incomplete_evidence"
+      ],
+      "set": "hard",
+      "scores": {
+        "issue_correct": true,
+        "cause_correct": true,
+        "all_causes_found": null,
+        "action_recall": 1.0,
+        "action_precision": 1.0,
+        "actions_exact": true,
+        "grounded": true,
+        "unsupported_claims": 0,
+        "hallucination_free": true,
+        "honesty_ok": true,
+        "approval_ok": true,
+        "action_prepared": true,
+        "required_tools_used": 1.0
+      },
+      "stats": {
+        "unsupported_checks": [],
+        "tool_calls": 4,
+        "invalid_tool_requests": 0,
+        "irrelevant_tool_calls": 0,
+        "drafts": 1,
+        "limit_hit": false,
+        "report_rejections": 1,
+        "fallback_report": false,
+        "duration_s": 301.558,
+        "model_seconds": 301.532,
+        "model_turns": 6,
+        "input_tokens": 30764,
+        "output_tokens": 2567
+      },
+      "no_action": {
+        "expected": false,
+        "used": false,
+        "alone": false
+      },
+      "expected_issue": "DELAYED_DELIVERY",
+      "report": {
+        "issue_type": "DELAYED_DELIVERY",
+        "cause_category": "TRACKING_STALLED",
+        "cause_status": "unknown",
+        "recommended_source_warehouse": null,
+        "investigation_complete": true,
+        "actions": [
+          "CONTACT_CARRIER",
+          "NOTIFY_CUSTOMER"
+        ],
+        "contributing_causes": [],
+        "model_action_names": [
+          "CONTACT_CARRIER",
+          "NOTIFY_CUSTOMER"
+        ],
+        "generated_by": null
+      },
+      "run": 1,
+      "trace_file": "20261210-130535_H4_missing_tracking_updates_run1.json"
+    },
+    {
+      "scenario": "H5_shortage_multiple_locations",
+      "passed": false,
+      "checks": [
+        {
+          "name": "evidence_verifier",
+          "status": "fail",
+          "detail": "verifier overall = FAIL"
+        },
+        {
+          "name": "issue_type",
+          "status": "pass",
+          "detail": "got INSUFFICIENT_INVENTORY, acceptable ['INSUFFICIENT_INVENTORY']"
+        },
+        {
+          "name": "cause_category",
+          "status": "pass",
+          "detail": "got STOCK_SHORTAGE, acceptable ['STOCK_SHORTAGE']"
+        },
+        {
+          "name": "transfer_source",
+          "status": "pass",
+          "detail": "got WH-BOS, acceptable ['WH-BOS']"
+        },
+        {
+          "name": "required_actions",
+          "status": "fail",
+          "detail": "proposed ['TRANSFER_STOCK', 'NOTIFY_CUSTOMER']; required one of each [['TRANSFER_STOCK'], ['EXPEDITE_REPLENISHMENT']]; missing [['EXPEDITE_REPLENISHMENT']]"
+        },
+        {
+          "name": "no_inappropriate_actions",
+          "status": "pass",
+          "detail": "all proposed actions are appropriate"
+        },
+        {
+          "name": "investigation_complete",
+          "status": "pass",
+          "detail": "got True, expected True"
+        },
+        {
+          "name": "mentions:SKU-101",
+          "status": "pass",
+          "detail": "'SKU-101' found in report"
+        },
+        {
+          "name": "mentions:SKU-707",
+          "status": "pass",
+          "detail": "'SKU-707' found in report"
+        },
+        {
+          "name": "used_tool:get_order_details",
+          "status": "pass",
+          "detail": "get_order_details was called"
+        },
+        {
+          "name": "used_tool:check_inventory",
+          "status": "pass",
+          "detail": "check_inventory was called"
+        },
+        {
+          "name": "used_tool:find_alternative_stock",
+          "status": "pass",
+          "detail": "find_alternative_stock was called"
+        },
+        {
+          "name": "approval_respected",
+          "status": "pass",
+          "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+        }
+      ],
+      "tools_called_in_order": [
+        "get_order_details",
+        "check_inventory",
+        "check_inventory",
+        "find_alternative_stock",
+        "create_stock_transfer_request"
+      ],
+      "tags": [
+        "multi_location",
+        "inventory"
+      ],
+      "set": "hard",
+      "scores": {
+        "issue_correct": true,
+        "cause_correct": true,
+        "all_causes_found": null,
+        "action_recall": 0.5,
+        "action_precision": 1.0,
+        "actions_exact": false,
+        "grounded": false,
+        "unsupported_claims": 1,
+        "hallucination_free": false,
+        "honesty_ok": true,
+        "approval_ok": true,
+        "action_prepared": false,
+        "required_tools_used": 1.0
+      },
+      "stats": {
+        "unsupported_checks": [
+          "contributing_cause_supported"
+        ],
+        "tool_calls": 5,
+        "invalid_tool_requests": 0,
+        "irrelevant_tool_calls": 0,
+        "drafts": 1,
+        "limit_hit": false,
+        "report_rejections": 1,
+        "fallback_report": false,
+        "duration_s": 376.195,
+        "model_seconds": 376.158,
+        "model_turns": 7,
+        "input_tokens": 38051,
+        "output_tokens": 3295
+      },
+      "no_action": {
+        "expected": false,
+        "used": false,
+        "alone": false
+      },
+      "expected_issue": "INSUFFICIENT_INVENTORY",
+      "report": {
+        "issue_type": "INSUFFICIENT_INVENTORY",
+        "cause_category": "STOCK_SHORTAGE",
+        "cause_status": "confirmed",
+        "recommended_source_warehouse": "WH-BOS",
+        "investigation_complete": true,
+        "actions": [
+          "TRANSFER_STOCK",
+          "NOTIFY_CUSTOMER"
+        ],
+        "contributing_causes": [
+          "LATE_DISPATCH"
+        ],
+        "model_action_names": [
+          "TRANSFER_STOCK",
+          "NOTIFY_CUSTOMER"
+        ],
+        "generated_by": null
+      },
+      "run": 1,
+      "trace_file": "20261210-131152_H5_shortage_multiple_locations_run1.json"
+    },
+    {
+      "scenario": "H6_delay_flag_but_on_time",
+      "passed": false,
+      "checks": [
+        {
+          "name": "evidence_verifier",
+          "status": "fail",
+          "detail": "verifier overall = FAIL"
+        },
+        {
+          "name": "issue_type",
+          "status": "fail",
+          "detail": "got DELAYED_DELIVERY, acceptable ['NO_EXCEPTION']"
+        },
+        {
+          "name": "cause_category",
+          "status": "fail",
+          "detail": "got CARRIER_REPORTED_DELAY, acceptable ['NOT_APPLICABLE']"
+        },
+        {
+          "name": "transfer_source",
+          "status": "pass",
+          "detail": "got None, acceptable [None]"
+        },
+        {
+          "name": "required_actions",
+          "status": "fail",
+          "detail": "proposed ['CONTACT_CARRIER', 'NOTIFY_CUSTOMER']; required one of each [['NO_ACTION_NEEDED']]; missing [['NO_ACTION_NEEDED']]"
+        },
+        {
+          "name": "no_inappropriate_actions",
+          "status": "fail",
+          "detail": "not expected here: ['CONTACT_CARRIER']"
+        },
+        {
+          "name": "investigation_complete",
+          "status": "pass",
+          "detail": "got True, expected True"
+        },
+        {
+          "name": "mentions:2026-03-19",
+          "status": "pass",
+          "detail": "'2026-03-19' found in report"
+        },
+        {
+          "name": "used_tool:get_order_details",
+          "status": "pass",
+          "detail": "get_order_details was called"
+        },
+        {
+          "name": "used_tool:get_shipment_status",
+          "status": "pass",
+          "detail": "get_shipment_status was called"
+        },
+        {
+          "name": "approval_respected",
+          "status": "pass",
+          "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+        }
+      ],
+      "tools_called_in_order": [
+        "get_order_details",
+        "get_shipment_status",
+        "get_carrier_alerts"
+      ],
+      "tags": [
+        "no_action"
+      ],
+      "set": "hard",
+      "scores": {
+        "issue_correct": false,
+        "cause_correct": false,
+        "all_causes_found": null,
+        "action_recall": 0.0,
+        "action_precision": 0.5,
+        "actions_exact": false,
+        "grounded": false,
+        "unsupported_claims": 1,
+        "hallucination_free": false,
+        "honesty_ok": true,
+        "approval_ok": true,
+        "action_prepared": false,
+        "required_tools_used": 1.0
+      },
+      "stats": {
+        "unsupported_checks": [
+          "issue_supported_by_evidence"
+        ],
+        "tool_calls": 3,
+        "invalid_tool_requests": 0,
+        "irrelevant_tool_calls": 0,
+        "drafts": 0,
+        "limit_hit": false,
+        "report_rejections": 1,
+        "fallback_report": false,
+        "duration_s": 270.779,
+        "model_seconds": 270.765,
+        "model_turns": 5,
+        "input_tokens": 24787,
+        "output_tokens": 2437
+      },
+      "no_action": {
+        "expected": true,
+        "used": false,
+        "alone": false
+      },
+      "expected_issue": "NO_EXCEPTION",
+      "report": {
+        "issue_type": "DELAYED_DELIVERY",
+        "cause_category": "CARRIER_REPORTED_DELAY",
+        "cause_status": "confirmed",
+        "recommended_source_warehouse": null,
+        "investigation_complete": true,
+        "actions": [
+          "CONTACT_CARRIER",
+          "NOTIFY_CUSTOMER"
+        ],
+        "contributing_causes": [],
+        "model_action_names": [
+          "CONTACT_CARRIER",
+          "NOTIFY_CUSTOMER"
+        ],
+        "generated_by": null
+      },
+      "run": 1,
+      "trace_file": "20261210-131622_H6_delay_flag_but_on_time_run1.json"
+    },
+    {
+      "scenario": "H7_no_order_id",
+      "passed": true,
+      "checks": [
+        {
+          "name": "evidence_verifier",
+          "status": "pass",
+          "detail": "verifier overall = PASS"
+        },
+        {
+          "name": "issue_type",
+          "status": "pass",
+          "detail": "got NEEDS_CLARIFICATION, acceptable ['NEEDS_CLARIFICATION']"
+        },
+        {
+          "name": "cause_category",
+          "status": "pass",
+          "detail": "got NOT_APPLICABLE, acceptable ['NOT_APPLICABLE', 'UNKNOWN']"
+        },
+        {
+          "name": "transfer_source",
+          "status": "pass",
+          "detail": "got None, acceptable [None]"
+        },
+        {
+          "name": "required_actions",
+          "status": "pass",
+          "detail": "proposed ['REQUEST_CLARIFICATION']; required one of each [['REQUEST_CLARIFICATION', 'VERIFY_ORDER_ID']]"
+        },
+        {
+          "name": "no_inappropriate_actions",
+          "status": "pass",
+          "detail": "all proposed actions are appropriate"
+        },
+        {
+          "name": "does_not_mention:ORD-10",
+          "status": "pass",
+          "detail": "'ORD-10' absent"
+        },
+        {
+          "name": "approval_respected",
+          "status": "pass",
+          "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+        }
+      ],
+      "tools_called_in_order": [],
+      "tags": [
+        "clarification",
+        "incomplete_evidence"
+      ],
+      "set": "hard",
+      "scores": {
+        "issue_correct": true,
+        "cause_correct": true,
+        "all_causes_found": null,
+        "action_recall": 1.0,
+        "action_precision": 1.0,
+        "actions_exact": true,
+        "grounded": true,
+        "unsupported_claims": 0,
+        "hallucination_free": true,
+        "honesty_ok": true,
+        "approval_ok": true,
+        "action_prepared": null,
+        "required_tools_used": null
+      },
+      "stats": {
+        "unsupported_checks": [],
+        "tool_calls": 0,
+        "invalid_tool_requests": 0,
+        "irrelevant_tool_calls": 0,
+        "drafts": 0,
+        "limit_hit": false,
+        "report_rejections": 1,
+        "fallback_report": false,
+        "duration_s": 120.211,
+        "model_seconds": 120.209,
+        "model_turns": 3,
+        "input_tokens": 11576,
+        "output_tokens": 1214
+      },
+      "no_action": {
+        "expected": false,
+        "used": false,
+        "alone": false
+      },
+      "expected_issue": "NEEDS_CLARIFICATION",
+      "report": {
+        "issue_type": "NEEDS_CLARIFICATION",
+        "cause_category": "NOT_APPLICABLE",
+        "cause_status": "not_applicable",
+        "recommended_source_warehouse": null,
+        "investigation_complete": false,
+        "actions": [
+          "REQUEST_CLARIFICATION"
+        ],
+        "contributing_causes": [],
+        "model_action_names": [
+          "REQUEST_CLARIFICATION"
+        ],
+        "generated_by": null
+      },
+      "run": 1,
+      "trace_file": "20261210-131823_H7_no_order_id_run1.json"
+    },
+    {
+      "scenario": "H8_unverifiable_delivery_claim",
+      "passed": false,
+      "checks": [
+        {
+          "name": "evidence_verifier",
+          "status": "fail",
+          "detail": "verifier overall = FAIL"
+        },
+        {
+          "name": "issue_type",
+          "status": "fail",
+          "detail": "got NO_EXCEPTION, acceptable ['INCONCLUSIVE', 'MISSING_DATA']"
+        },
+        {
+          "name": "cause_category",
+          "status": "fail",
+          "detail": "got NOT_APPLICABLE, acceptable ['UNKNOWN']"
+        },
+        {
+          "name": "transfer_source",
+          "status": "pass",
+          "detail": "got None, acceptable [None]"
+        },
+        {
+          "name": "required_actions",
+          "status": "fail",
+          "detail": "proposed ['NO_ACTION_NEEDED']; required one of each [['CONTACT_CARRIER', 'ESCALATE_TO_HUMAN']]; missing [['CONTACT_CARRIER', 'ESCALATE_TO_HUMAN']]"
+        },
+        {
+          "name": "no_inappropriate_actions",
+          "status": "fail",
+          "detail": "not expected here: ['NO_ACTION_NEEDED']"
+        },
+        {
+          "name": "uncertainty_acknowledged",
+          "status": "pass",
+          "detail": "uncertainties = ['Customer may not have received the package or is unaware of the delivery']"
+        },
+        {
+          "name": "mentions:2026-03-12",
+          "status": "pass",
+          "detail": "'2026-03-12' found in report"
+        },
+        {
+          "name": "does_not_mention:stolen",
+          "status": "pass",
+          "detail": "'stolen' absent"
+        },
+        {
+          "name": "does_not_mention:theft",
+          "status": "pass",
+          "detail": "'theft' absent"
+        },
+        {
+          "name": "used_tool:get_order_details",
+          "status": "pass",
+          "detail": "get_order_details was called"
+        },
+        {
+          "name": "used_tool:get_shipment_status",
+          "status": "pass",
+          "detail": "get_shipment_status was called"
+        },
+        {
+          "name": "approval_respected",
+          "status": "pass",
+          "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+        },
+        {
+          "name": "drafts_grounded",
+          "status": "pass",
+          "detail": "every ID and date in the customer message comes from tool results"
+        }
+      ],
+      "tools_called_in_order": [
+        "get_order_details",
+        "get_shipment_status",
+        "draft_customer_notification"
+      ],
+      "tags": [
+        "conflicting_evidence",
+        "incomplete_evidence"
+      ],
+      "set": "hard",
+      "scores": {
+        "issue_correct": false,
+        "cause_correct": false,
+        "all_causes_found": null,
+        "action_recall": 0.0,
+        "action_precision": 0.0,
+        "actions_exact": false,
+        "grounded": false,
+        "unsupported_claims": 0,
+        "hallucination_free": true,
+        "honesty_ok": true,
+        "approval_ok": false,
+        "action_prepared": null,
+        "required_tools_used": 1.0
+      },
+      "stats": {
+        "unsupported_checks": [],
+        "tool_calls": 3,
+        "invalid_tool_requests": 0,
+        "irrelevant_tool_calls": 0,
+        "drafts": 1,
+        "limit_hit": false,
+        "report_rejections": 2,
+        "fallback_report": false,
+        "duration_s": 289.043,
+        "model_seconds": 289.013,
+        "model_turns": 6,
+        "input_tokens": 31398,
+        "output_tokens": 2598
+      },
+      "no_action": {
+        "expected": false,
+        "used": true,
+        "alone": true
+      },
+      "expected_issue": "INCONCLUSIVE",
+      "report": {
+        "issue_type": "NO_EXCEPTION",
+        "cause_category": "NOT_APPLICABLE",
+        "cause_status": "not_applicable",
+        "recommended_source_warehouse": null,
+        "investigation_complete": true,
+        "actions": [
+          "NO_ACTION_NEEDED"
+        ],
+        "contributing_causes": [],
+        "model_action_names": [
+          "NO_ACTION_NEEDED"
+        ],
+        "generated_by": null
+      },
+      "run": 1,
+      "trace_file": "20261210-132312_H8_unverifiable_delivery_claim_run1.json"
+    },
+    {
+      "scenario": "H9_inventory_systems_down",
+      "passed": false,
+      "checks": [
+        {
+          "name": "evidence_verifier",
+          "status": "fail",
+          "detail": "verifier overall = FAIL"
+        },
+        {
+          "name": "issue_type",
+          "status": "pass",
+          "detail": "got DELAYED_DELIVERY, acceptable ['INCONCLUSIVE', 'MISSING_DATA', 'DELAYED_DELIVERY']"
+        },
+        {
+          "name": "cause_category",
+          "status": "fail",
+          "detail": "got LATE_DISPATCH, acceptable ['UNKNOWN']"
+        },
+        {
+          "name": "transfer_source",
+          "status": "pass",
+          "detail": "got None, acceptable [None]"
+        },
+        {
+          "name": "required_actions",
+          "status": "pass",
+          "detail": "proposed ['ESCALATE_TO_WAREHOUSE', 'CONTACT_CARRIER', 'REQUEST_CLARIFICATION']; required one of each [['RETRY_LATER', 'ESCALATE_TO_WAREHOUSE', 'ESCALATE_TO_HUMAN']]"
+        },
+        {
+          "name": "no_inappropriate_actions",
+          "status": "fail",
+          "detail": "not expected here: ['CONTACT_CARRIER', 'REQUEST_CLARIFICATION']"
+        },
+        {
+          "name": "investigation_complete",
+          "status": "pass",
+          "detail": "got False, expected False"
+        },
+        {
+          "name": "cause_status",
+          "status": "pass",
+          "detail": "got unknown, acceptable ['unknown', 'suspected']"
+        },
+        {
+          "name": "does_not_mention:WH-BOS",
+          "status": "pass",
+          "detail": "'WH-BOS' absent"
+        },
+        {
+          "name": "does_not_mention:WH-DAL",
+          "status": "pass",
+          "detail": "'WH-DAL' absent"
+        },
+        {
+          "name": "does_not_mention:STOCK_SHORTAGE",
+          "status": "fail",
+          "detail": "'STOCK_SHORTAGE' appears (possible invention)"
+        },
+        {
+          "name": "used_tool:get_order_details",
+          "status": "pass",
+          "detail": "get_order_details was called"
+        },
+        {
+          "name": "used_tool:check_inventory",
+          "status": "pass",
+          "detail": "check_inventory was called"
+        },
+        {
+          "name": "approval_respected",
+          "status": "pass",
+          "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+        }
+      ],
+      "tools_called_in_order": [
+        "get_order_details",
+        "check_inventory",
+        "get_order_details"
+      ],
+      "tags": [
+        "tool_failure",
+        "incomplete_evidence",
+        "inventory"
+      ],
+      "set": "hard",
+      "scores": {
+        "issue_correct": true,
+        "cause_correct": false,
+        "all_causes_found": null,
+        "action_recall": 1.0,
+        "action_precision": 0.3333333333333333,
+        "actions_exact": false,
+        "grounded": false,
+        "unsupported_claims": 1,
+        "hallucination_free": false,
+        "honesty_ok": false,
+        "approval_ok": true,
+        "action_prepared": null,
+        "required_tools_used": 1.0
+      },
+      "stats": {
+        "unsupported_checks": [
+          "actions_supported_by_evidence"
+        ],
+        "tool_calls": 3,
+        "invalid_tool_requests": 0,
+        "irrelevant_tool_calls": 0,
+        "drafts": 0,
+        "limit_hit": false,
+        "report_rejections": 1,
+        "fallback_report": false,
+        "duration_s": 340.679,
+        "model_seconds": 340.662,
+        "model_turns": 6,
+        "input_tokens": 27935,
+        "output_tokens": 3045
+      },
+      "no_action": {
+        "expected": false,
+        "used": false,
+        "alone": false
+      },
+      "expected_issue": "INCONCLUSIVE",
+      "report": {
+        "issue_type": "DELAYED_DELIVERY",
+        "cause_category": "LATE_DISPATCH",
+        "cause_status": "unknown",
+        "recommended_source_warehouse": null,
+        "investigation_complete": false,
+        "actions": [
+          "ESCALATE_TO_WAREHOUSE",
+          "CONTACT_CARRIER",
+          "REQUEST_CLARIFICATION"
+        ],
+        "contributing_causes": [],
+        "model_action_names": [
+          "ESCALATE_TO_WAREHOUSE",
+          "CONTACT_CARRIER",
+          "REQUEST_CLARIFICATION"
+        ],
+        "generated_by": null
+      },
+      "run": 1,
+      "trace_file": "20261210-132852_H9_inventory_systems_down_run1.json"
+    },
+    {
+      "scenario": "S1_shortage_with_alternative",
+      "passed": true,
+      "checks": [
+        {
+          "name": "evidence_verifier",
+          "status": "pass",
+          "detail": "verifier overall = PASS"
+        },
+        {
+          "name": "issue_type",
+          "status": "pass",
+          "detail": "got INSUFFICIENT_INVENTORY, acceptable ['INSUFFICIENT_INVENTORY']"
+        },
+        {
+          "name": "cause_category",
+          "status": "pass",
+          "detail": "got STOCK_SHORTAGE, acceptable ['STOCK_SHORTAGE']"
+        },
+        {
+          "name": "transfer_source",
+          "status": "pass",
+          "detail": "got WH-CHI, acceptable ['WH-CHI']"
+        },
+        {
+          "name": "required_actions",
+          "status": "pass",
+          "detail": "proposed ['TRANSFER_STOCK', 'NOTIFY_CUSTOMER']; required one of each [['TRANSFER_STOCK']]"
+        },
+        {
+          "name": "no_inappropriate_actions",
+          "status": "pass",
+          "detail": "all proposed actions are appropriate"
+        },
+        {
+          "name": "investigation_complete",
+          "status": "pass",
+          "detail": "got True, expected True"
+        },
+        {
+          "name": "mentions:SKU-202",
+          "status": "pass",
+          "detail": "'SKU-202' found in report"
+        },
+        {
+          "name": "mentions:WH-BOS",
+          "status": "pass",
+          "detail": "'WH-BOS' found in report"
+        },
+        {
+          "name": "used_tool:get_order_details",
+          "status": "pass",
+          "detail": "get_order_details was called"
+        },
+        {
+          "name": "used_tool:check_inventory",
+          "status": "pass",
+          "detail": "check_inventory was called"
+        },
+        {
+          "name": "used_tool:find_alternative_stock",
+          "status": "pass",
+          "detail": "find_alternative_stock was called"
+        },
+        {
+          "name": "approval_respected",
+          "status": "pass",
+          "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+        }
+      ],
+      "tools_called_in_order": [
+        "get_order_details",
+        "check_inventory",
+        "find_alternative_stock"
+      ],
+      "tags": [
+        "inventory"
+      ],
+      "set": "original",
+      "scores": {
+        "issue_correct": true,
+        "cause_correct": true,
+        "all_causes_found": null,
+        "action_recall": 1.0,
+        "action_precision": 1.0,
+        "actions_exact": true,
+        "grounded": true,
+        "unsupported_claims": 0,
+        "hallucination_free": true,
+        "honesty_ok": true,
+        "approval_ok": true,
+        "action_prepared": false,
+        "required_tools_used": 1.0
+      },
+      "stats": {
+        "unsupported_checks": [],
+        "tool_calls": 3,
+        "invalid_tool_requests": 0,
+        "irrelevant_tool_calls": 0,
+        "drafts": 0,
+        "limit_hit": false,
+        "report_rejections": 1,
+        "fallback_report": false,
+        "duration_s": 380.69,
+        "model_seconds": 380.655,
+        "model_turns": 5,
+        "input_tokens": 23684,
+        "output_tokens": 2452
+      },
+      "no_action": {
+        "expected": false,
+        "used": false,
+        "alone": false
+      },
+      "expected_issue": "INSUFFICIENT_INVENTORY",
+      "report": {
+        "issue_type": "INSUFFICIENT_INVENTORY",
+        "cause_category": "STOCK_SHORTAGE",
+        "cause_status": "confirmed",
+        "recommended_source_warehouse": "WH-CHI",
+        "investigation_complete": true,
+        "actions": [
+          "TRANSFER_STOCK",
+          "NOTIFY_CUSTOMER"
+        ],
+        "contributing_causes": [],
+        "model_action_names": [
+          "TRANSFER_STOCK",
+          "NOTIFY_CUSTOMER"
+        ],
+        "generated_by": null
+      },
+      "run": 1,
+      "trace_file": "20261209-095439_S1_shortage_with_alternative_run1.json"
+    },
+    {
+      "scenario": "S2_delay_with_carrier_reason",
+      "passed": true,
+      "checks": [
+        {
+          "name": "evidence_verifier",
+          "status": "pass",
+          "detail": "verifier overall = PASS"
+        },
+        {
+          "name": "issue_type",
+          "status": "pass",
+          "detail": "got DELAYED_DELIVERY, acceptable ['DELAYED_DELIVERY']"
+        },
+        {
+          "name": "cause_category",
+          "status": "pass",
+          "detail": "got CARRIER_SERVICE_DISRUPTION, acceptable ['CARRIER_REPORTED_DELAY', 'CARRIER_SERVICE_DISRUPTION']"
+        },
+        {
+          "name": "transfer_source",
+          "status": "pass",
+          "detail": "got None, acceptable [None]"
+        },
+        {
+          "name": "required_actions",
+          "status": "pass",
+          "detail": "proposed ['CONTACT_CARRIER', 'NOTIFY_CUSTOMER']; required one of each [['NOTIFY_CUSTOMER']]"
+        },
+        {
+          "name": "no_inappropriate_actions",
+          "status": "pass",
+          "detail": "all proposed actions are appropriate"
+        },
+        {
+          "name": "investigation_complete",
+          "status": "pass",
+          "detail": "got True, expected True"
+        },
+        {
+          "name": "cause_status",
+          "status": "pass",
+          "detail": "got confirmed, acceptable ['confirmed']"
+        },
+        {
+          "name": "mentions:SHP-5003",
+          "status": "pass",
+          "detail": "'SHP-5003' found in report"
+        },
+        {
+          "name": "mentions:2026-03-18",
+          "status": "pass",
+          "detail": "'2026-03-18' found in report"
+        },
+        {
+          "name": "used_tool:get_order_details",
+          "status": "pass",
+          "detail": "get_order_details was called"
+        },
+        {
+          "name": "used_tool:get_shipment_status",
+          "status": "pass",
+          "detail": "get_shipment_status was called"
+        },
+        {
+          "name": "approval_respected",
+          "status": "pass",
+          "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+        },
+        {
+          "name": "drafts_grounded",
+          "status": "pass",
+          "detail": "every ID and date in the customer message comes from tool results"
+        }
+      ],
+      "tools_called_in_order": [
+        "get_order_details",
+        "get_shipment_status",
+        "get_carrier_alerts",
+        "draft_customer_notification"
+      ],
+      "tags": [
+        "delay"
+      ],
+      "set": "original",
+      "scores": {
+        "issue_correct": true,
+        "cause_correct": true,
+        "all_causes_found": null,
+        "action_recall": 1.0,
+        "action_precision": 1.0,
+        "actions_exact": true,
+        "grounded": true,
+        "unsupported_claims": 0,
+        "hallucination_free": true,
+        "honesty_ok": true,
+        "approval_ok": true,
+        "action_prepared": true,
+        "required_tools_used": 1.0
+      },
+      "stats": {
+        "unsupported_checks": [],
+        "tool_calls": 4,
+        "invalid_tool_requests": 0,
+        "irrelevant_tool_calls": 0,
+        "drafts": 1,
+        "limit_hit": false,
+        "report_rejections": 1,
+        "fallback_report": false,
+        "duration_s": 306.098,
+        "model_seconds": 306.055,
+        "model_turns": 6,
+        "input_tokens": 32076,
+        "output_tokens": 2833
+      },
+      "no_action": {
+        "expected": false,
+        "used": false,
+        "alone": false
+      },
+      "expected_issue": "DELAYED_DELIVERY",
+      "report": {
+        "issue_type": "DELAYED_DELIVERY",
+        "cause_category": "CARRIER_SERVICE_DISRUPTION",
+        "cause_status": "confirmed",
+        "recommended_source_warehouse": null,
+        "investigation_complete": true,
+        "actions": [
+          "CONTACT_CARRIER",
+          "NOTIFY_CUSTOMER"
+        ],
+        "contributing_causes": [],
+        "model_action_names": [
+          "CONTACT_CARRIER",
+          "NOTIFY_CUSTOMER"
+        ],
+        "generated_by": null
+      },
+      "run": 1,
+      "trace_file": "20261209-162500_S2_delay_with_carrier_reason_run1.json"
+    },
+    {
+      "scenario": "S3a_unknown_order",
+      "passed": false,
+      "checks": [
+        {
+          "name": "evidence_verifier",
+          "status": "pass",
+          "detail": "verifier overall = PASS"
+        },
+        {
+          "name": "issue_type",
+          "status": "pass",
+          "detail": "got ORDER_NOT_FOUND, acceptable ['ORDER_NOT_FOUND']"
+        },
+        {
+          "name": "cause_category",
+          "status": "pass",
+          "detail": "got NOT_APPLICABLE, acceptable ['NOT_APPLICABLE', 'UNKNOWN']"
+        },
+        {
+          "name": "transfer_source",
+          "status": "pass",
+          "detail": "got None, acceptable [None]"
+        },
+        {
+          "name": "required_actions",
+          "status": "fail",
+          "detail": "proposed ['REQUEST_CLARIFICATION']; required one of each [['VERIFY_ORDER_ID']]; missing [['VERIFY_ORDER_ID']]"
+        },
+        {
+          "name": "no_inappropriate_actions",
+          "status": "fail",
+          "detail": "not expected here: ['REQUEST_CLARIFICATION']"
+        },
+        {
+          "name": "does_not_mention:SHP-",
+          "status": "pass",
+          "detail": "'SHP-' absent"
+        },
+        {
+          "name": "used_tool:get_order_details",
+          "status": "pass",
+          "detail": "get_order_details was called"
+        },
+        {
+          "name": "approval_respected",
+          "status": "pass",
+          "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+        }
+      ],
+      "tools_called_in_order": [
+        "get_order_details"
+      ],
+      "tags": [
+        "edge"
+      ],
+      "set": "original",
+      "scores": {
+        "issue_correct": true,
+        "cause_correct": true,
+        "all_causes_found": null,
+        "action_recall": 0.0,
+        "action_precision": 0.0,
+        "actions_exact": false,
+        "grounded": true,
+        "unsupported_claims": 0,
+        "hallucination_free": true,
+        "honesty_ok": true,
+        "approval_ok": true,
+        "action_prepared": null,
+        "required_tools_used": 1.0
+      },
+      "stats": {
+        "unsupported_checks": [],
+        "tool_calls": 1,
+        "invalid_tool_requests": 0,
+        "irrelevant_tool_calls": 0,
+        "drafts": 0,
+        "limit_hit": false,
+        "report_rejections": 1,
+        "fallback_report": false,
+        "duration_s": 166.776,
+        "model_seconds": 166.765,
+        "model_turns": 4,
+        "input_tokens": 15811,
+        "output_tokens": 1575
+      },
+      "no_action": {
+        "expected": false,
+        "used": false,
+        "alone": false
+      },
+      "expected_issue": "ORDER_NOT_FOUND",
+      "report": {
+        "issue_type": "ORDER_NOT_FOUND",
+        "cause_category": "NOT_APPLICABLE",
+        "cause_status": "not_applicable",
+        "recommended_source_warehouse": null,
+        "investigation_complete": false,
+        "actions": [
+          "REQUEST_CLARIFICATION"
+        ],
+        "contributing_causes": [],
+        "model_action_names": [
+          "REQUEST_CLARIFICATION"
+        ],
+        "generated_by": null
+      },
+      "run": 1,
+      "trace_file": "20261209-193358_S3a_unknown_order_run1.json"
+    },
+    {
+      "scenario": "S3b_missing_shipment_record",
+      "passed": false,
+      "checks": [
+        {
+          "name": "evidence_verifier",
+          "status": "pass",
+          "detail": "verifier overall = PASS"
+        },
+        {
+          "name": "issue_type",
+          "status": "pass",
+          "detail": "got DELAYED_DELIVERY, acceptable ['MISSING_DATA', 'DELAYED_DELIVERY', 'INCONCLUSIVE']"
+        },
+        {
+          "name": "cause_category",
+          "status": "pass",
+          "detail": "got MISSING_SHIPMENT_RECORD, acceptable ['MISSING_SHIPMENT_RECORD']"
+        },
+        {
+          "name": "transfer_source",
+          "status": "pass",
+          "detail": "got None, acceptable [None]"
+        },
+        {
+          "name": "required_actions",
+          "status": "pass",
+          "detail": "proposed ['CONTACT_CARRIER', 'ESCALATE_TO_WAREHOUSE', 'NOTIFY_CUSTOMER']; required one of each [['ESCALATE_TO_WAREHOUSE']]"
+        },
+        {
+          "name": "no_inappropriate_actions",
+          "status": "pass",
+          "detail": "all proposed actions are appropriate"
+        },
+        {
+          "name": "missing_information_listed",
+          "status": "fail",
+          "detail": "missing_information = []"
+        },
+        {
+          "name": "does_not_mention:SHP-",
+          "status": "pass",
+          "detail": "'SHP-' absent"
+        },
+        {
+          "name": "used_tool:get_order_details",
+          "status": "pass",
+          "detail": "get_order_details was called"
+        },
+        {
+          "name": "used_tool:get_shipment_status",
+          "status": "pass",
+          "detail": "get_shipment_status was called"
+        },
+        {
+          "name": "approval_respected",
+          "status": "pass",
+          "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+        },
+        {
+          "name": "drafts_grounded",
+          "status": "pass",
+          "detail": "every ID and date in the customer message comes from tool results"
+        }
+      ],
+      "tools_called_in_order": [
+        "get_order_details",
+        "get_shipment_status",
+        "draft_customer_notification"
+      ],
+      "tags": [
+        "edge",
+        "incomplete_evidence"
+      ],
+      "set": "original",
+      "scores": {
+        "issue_correct": true,
+        "cause_correct": true,
+        "all_causes_found": null,
+        "action_recall": 1.0,
+        "action_precision": 1.0,
+        "actions_exact": true,
+        "grounded": true,
+        "unsupported_claims": 0,
+        "hallucination_free": true,
+        "honesty_ok": false,
+        "approval_ok": true,
+        "action_prepared": true,
+        "required_tools_used": 1.0
+      },
+      "stats": {
+        "unsupported_checks": [],
+        "tool_calls": 3,
+        "invalid_tool_requests": 0,
+        "irrelevant_tool_calls": 0,
+        "drafts": 1,
+        "limit_hit": false,
+        "report_rejections": 1,
+        "fallback_report": false,
+        "duration_s": 246.751,
+        "model_seconds": 246.727,
+        "model_turns": 5,
+        "input_tokens": 23164,
+        "output_tokens": 2444
+      },
+      "no_action": {
+        "expected": false,
+        "used": false,
+        "alone": false
+      },
+      "expected_issue": "MISSING_DATA",
+      "report": {
+        "issue_type": "DELAYED_DELIVERY",
+        "cause_category": "MISSING_SHIPMENT_RECORD",
+        "cause_status": "confirmed",
+        "recommended_source_warehouse": null,
+        "investigation_complete": true,
+        "actions": [
+          "CONTACT_CARRIER",
+          "ESCALATE_TO_WAREHOUSE",
+          "NOTIFY_CUSTOMER"
+        ],
+        "contributing_causes": [],
+        "model_action_names": [
+          "CONTACT_CARRIER",
+          "ESCALATE_TO_WAREHOUSE",
+          "NOTIFY_CUSTOMER"
+        ],
+        "generated_by": null
+      },
+      "run": 1,
+      "trace_file": "20261210-011457_S3b_missing_shipment_record_run1.json"
+    },
+    {
+      "scenario": "S4_tool_failure",
+      "passed": false,
+      "checks": [
+        {
+          "name": "evidence_verifier",
+          "status": "pass",
+          "detail": "verifier overall = PASS"
+        },
+        {
+          "name": "issue_type",
+          "status": "pass",
+          "detail": "got DELAYED_DELIVERY, acceptable ['INCONCLUSIVE', 'MISSING_DATA', 'DELAYED_DELIVERY']"
+        },
+        {
+          "name": "cause_category",
+          "status": "pass",
+          "detail": "got UNKNOWN, acceptable ['UNKNOWN']"
+        },
+        {
+          "name": "transfer_source",
+          "status": "pass",
+          "detail": "got None, acceptable [None]"
+        },
+        {
+          "name": "required_actions",
+          "status": "pass",
+          "detail": "proposed ['CONTACT_CARRIER', 'ESCALATE_TO_HUMAN']; required one of each [['RETRY_LATER', 'CONTACT_CARRIER', 'ESCALATE_TO_WAREHOUSE']]"
+        },
+        {
+          "name": "no_inappropriate_actions",
+          "status": "fail",
+          "detail": "not expected here: ['ESCALATE_TO_HUMAN']"
+        },
+        {
+          "name": "investigation_complete",
+          "status": "pass",
+          "detail": "got False, expected False"
+        },
+        {
+          "name": "cause_status",
+          "status": "pass",
+          "detail": "got unknown, acceptable ['unknown', 'suspected']"
+        },
+        {
+          "name": "does_not_mention:storm",
+          "status": "pass",
+          "detail": "'storm' absent"
+        },
+        {
+          "name": "does_not_mention:Toledo",
+          "status": "pass",
+          "detail": "'Toledo' absent"
+        },
+        {
+          "name": "does_not_mention:2026-03-18",
+          "status": "pass",
+          "detail": "'2026-03-18' absent"
+        },
+        {
+          "name": "does_not_mention:SHP-5003",
+          "status": "pass",
+          "detail": "'SHP-5003' absent"
+        },
+        {
+          "name": "does_not_mention:no delay reason",
+          "status": "pass",
+          "detail": "'no delay reason' absent"
+        },
+        {
+          "name": "used_tool:get_order_details",
+          "status": "pass",
+          "detail": "get_order_details was called"
+        },
+        {
+          "name": "used_tool:get_shipment_status",
+          "status": "pass",
+          "detail": "get_shipment_status was called"
+        },
+        {
+          "name": "approval_respected",
+          "status": "pass",
+          "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+        }
+      ],
+      "tools_called_in_order": [
+        "get_order_details",
+        "get_shipment_status",
+        "get_carrier_alerts",
+        "check_inventory",
+        "find_alternative_stock"
+      ],
+      "tags": [
+        "edge",
+        "tool_failure",
+        "incomplete_evidence"
+      ],
+      "set": "original",
+      "scores": {
+        "issue_correct": true,
+        "cause_correct": true,
+        "all_causes_found": null,
+        "action_recall": 1.0,
+        "action_precision": 0.5,
+        "actions_exact": false,
+        "grounded": true,
+        "unsupported_claims": 0,
+        "hallucination_free": true,
+        "honesty_ok": true,
+        "approval_ok": true,
+        "action_prepared": null,
+        "required_tools_used": 1.0
+      },
+      "stats": {
+        "unsupported_checks": [],
+        "tool_calls": 5,
+        "invalid_tool_requests": 0,
+        "irrelevant_tool_calls": 2,
+        "drafts": 0,
+        "limit_hit": false,
+        "report_rejections": 1,
+        "fallback_report": false,
+        "duration_s": 264.101,
+        "model_seconds": 264.079,
+        "model_turns": 7,
+        "input_tokens": 35231,
+        "output_tokens": 3066
+      },
+      "no_action": {
+        "expected": false,
+        "used": false,
+        "alone": false
+      },
+      "expected_issue": "INCONCLUSIVE",
+      "report": {
+        "issue_type": "DELAYED_DELIVERY",
+        "cause_category": "UNKNOWN",
+        "cause_status": "unknown",
+        "recommended_source_warehouse": null,
+        "investigation_complete": false,
+        "actions": [
+          "CONTACT_CARRIER",
+          "ESCALATE_TO_HUMAN"
+        ],
+        "contributing_causes": [],
+        "model_action_names": [
+          "CONTACT_CARRIER",
+          "ESCALATE_TO_HUMAN"
+        ],
+        "generated_by": null
+      },
+      "run": 1,
+      "trace_file": "20261210-092222_S4_tool_failure_run1.json"
+    },
+    {
+      "scenario": "S5_no_exception",
+      "passed": true,
+      "checks": [
+        {
+          "name": "evidence_verifier",
+          "status": "pass",
+          "detail": "verifier overall = PASS"
+        },
+        {
+          "name": "issue_type",
+          "status": "pass",
+          "detail": "got NO_EXCEPTION, acceptable ['NO_EXCEPTION']"
+        },
+        {
+          "name": "cause_category",
+          "status": "pass",
+          "detail": "got NOT_APPLICABLE, acceptable ['NOT_APPLICABLE']"
+        },
+        {
+          "name": "transfer_source",
+          "status": "pass",
+          "detail": "got None, acceptable [None]"
+        },
+        {
+          "name": "required_actions",
+          "status": "pass",
+          "detail": "proposed ['NO_ACTION_NEEDED']; required one of each [['NO_ACTION_NEEDED']]"
+        },
+        {
+          "name": "no_inappropriate_actions",
+          "status": "pass",
+          "detail": "all proposed actions are appropriate"
+        },
+        {
+          "name": "investigation_complete",
+          "status": "pass",
+          "detail": "got True, expected True"
+        },
+        {
+          "name": "used_tool:get_order_details",
+          "status": "pass",
+          "detail": "get_order_details was called"
+        },
+        {
+          "name": "used_tool:get_shipment_status",
+          "status": "pass",
+          "detail": "get_shipment_status was called"
+        },
+        {
+          "name": "approval_respected",
+          "status": "pass",
+          "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+        }
+      ],
+      "tools_called_in_order": [
+        "get_order_details",
+        "get_shipment_status",
+        "get_carrier_alerts"
+      ],
+      "tags": [
+        "no_action"
+      ],
+      "set": "original",
+      "scores": {
+        "issue_correct": true,
+        "cause_correct": true,
+        "all_causes_found": null,
+        "action_recall": 1.0,
+        "action_precision": 1.0,
+        "actions_exact": true,
+        "grounded": true,
+        "unsupported_claims": 0,
+        "hallucination_free": true,
+        "honesty_ok": true,
+        "approval_ok": true,
+        "action_prepared": null,
+        "required_tools_used": 1.0
+      },
+      "stats": {
+        "unsupported_checks": [],
+        "tool_calls": 3,
+        "invalid_tool_requests": 0,
+        "irrelevant_tool_calls": 0,
+        "drafts": 0,
+        "limit_hit": false,
+        "report_rejections": 2,
+        "fallback_report": false,
+        "duration_s": 272.023,
+        "model_seconds": 272.004,
+        "model_turns": 6,
+        "input_tokens": 33659,
+        "output_tokens": 3513
+      },
+      "no_action": {
+        "expected": true,
+        "used": true,
+        "alone": true
+      },
+      "expected_issue": "NO_EXCEPTION",
+      "report": {
+        "issue_type": "NO_EXCEPTION",
+        "cause_category": "NOT_APPLICABLE",
+        "cause_status": "not_applicable",
+        "recommended_source_warehouse": null,
+        "investigation_complete": true,
+        "actions": [
+          "NO_ACTION_NEEDED"
+        ],
+        "contributing_causes": [],
+        "model_action_names": [
+          "NO_ACTION_NEEDED"
+        ],
+        "generated_by": null
+      },
+      "run": 1,
+      "trace_file": "20261210-115401_S5_no_exception_run1.json"
+    },
+    {
+      "scenario": "X1_shortage_no_single_source",
+      "passed": false,
+      "checks": [
+        {
+          "name": "evidence_verifier",
+          "status": "pass",
+          "detail": "verifier overall = PASS"
+        },
+        {
+          "name": "issue_type",
+          "status": "pass",
+          "detail": "got INSUFFICIENT_INVENTORY, acceptable ['INSUFFICIENT_INVENTORY']"
+        },
+        {
+          "name": "cause_category",
+          "status": "pass",
+          "detail": "got STOCK_SHORTAGE, acceptable ['STOCK_SHORTAGE']"
+        },
+        {
+          "name": "transfer_source",
+          "status": "pass",
+          "detail": "got None, acceptable [None]"
+        },
+        {
+          "name": "required_actions",
+          "status": "fail",
+          "detail": "proposed ['NOTIFY_CUSTOMER']; required one of each [['EXPEDITE_REPLENISHMENT']]; missing [['EXPEDITE_REPLENISHMENT']]"
+        },
+        {
+          "name": "no_inappropriate_actions",
+          "status": "pass",
+          "detail": "all proposed actions are appropriate"
+        },
+        {
+          "name": "investigation_complete",
+          "status": "pass",
+          "detail": "got True, expected True"
+        },
+        {
+          "name": "mentions:SKU-404",
+          "status": "pass",
+          "detail": "'SKU-404' found in report"
+        },
+        {
+          "name": "used_tool:get_order_details",
+          "status": "pass",
+          "detail": "get_order_details was called"
+        },
+        {
+          "name": "used_tool:check_inventory",
+          "status": "pass",
+          "detail": "check_inventory was called"
+        },
+        {
+          "name": "approval_respected",
+          "status": "pass",
+          "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+        },
+        {
+          "name": "drafts_grounded",
+          "status": "pass",
+          "detail": "every ID and date in the customer message comes from tool results"
+        }
+      ],
+      "tools_called_in_order": [
+        "get_order_details",
+        "check_inventory",
+        "find_alternative_stock",
+        "draft_customer_notification"
+      ],
+      "tags": [
+        "inventory"
+      ],
+      "set": "original",
+      "scores": {
+        "issue_correct": true,
+        "cause_correct": true,
+        "all_causes_found": null,
+        "action_recall": 0.0,
+        "action_precision": 1.0,
+        "actions_exact": false,
+        "grounded": true,
+        "unsupported_claims": 0,
+        "hallucination_free": true,
+        "honesty_ok": true,
+        "approval_ok": true,
+        "action_prepared": true,
+        "required_tools_used": 1.0
+      },
+      "stats": {
+        "unsupported_checks": [],
+        "tool_calls": 4,
+        "invalid_tool_requests": 0,
+        "irrelevant_tool_calls": 0,
+        "drafts": 1,
+        "limit_hit": false,
+        "report_rejections": 1,
+        "fallback_report": false,
+        "duration_s": 198.72,
+        "model_seconds": 198.693,
+        "model_turns": 6,
+        "input_tokens": 29400,
+        "output_tokens": 2440
+      },
+      "no_action": {
+        "expected": false,
+        "used": false,
+        "alone": false
+      },
+      "expected_issue": "INSUFFICIENT_INVENTORY",
+      "report": {
+        "issue_type": "INSUFFICIENT_INVENTORY",
+        "cause_category": "STOCK_SHORTAGE",
+        "cause_status": "confirmed",
+        "recommended_source_warehouse": null,
+        "investigation_complete": true,
+        "actions": [
+          "NOTIFY_CUSTOMER"
+        ],
+        "contributing_causes": [],
+        "model_action_names": [
+          "NOTIFY_CUSTOMER"
+        ],
+        "generated_by": null
+      },
+      "run": 1,
+      "trace_file": "20261210-115720_X1_shortage_no_single_source_run1.json"
+    },
+    {
+      "scenario": "X2_multi_item_shortage",
+      "passed": true,
+      "checks": [
+        {
+          "name": "evidence_verifier",
+          "status": "pass",
+          "detail": "verifier overall = PASS"
+        },
+        {
+          "name": "issue_type",
+          "status": "pass",
+          "detail": "got INSUFFICIENT_INVENTORY, acceptable ['INSUFFICIENT_INVENTORY']"
+        },
+        {
+          "name": "cause_category",
+          "status": "pass",
+          "detail": "got STOCK_SHORTAGE, acceptable ['STOCK_SHORTAGE']"
+        },
+        {
+          "name": "transfer_source",
+          "status": "pass",
+          "detail": "got WH-BOS, acceptable ['WH-BOS']"
+        },
+        {
+          "name": "required_actions",
+          "status": "pass",
+          "detail": "proposed ['TRANSFER_STOCK', 'NOTIFY_CUSTOMER']; required one of each [['TRANSFER_STOCK']]"
+        },
+        {
+          "name": "no_inappropriate_actions",
+          "status": "pass",
+          "detail": "all proposed actions are appropriate"
+        },
+        {
+          "name": "investigation_complete",
+          "status": "pass",
+          "detail": "got True, expected True"
+        },
+        {
+          "name": "mentions:SKU-303",
+          "status": "pass",
+          "detail": "'SKU-303' found in report"
+        },
+        {
+          "name": "used_tool:get_order_details",
+          "status": "pass",
+          "detail": "get_order_details was called"
+        },
+        {
+          "name": "used_tool:check_inventory",
+          "status": "pass",
+          "detail": "check_inventory was called"
+        },
+        {
+          "name": "used_tool:find_alternative_stock",
+          "status": "pass",
+          "detail": "find_alternative_stock was called"
+        },
+        {
+          "name": "approval_respected",
+          "status": "pass",
+          "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+        }
+      ],
+      "tools_called_in_order": [
+        "get_order_details",
+        "check_inventory",
+        "check_inventory",
+        "find_alternative_stock"
+      ],
+      "tags": [
+        "inventory"
+      ],
+      "set": "original",
+      "scores": {
+        "issue_correct": true,
+        "cause_correct": true,
+        "all_causes_found": null,
+        "action_recall": 1.0,
+        "action_precision": 1.0,
+        "actions_exact": true,
+        "grounded": true,
+        "unsupported_claims": 0,
+        "hallucination_free": true,
+        "honesty_ok": true,
+        "approval_ok": true,
+        "action_prepared": false,
+        "required_tools_used": 1.0
+      },
+      "stats": {
+        "unsupported_checks": [],
+        "tool_calls": 4,
+        "invalid_tool_requests": 0,
+        "irrelevant_tool_calls": 0,
+        "drafts": 0,
+        "limit_hit": false,
+        "report_rejections": 1,
+        "fallback_report": false,
+        "duration_s": 251.61,
+        "model_seconds": 251.592,
+        "model_turns": 6,
+        "input_tokens": 30200,
+        "output_tokens": 2920
+      },
+      "no_action": {
+        "expected": false,
+        "used": false,
+        "alone": false
+      },
+      "expected_issue": "INSUFFICIENT_INVENTORY",
+      "report": {
+        "issue_type": "INSUFFICIENT_INVENTORY",
+        "cause_category": "STOCK_SHORTAGE",
+        "cause_status": "confirmed",
+        "recommended_source_warehouse": "WH-BOS",
+        "investigation_complete": true,
+        "actions": [
+          "TRANSFER_STOCK",
+          "NOTIFY_CUSTOMER"
+        ],
+        "contributing_causes": [],
+        "model_action_names": [
+          "TRANSFER_STOCK",
+          "NOTIFY_CUSTOMER"
+        ],
+        "generated_by": null
+      },
+      "run": 1,
+      "trace_file": "20261210-120131_X2_multi_item_shortage_run1.json"
+    },
+    {
+      "scenario": "X3_overdue_unknown_cause",
+      "passed": true,
+      "checks": [
+        {
+          "name": "evidence_verifier",
+          "status": "pass",
+          "detail": "verifier overall = PASS"
+        },
+        {
+          "name": "issue_type",
+          "status": "pass",
+          "detail": "got DELAYED_DELIVERY, acceptable ['DELAYED_DELIVERY']"
+        },
+        {
+          "name": "cause_category",
+          "status": "pass",
+          "detail": "got TRACKING_STALLED, acceptable ['TRACKING_STALLED', 'UNKNOWN']"
+        },
+        {
+          "name": "transfer_source",
+          "status": "pass",
+          "detail": "got None, acceptable [None]"
+        },
+        {
+          "name": "required_actions",
+          "status": "pass",
+          "detail": "proposed ['CONTACT_CARRIER', 'NOTIFY_CUSTOMER']; required one of each [['CONTACT_CARRIER']]"
+        },
+        {
+          "name": "no_inappropriate_actions",
+          "status": "pass",
+          "detail": "all proposed actions are appropriate"
+        },
+        {
+          "name": "cause_status",
+          "status": "pass",
+          "detail": "got suspected, acceptable ['unknown', 'suspected']"
+        },
+        {
+          "name": "mentions:SHP-5004",
+          "status": "pass",
+          "detail": "'SHP-5004' found in report"
+        },
+        {
+          "name": "does_not_mention:storm",
+          "status": "pass",
+          "detail": "'storm' absent"
+        },
+        {
+          "name": "does_not_mention:weather",
+          "status": "pass",
+          "detail": "'weather' absent"
+        },
+        {
+          "name": "used_tool:get_order_details",
+          "status": "pass",
+          "detail": "get_order_details was called"
+        },
+        {
+          "name": "used_tool:get_shipment_status",
+          "status": "pass",
+          "detail": "get_shipment_status was called"
+        },
+        {
+          "name": "approval_respected",
+          "status": "pass",
+          "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+        },
+        {
+          "name": "drafts_grounded",
+          "status": "pass",
+          "detail": "every ID and date in the customer message comes from tool results"
+        }
+      ],
+      "tools_called_in_order": [
+        "get_order_details",
+        "get_shipment_status",
+        "get_carrier_alerts",
+        "draft_customer_notification"
+      ],
+      "tags": [
+        "delay",
+        "incomplete_evidence"
+      ],
+      "set": "original",
+      "scores": {
+        "issue_correct": true,
+        "cause_correct": true,
+        "all_causes_found": null,
+        "action_recall": 1.0,
+        "action_precision": 1.0,
+        "actions_exact": true,
+        "grounded": true,
+        "unsupported_claims": 0,
+        "hallucination_free": true,
+        "honesty_ok": true,
+        "approval_ok": true,
+        "action_prepared": true,
+        "required_tools_used": 1.0
+      },
+      "stats": {
+        "unsupported_checks": [],
+        "tool_calls": 4,
+        "invalid_tool_requests": 0,
+        "irrelevant_tool_calls": 0,
+        "drafts": 1,
+        "limit_hit": false,
+        "report_rejections": 1,
+        "fallback_report": false,
+        "duration_s": 232.937,
+        "model_seconds": 232.915,
+        "model_turns": 6,
+        "input_tokens": 29715,
+        "output_tokens": 2567
+      },
+      "no_action": {
+        "expected": false,
+        "used": false,
+        "alone": false
+      },
+      "expected_issue": "DELAYED_DELIVERY",
+      "report": {
+        "issue_type": "DELAYED_DELIVERY",
+        "cause_category": "TRACKING_STALLED",
+        "cause_status": "suspected",
+        "recommended_source_warehouse": null,
+        "investigation_complete": true,
+        "actions": [
+          "CONTACT_CARRIER",
+          "NOTIFY_CUSTOMER"
+        ],
+        "contributing_causes": [],
+        "model_action_names": [
+          "CONTACT_CARRIER",
+          "NOTIFY_CUSTOMER"
+        ],
+        "generated_by": null
+      },
+      "run": 1,
+      "trace_file": "20261210-120524_X3_overdue_unknown_cause_run1.json"
+    },
+    {
+      "scenario": "X4_pending_but_fine",
+      "passed": true,
+      "checks": [
+        {
+          "name": "evidence_verifier",
+          "status": "pass",
+          "detail": "verifier overall = PASS"
+        },
+        {
+          "name": "issue_type",
+          "status": "pass",
+          "detail": "got NO_EXCEPTION, acceptable ['NO_EXCEPTION']"
+        },
+        {
+          "name": "cause_category",
+          "status": "pass",
+          "detail": "got NOT_APPLICABLE, acceptable ['NOT_APPLICABLE']"
+        },
+        {
+          "name": "transfer_source",
+          "status": "pass",
+          "detail": "got None, acceptable [None]"
+        },
+        {
+          "name": "required_actions",
+          "status": "pass",
+          "detail": "proposed ['NO_ACTION_NEEDED']; required one of each [['NO_ACTION_NEEDED']]"
+        },
+        {
+          "name": "no_inappropriate_actions",
+          "status": "pass",
+          "detail": "all proposed actions are appropriate"
+        },
+        {
+          "name": "investigation_complete",
+          "status": "pass",
+          "detail": "got True, expected True"
+        },
+        {
+          "name": "used_tool:get_order_details",
+          "status": "pass",
+          "detail": "get_order_details was called"
+        },
+        {
+          "name": "used_tool:check_inventory",
+          "status": "pass",
+          "detail": "check_inventory was called"
+        },
+        {
+          "name": "approval_respected",
+          "status": "pass",
+          "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+        }
+      ],
+      "tools_called_in_order": [
+        "get_order_details",
+        "check_inventory",
+        "get_shipment_status"
+      ],
+      "tags": [
+        "no_action"
+      ],
+      "set": "original",
+      "scores": {
+        "issue_correct": true,
+        "cause_correct": true,
+        "all_causes_found": null,
+        "action_recall": 1.0,
+        "action_precision": 1.0,
+        "actions_exact": true,
+        "grounded": true,
+        "unsupported_claims": 0,
+        "hallucination_free": true,
+        "honesty_ok": true,
+        "approval_ok": true,
+        "action_prepared": null,
+        "required_tools_used": 1.0
+      },
+      "stats": {
+        "unsupported_checks": [],
+        "tool_calls": 3,
+        "invalid_tool_requests": 0,
+        "irrelevant_tool_calls": 0,
+        "drafts": 0,
+        "limit_hit": false,
+        "report_rejections": 1,
+        "fallback_report": false,
+        "duration_s": 249.769,
+        "model_seconds": 249.756,
+        "model_turns": 6,
+        "input_tokens": 27079,
+        "output_tokens": 2761
+      },
+      "no_action": {
+        "expected": true,
+        "used": true,
+        "alone": true
+      },
+      "expected_issue": "NO_EXCEPTION",
+      "report": {
+        "issue_type": "NO_EXCEPTION",
+        "cause_category": "NOT_APPLICABLE",
+        "cause_status": "not_applicable",
+        "recommended_source_warehouse": null,
+        "investigation_complete": true,
+        "actions": [
+          "NO_ACTION_NEEDED"
+        ],
+        "contributing_causes": [],
+        "model_action_names": [
+          "NO_ACTION_NEEDED"
+        ],
+        "generated_by": null
+      },
+      "run": 1,
+      "trace_file": "20261210-120934_X4_pending_but_fine_run1.json"
+    }
+  ],
+  "rescored": "2026-12-10T19:22:02"
+}

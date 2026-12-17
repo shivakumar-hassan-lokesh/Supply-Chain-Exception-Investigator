@@ -1,4 +1,4 @@
-"""The four read-only investigation tools.
+"""The five read-only investigation tools.
 
 Each tool:
   * takes already-validated arguments (validation lives in executor.py),
@@ -17,6 +17,21 @@ from datetime import date
 
 class NotFound(Exception):
     """The requested record does not exist in the database."""
+
+
+def shipped_quantities(conn: sqlite3.Connection, order_id: str) -> dict[str, int]:
+    """Units of each SKU already handed to a carrier. A shipment without shipment_items
+    rows carried the whole order (the original data model)."""
+    shipped: dict[str, int] = {}
+    items = {r["sku"]: r["quantity"] for r in conn.execute(
+        "SELECT sku, quantity FROM order_items WHERE order_id = ?", (order_id,))}
+    for s in conn.execute("SELECT shipment_id FROM shipments WHERE order_id = ?", (order_id,)).fetchall():
+        rows = conn.execute("SELECT sku, quantity FROM shipment_items WHERE shipment_id = ?",
+                            (s["shipment_id"],)).fetchall()
+        carried = {r["sku"]: r["quantity"] for r in rows} if rows else items
+        for sku, q in carried.items():
+            shipped[sku] = shipped.get(sku, 0) + q
+    return shipped
 
 
 def _days_between(later: str | date, earlier: str | date) -> int:
@@ -49,6 +64,14 @@ def get_order_details(conn: sqlite3.Connection, today: date, order_id: str) -> d
 
     promised = row["promised_delivery_date"]
     days_to_promise = _days_between(promised, today)
+    shipped = shipped_quantities(conn, order_id)
+    line_items = []
+    for i in items:
+        d = dict(i)
+        if row["fulfillment_status"] == "PARTIALLY_SHIPPED":
+            d["quantity_shipped"] = min(shipped.get(i["sku"], 0), i["quantity"])
+            d["quantity_remaining"] = i["quantity"] - d["quantity_shipped"]
+        line_items.append(d)
     return {
         "order_id": row["order_id"],
         "customer_name": row["customer_name"],
@@ -58,11 +81,11 @@ def get_order_details(conn: sqlite3.Connection, today: date, order_id: str) -> d
         "promised_delivery_date": promised,
         "ship_by_date": row["ship_by_date"],
         "fulfillment_status": row["fulfillment_status"],
-        "items": [dict(i) for i in items],
+        "items": line_items,
         "investigation_date": today.isoformat(),
         "days_until_promised_date": days_to_promise,
         "is_past_promised_date": days_to_promise < 0,
-        "is_past_ship_by_date": row["fulfillment_status"] == "PENDING_FULFILLMENT"
+        "is_past_ship_by_date": row["fulfillment_status"] in ("PENDING_FULFILLMENT", "PARTIALLY_SHIPPED")
                                 and _days_between(today, row["ship_by_date"]) > 0,
     }
 
@@ -97,6 +120,8 @@ def get_shipment_status(conn: sqlite3.Connection, today: date, order_id: str) ->
             "WHERE shipment_id = ? ORDER BY event_date, event_id",
             (s["shipment_id"],),
         ).fetchall()
+        carried = conn.execute("SELECT sku, quantity FROM shipment_items WHERE shipment_id = ? ORDER BY sku",
+                               (s["shipment_id"],)).fetchall()
         delivered = s["delivered_date"]
         if delivered:
             days_late = max(0, _days_between(delivered, promised))
@@ -118,6 +143,10 @@ def get_shipment_status(conn: sqlite3.Connection, today: date, order_id: str) ->
             "last_event_date": last_event,
             "last_event_location": events[-1]["location"] if events else None,
             "days_since_last_event": _days_between(today, last_event) if last_event else None,
+            "tracking_event_count": len(events),
+            "days_since_dispatch": _days_between(today, s["dispatch_date"]),
+            # Which line items this shipment carried ("ALL" = the whole order).
+            "items_carried": [dict(c) for c in carried] if carried else "ALL",
             # Warehouse side: was the order handed to the carrier on time?
             "ship_by_date": ship_by,
             "dispatch_days_after_ship_by": max(0, _days_between(s["dispatch_date"], ship_by)),
@@ -130,11 +159,19 @@ def get_shipment_status(conn: sqlite3.Connection, today: date, order_id: str) ->
             "days_past_promised_date": days_late,
             "eta_after_promised_date": bool(current_eta and current_eta > promised),
         })
-    return {
+    out = {
         "order_id": order_id,
+        "order_fulfillment_status": order["fulfillment_status"],
         "investigation_date": today.isoformat(),
         "shipments": result_shipments,
     }
+    if order["fulfillment_status"] == "PARTIALLY_SHIPPED":
+        shipped = shipped_quantities(conn, order_id)
+        out["items_not_yet_shipped"] = [
+            {"sku": r["sku"], "quantity_remaining": r["quantity"] - min(shipped.get(r["sku"], 0), r["quantity"])}
+            for r in conn.execute("SELECT sku, quantity FROM order_items WHERE order_id = ? ORDER BY sku", (order_id,))
+            if r["quantity"] > shipped.get(r["sku"], 0)]
+    return out
 
 
 # --------------------------------------------------------------------------- #
