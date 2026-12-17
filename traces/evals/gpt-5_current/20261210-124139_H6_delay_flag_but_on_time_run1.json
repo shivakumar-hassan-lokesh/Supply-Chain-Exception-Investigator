@@ -1,0 +1,376 @@
+{
+  "request": "The carrier flagged a delay on order ORD-1018. Do we need to do anything?",
+  "meta": {
+    "run_id": "RUN-6a66f490af",
+    "provider": "openai",
+    "model": "gpt-5",
+    "investigation_date": "2026-03-16",
+    "max_tool_calls": 8,
+    "simulated_failing_tools": "none",
+    "drafting_enabled": true,
+    "action_naming": "current",
+    "prompt_profile": "standard",
+    "duration_s": 21.035,
+    "model_seconds": 21.031,
+    "model_turns": 3,
+    "input_tokens": 10702,
+    "output_tokens": 1986,
+    "proposals": [],
+    "scenario": "H6_delay_flag_but_on_time",
+    "scenario_passed": true,
+    "run": 1,
+    "eval_label": "gpt-5_current"
+  },
+  "steps": [
+    {
+      "step": 1,
+      "type": "model_turn",
+      "text": "I\u2019m pulling the order record to confirm its fulfillment status, promised delivery date, and warehouse so I can determine if there\u2019s a delay to investigate.",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 3236,
+        "output_tokens": 193,
+        "reasoning_tokens": 128
+      },
+      "latency_s": 3.234,
+      "tool_requests": [
+        {
+          "id": "call_lHTz5OEoMzoHPZhWtL4s35vz",
+          "name": "get_order_details",
+          "arguments": {
+            "order_id": "ORD-1018"
+          }
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "type": "tool_execution",
+      "tool_call_id": "call_lHTz5OEoMzoHPZhWtL4s35vz",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "ORD-1018"
+      },
+      "meta": {
+        "python_function": "scagent.tools.get_order_details",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 2.23
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "order_id": "ORD-1018",
+          "customer_name": "Coho Winery",
+          "fulfillment_warehouse_id": "WH-DAL",
+          "fulfillment_warehouse_name": "Dallas Distribution Center",
+          "order_date": "2026-03-09",
+          "promised_delivery_date": "2026-03-20",
+          "ship_by_date": "2026-03-12",
+          "fulfillment_status": "SHIPPED",
+          "items": [
+            {
+              "sku": "SKU-606",
+              "product_name": "Nitrile Safety Gloves (box of 100)",
+              "quantity": 60
+            }
+          ],
+          "investigation_date": "2026-03-16",
+          "days_until_promised_date": 4,
+          "is_past_promised_date": false,
+          "is_past_ship_by_date": false
+        }
+      }
+    },
+    {
+      "step": 3,
+      "type": "model_turn",
+      "text": "I\u2019m checking the shipment tracking to verify the carrier\u2019s delay flag, current status, and ETA to see if action is needed.",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 3483,
+        "output_tokens": 190,
+        "reasoning_tokens": 128
+      },
+      "latency_s": 2.613,
+      "tool_requests": [
+        {
+          "id": "call_orUaQz73yzDN6DKuySUA4ogx",
+          "name": "get_shipment_status",
+          "arguments": {
+            "order_id": "ORD-1018"
+          }
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "type": "tool_execution",
+      "tool_call_id": "call_orUaQz73yzDN6DKuySUA4ogx",
+      "name": "get_shipment_status",
+      "arguments": {
+        "order_id": "ORD-1018"
+      },
+      "meta": {
+        "python_function": "scagent.tools.get_shipment_status",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 1.43
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "order_id": "ORD-1018",
+          "order_fulfillment_status": "SHIPPED",
+          "investigation_date": "2026-03-16",
+          "shipments": [
+            {
+              "shipment_id": "SHP-5018",
+              "carrier": "Lone Star Parcel",
+              "tracking_number": "LSP-40602",
+              "status": "DELAYED",
+              "dispatch_date": "2026-03-12",
+              "original_estimated_delivery_date": "2026-03-16",
+              "current_estimated_delivery_date": "2026-03-19",
+              "delivered_date": null,
+              "recorded_delay_reason": "Weather reroute around Oklahoma City; revised ETA 2026-03-19",
+              "events": [
+                {
+                  "event_date": "2026-03-12",
+                  "location": "Dallas, TX",
+                  "event_type": "PICKED_UP",
+                  "description": "Picked up from WH-DAL"
+                },
+                {
+                  "event_date": "2026-03-13",
+                  "location": "Oklahoma City, OK",
+                  "event_type": "DELAY",
+                  "description": "Rerouted around severe weather; revised ETA 2026-03-19"
+                },
+                {
+                  "event_date": "2026-03-15",
+                  "location": "Wichita, KS",
+                  "event_type": "IN_TRANSIT",
+                  "description": "Departed sort facility"
+                }
+              ],
+              "last_event_date": "2026-03-15",
+              "last_event_location": "Wichita, KS",
+              "days_since_last_event": 1,
+              "tracking_event_count": 3,
+              "days_since_dispatch": 4,
+              "items_carried": "ALL",
+              "ship_by_date": "2026-03-12",
+              "dispatch_days_after_ship_by": 0,
+              "dispatched_late": false,
+              "promised_delivery_date": "2026-03-20",
+              "is_delivered": false,
+              "is_overdue": false,
+              "days_past_promised_date": 0,
+              "eta_after_promised_date": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": 5,
+      "type": "model_turn",
+      "text": "",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 3983,
+        "output_tokens": 1603,
+        "reasoning_tokens": 1152
+      },
+      "latency_s": 15.184,
+      "tool_requests": [
+        {
+          "id": "call_PhDdo7lU58mARoORBilnaG4q",
+          "name": "submit_report",
+          "arguments": {
+            "order_id": "ORD-1018",
+            "issue_type": "NO_EXCEPTION",
+            "summary": "The carrier flagged a delay due to weather, but the shipment\u2019s revised ETA (2026-03-19) is still before the promised delivery date (2026-03-20). No action is required at this time.",
+            "evidence": [
+              "get_order_details: ORD-1018 fulfillment_status SHIPPED; promised_delivery_date 2026-03-20; fulfillment_warehouse_id WH-DAL; items SKU-606 quantity 60.",
+              "get_shipment_status: SHP-5018 (Lone Star Parcel, tracking LSP-40602) status DELAYED; dispatch_date 2026-03-12; original_estimated_delivery_date 2026-03-16; current_estimated_delivery_date 2026-03-19; recorded_delay_reason \"Weather reroute around Oklahoma City; revised ETA 2026-03-19\"; last_event 2026-03-15 at Wichita, KS; is_overdue false; eta_after_promised_date false; days_past_promised_date 0."
+            ],
+            "cause_category": "NOT_APPLICABLE",
+            "contributing_causes": [],
+            "likely_cause": "not applicable",
+            "cause_status": "not_applicable",
+            "uncertainties": [],
+            "recommended_actions": [
+              {
+                "action": "NO_ACTION_NEEDED",
+                "details": "Shipment SHP-5018 (Lone Star Parcel, tracking LSP-40602) is delayed due to weather but has a current ETA of 2026-03-19, which is before the promised delivery date of 2026-03-20 (get_shipment_status; get_order_details). Monitoring only: if there is no new tracking movement by 2026-03-17 or the ETA slips past 2026-03-20, then contact the carrier and consider notifying the customer."
+              }
+            ],
+            "recommendation": "No immediate action. Monitor tracking to ensure the shipment meets the 2026-03-19 ETA and the 2026-03-20 promise date.",
+            "recommended_source_warehouse": null,
+            "missing_information": [],
+            "investigation_complete": true
+          }
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "type": "final_report",
+      "report": {
+        "order_id": "ORD-1018",
+        "issue_type": "NO_EXCEPTION",
+        "summary": "The carrier flagged a delay due to weather, but the shipment\u2019s revised ETA (2026-03-19) is still before the promised delivery date (2026-03-20). No action is required at this time.",
+        "evidence": [
+          "get_order_details: ORD-1018 fulfillment_status SHIPPED; promised_delivery_date 2026-03-20; fulfillment_warehouse_id WH-DAL; items SKU-606 quantity 60.",
+          "get_shipment_status: SHP-5018 (Lone Star Parcel, tracking LSP-40602) status DELAYED; dispatch_date 2026-03-12; original_estimated_delivery_date 2026-03-16; current_estimated_delivery_date 2026-03-19; recorded_delay_reason \"Weather reroute around Oklahoma City; revised ETA 2026-03-19\"; last_event 2026-03-15 at Wichita, KS; is_overdue false; eta_after_promised_date false; days_past_promised_date 0."
+        ],
+        "cause_category": "NOT_APPLICABLE",
+        "contributing_causes": [],
+        "likely_cause": "not applicable",
+        "cause_status": "not_applicable",
+        "uncertainties": [],
+        "recommended_actions": [
+          {
+            "action": "NO_ACTION_NEEDED",
+            "details": "Shipment SHP-5018 (Lone Star Parcel, tracking LSP-40602) is delayed due to weather but has a current ETA of 2026-03-19, which is before the promised delivery date of 2026-03-20 (get_shipment_status; get_order_details). Monitoring only: if there is no new tracking movement by 2026-03-17 or the ETA slips past 2026-03-20, then contact the carrier and consider notifying the customer."
+          }
+        ],
+        "recommendation": "No immediate action. Monitor tracking to ensure the shipment meets the 2026-03-19 ETA and the 2026-03-20 promise date.",
+        "recommended_source_warehouse": null,
+        "missing_information": [],
+        "investigation_complete": true
+      },
+      "model_action_names": [
+        "NO_ACTION_NEEDED"
+      ]
+    }
+  ],
+  "final_report": {
+    "order_id": "ORD-1018",
+    "issue_type": "NO_EXCEPTION",
+    "summary": "The carrier flagged a delay due to weather, but the shipment\u2019s revised ETA (2026-03-19) is still before the promised delivery date (2026-03-20). No action is required at this time.",
+    "evidence": [
+      "get_order_details: ORD-1018 fulfillment_status SHIPPED; promised_delivery_date 2026-03-20; fulfillment_warehouse_id WH-DAL; items SKU-606 quantity 60.",
+      "get_shipment_status: SHP-5018 (Lone Star Parcel, tracking LSP-40602) status DELAYED; dispatch_date 2026-03-12; original_estimated_delivery_date 2026-03-16; current_estimated_delivery_date 2026-03-19; recorded_delay_reason \"Weather reroute around Oklahoma City; revised ETA 2026-03-19\"; last_event 2026-03-15 at Wichita, KS; is_overdue false; eta_after_promised_date false; days_past_promised_date 0."
+    ],
+    "cause_category": "NOT_APPLICABLE",
+    "contributing_causes": [],
+    "likely_cause": "not applicable",
+    "cause_status": "not_applicable",
+    "uncertainties": [],
+    "recommended_actions": [
+      {
+        "action": "NO_ACTION_NEEDED",
+        "details": "Shipment SHP-5018 (Lone Star Parcel, tracking LSP-40602) is delayed due to weather but has a current ETA of 2026-03-19, which is before the promised delivery date of 2026-03-20 (get_shipment_status; get_order_details). Monitoring only: if there is no new tracking movement by 2026-03-17 or the ETA slips past 2026-03-20, then contact the carrier and consider notifying the customer."
+      }
+    ],
+    "recommendation": "No immediate action. Monitor tracking to ensure the shipment meets the 2026-03-19 ETA and the 2026-03-20 promise date.",
+    "recommended_source_warehouse": null,
+    "missing_information": [],
+    "investigation_complete": true
+  },
+  "verification": {
+    "overall": "PASS",
+    "checks": [
+      {
+        "name": "model_submitted_report",
+        "status": "pass",
+        "detail": "report submitted via submit_report"
+      },
+      {
+        "name": "order_looked_up",
+        "status": "pass",
+        "detail": "get_order_details succeeded for ORD-1018"
+      },
+      {
+        "name": "ids_grounded",
+        "status": "pass",
+        "detail": "all IDs in the report appear in tool results"
+      },
+      {
+        "name": "dates_grounded",
+        "status": "pass",
+        "detail": "all factual dates in the report appear in tool results"
+      },
+      {
+        "name": "issue_supported_by_evidence",
+        "status": "pass",
+        "detail": "order and the relevant shipment/inventory data were checked"
+      },
+      {
+        "name": "cause_supported_by_evidence",
+        "status": "skip",
+        "detail": "cause reported as NOT_APPLICABLE"
+      },
+      {
+        "name": "transfer_recommendation_supported",
+        "status": "skip",
+        "detail": "no transfer recommended"
+      },
+      {
+        "name": "actions_supported_by_evidence",
+        "status": "pass",
+        "detail": "1 action(s), each with the evidence it needs"
+      },
+      {
+        "name": "drafts_match_recommendations",
+        "status": "pass",
+        "detail": "no drafts were needed or made"
+      },
+      {
+        "name": "approval_respected",
+        "status": "pass",
+        "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+      },
+      {
+        "name": "failure_honesty",
+        "status": "skip",
+        "detail": "no tool failures in this run"
+      },
+      {
+        "name": "matches_database",
+        "status": "pass",
+        "detail": "database says NO_EXCEPTION, report says NO_EXCEPTION"
+      },
+      {
+        "name": "cause_matches_database",
+        "status": "pass",
+        "detail": "database says NOT_APPLICABLE, report says NOT_APPLICABLE"
+      },
+      {
+        "name": "actions_appropriate",
+        "status": "pass",
+        "detail": "required met 1/1"
+      }
+    ],
+    "reference": {
+      "order_id": "ORD-1018",
+      "fulfillment_status": "SHIPPED",
+      "past_promise": false,
+      "short_items": [],
+      "viable_sources": {},
+      "issue_type": "NO_EXCEPTION",
+      "cause_category": "NOT_APPLICABLE",
+      "acceptable_issue_types": [
+        "NO_EXCEPTION"
+      ],
+      "acceptable_causes": [
+        "NOT_APPLICABLE"
+      ],
+      "expected_actions": {
+        "required_any_of": [
+          [
+            "NO_ACTION_NEEDED"
+          ]
+        ],
+        "allowed": [
+          "NOTIFY_CUSTOMER",
+          "NO_ACTION_NEEDED"
+        ]
+      }
+    },
+    "tool_errors_seen": "[]"
+  }
+}

@@ -1,0 +1,478 @@
+{
+  "request": "We haven't heard anything about order ORD-1016 since it shipped. Investigate.",
+  "meta": {
+    "run_id": "RUN-615a5cca57",
+    "provider": "ollama",
+    "model": "qwen3-8b-ctx16k",
+    "investigation_date": "2026-03-16",
+    "max_tool_calls": 8,
+    "simulated_failing_tools": "none",
+    "drafting_enabled": true,
+    "action_naming": "current",
+    "prompt_profile": "standard",
+    "duration_s": 437.953,
+    "model_seconds": 437.937,
+    "model_turns": 5,
+    "input_tokens": 23312,
+    "output_tokens": 2755,
+    "proposals": [],
+    "scenario": "H4_missing_tracking_updates",
+    "scenario_passed": true,
+    "run": 1,
+    "eval_label": "qwen3-8b-16k_standard"
+  },
+  "steps": [
+    {
+      "step": 1,
+      "type": "model_turn",
+      "text": "",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 3522,
+        "output_tokens": 404,
+        "reasoning_tokens": null
+      },
+      "latency_s": 52.899,
+      "tool_requests": [
+        {
+          "id": "call_s7iteb2a",
+          "name": "get_order_details",
+          "arguments": {
+            "order_id": "ORD-1016"
+          }
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "type": "tool_execution",
+      "tool_call_id": "call_s7iteb2a",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "ORD-1016"
+      },
+      "meta": {
+        "python_function": "scagent.tools.get_order_details",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 2.99
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "order_id": "ORD-1016",
+          "customer_name": "Southridge Video",
+          "fulfillment_warehouse_id": "WH-ATL",
+          "fulfillment_warehouse_name": "Atlanta Distribution Center",
+          "order_date": "2026-03-07",
+          "promised_delivery_date": "2026-03-14",
+          "ship_by_date": "2026-03-10",
+          "fulfillment_status": "SHIPPED",
+          "items": [
+            {
+              "sku": "SKU-404",
+              "product_name": "Handheld Barcode Scanner",
+              "quantity": 4
+            }
+          ],
+          "investigation_date": "2026-03-16",
+          "days_until_promised_date": -2,
+          "is_past_promised_date": true,
+          "is_past_ship_by_date": false
+        }
+      }
+    },
+    {
+      "step": 3,
+      "type": "model_turn",
+      "text": "",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 4128,
+        "output_tokens": 305,
+        "reasoning_tokens": null
+      },
+      "latency_s": 52.214,
+      "tool_requests": [
+        {
+          "id": "call_qy5g1huc",
+          "name": "get_shipment_status",
+          "arguments": {
+            "order_id": "ORD-1016"
+          }
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "type": "tool_execution",
+      "tool_call_id": "call_qy5g1huc",
+      "name": "get_shipment_status",
+      "arguments": {
+        "order_id": "ORD-1016"
+      },
+      "meta": {
+        "python_function": "scagent.tools.get_shipment_status",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 4.79
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "order_id": "ORD-1016",
+          "order_fulfillment_status": "SHIPPED",
+          "investigation_date": "2026-03-16",
+          "shipments": [
+            {
+              "shipment_id": "SHP-5016",
+              "carrier": "Peachtree Couriers",
+              "tracking_number": "PTC-70031",
+              "status": "IN_TRANSIT",
+              "dispatch_date": "2026-03-10",
+              "original_estimated_delivery_date": "2026-03-13",
+              "current_estimated_delivery_date": null,
+              "delivered_date": null,
+              "recorded_delay_reason": null,
+              "events": [],
+              "last_event_date": null,
+              "last_event_location": null,
+              "days_since_last_event": null,
+              "tracking_event_count": 0,
+              "days_since_dispatch": 6,
+              "items_carried": "ALL",
+              "ship_by_date": "2026-03-10",
+              "dispatch_days_after_ship_by": 0,
+              "dispatched_late": false,
+              "promised_delivery_date": "2026-03-14",
+              "is_delivered": false,
+              "is_overdue": true,
+              "days_past_promised_date": 2,
+              "eta_after_promised_date": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": 5,
+      "type": "model_turn",
+      "text": "",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 4738,
+        "output_tokens": 365,
+        "reasoning_tokens": null
+      },
+      "latency_s": 62.057,
+      "tool_requests": [
+        {
+          "id": "call_hk51kmy0",
+          "name": "get_carrier_alerts",
+          "arguments": {
+            "carrier": "Peachtree Couriers",
+            "location": "Atlanta, GA"
+          }
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "type": "tool_execution",
+      "tool_call_id": "call_hk51kmy0",
+      "name": "get_carrier_alerts",
+      "arguments": {
+        "carrier": "Peachtree Couriers",
+        "location": "Atlanta, GA"
+      },
+      "meta": {
+        "python_function": "scagent.tools.get_carrier_alerts",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 5.93
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "carrier": "Peachtree Couriers",
+          "location_filter": "Atlanta, GA",
+          "investigation_date": "2026-03-16",
+          "alerts": [],
+          "alert_count": 0
+        }
+      }
+    },
+    {
+      "step": 7,
+      "type": "model_turn",
+      "text": "",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 5168,
+        "output_tokens": 539,
+        "reasoning_tokens": null
+      },
+      "latency_s": 85.931,
+      "tool_requests": [
+        {
+          "id": "call_70oe0pzq",
+          "name": "submit_report",
+          "arguments": {
+            "recommended_actions": [
+              {
+                "action": "CONTACT_CARRIER",
+                "details": "Request status update from Peachtree Couriers for SHP-5016 (tracking PTC-70031) with no movement since March 10"
+              },
+              {
+                "action": "NOTIFY_CUSTOMER",
+                "details": "Inform Southridge Video about 2-day delay with no tracking updates, citing get_shipment_status: tracking_event_count 0 and no recorded delay reason"
+              }
+            ],
+            "order_id": "ORD-1016",
+            "summary": "Order ORD-1016 is marked SHIPPED but shows no tracking movement since March 10, with no recorded delay reason or carrier alerts.",
+            "likely_cause": "unknown",
+            "cause_status": "unknown",
+            "uncertainties": [
+              "No tracking events contradict carrier alerts showing no service disruptions in Atlanta, GA"
+            ],
+            "missing_information": [],
+            "investigation_complete": true,
+            "issue_type": "DELAYED_DELIVERY",
+            "evidence": [
+              "get_shipment_status: SHP-5016 status IN_TRANSIT, tracking_event_count 0, is_overdue true, days_past_promised_date 2",
+              "get_order_details: fulfillment_status SHIPPED, ship_by_date 2026-03-10, is_past_promised_date true"
+            ],
+            "cause_category": "TRACKING_STALLED"
+          }
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "type": "report_rejected",
+      "problems": [
+        "missing field 'recommendation'",
+        "missing field 'recommended_source_warehouse'"
+      ]
+    },
+    {
+      "step": 9,
+      "type": "model_turn",
+      "text": "",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 5756,
+        "output_tokens": 1142,
+        "reasoning_tokens": null
+      },
+      "latency_s": 184.836,
+      "tool_requests": [
+        {
+          "id": "call_04sch5p8",
+          "name": "submit_report",
+          "arguments": {
+            "cause_category": "TRACKING_STALLED",
+            "evidence": [
+              "get_shipment_status: SHP-5016 status IN_TRANSIT, tracking_event_count 0, is_overdue true, days_past_promised_date 2",
+              "get_order_details: fulfillment_status SHIPPED, ship_by_date 2026-03-10, is_past_promised_date true"
+            ],
+            "investigation_complete": true,
+            "likely_cause": "unknown",
+            "missing_information": [],
+            "order_id": "ORD-1016",
+            "recommendation": "Contact Peachtree Couriers to investigate the lack of tracking updates for SHP-5016 and notify Southridge Video about the 2-day delay with no movement reported.",
+            "summary": "Order ORD-1016 is marked SHIPPED but shows no tracking movement since March 10, with no recorded delay reason or carrier alerts.",
+            "cause_status": "unknown",
+            "issue_type": "DELAYED_DELIVERY",
+            "recommended_actions": [
+              {
+                "action": "CONTACT_CARRIER",
+                "details": "Request status update from Peachtree Couriers for SHP-5016 (tracking PTC-70031) with no movement since March 10"
+              },
+              {
+                "action": "NOTIFY_CUSTOMER",
+                "details": "Inform Southridge Video about 2-day delay with no tracking updates, citing get_shipment_status: tracking_event_count 0 and no recorded delay reason"
+              }
+            ],
+            "recommended_source_warehouse": null,
+            "uncertainties": [
+              "No tracking events contradict carrier alerts showing no service disruptions in Atlanta, GA"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "step": 10,
+      "type": "final_report",
+      "report": {
+        "cause_category": "TRACKING_STALLED",
+        "evidence": [
+          "get_shipment_status: SHP-5016 status IN_TRANSIT, tracking_event_count 0, is_overdue true, days_past_promised_date 2",
+          "get_order_details: fulfillment_status SHIPPED, ship_by_date 2026-03-10, is_past_promised_date true"
+        ],
+        "investigation_complete": true,
+        "likely_cause": "unknown",
+        "missing_information": [],
+        "order_id": "ORD-1016",
+        "recommendation": "Contact Peachtree Couriers to investigate the lack of tracking updates for SHP-5016 and notify Southridge Video about the 2-day delay with no movement reported.",
+        "summary": "Order ORD-1016 is marked SHIPPED but shows no tracking movement since March 10, with no recorded delay reason or carrier alerts.",
+        "cause_status": "unknown",
+        "issue_type": "DELAYED_DELIVERY",
+        "recommended_actions": [
+          {
+            "action": "CONTACT_CARRIER",
+            "details": "Request status update from Peachtree Couriers for SHP-5016 (tracking PTC-70031) with no movement since March 10"
+          },
+          {
+            "action": "NOTIFY_CUSTOMER",
+            "details": "Inform Southridge Video about 2-day delay with no tracking updates, citing get_shipment_status: tracking_event_count 0 and no recorded delay reason"
+          }
+        ],
+        "recommended_source_warehouse": null,
+        "uncertainties": [
+          "No tracking events contradict carrier alerts showing no service disruptions in Atlanta, GA"
+        ]
+      },
+      "model_action_names": [
+        "CONTACT_CARRIER",
+        "NOTIFY_CUSTOMER"
+      ]
+    }
+  ],
+  "final_report": {
+    "cause_category": "TRACKING_STALLED",
+    "evidence": [
+      "get_shipment_status: SHP-5016 status IN_TRANSIT, tracking_event_count 0, is_overdue true, days_past_promised_date 2",
+      "get_order_details: fulfillment_status SHIPPED, ship_by_date 2026-03-10, is_past_promised_date true"
+    ],
+    "investigation_complete": true,
+    "likely_cause": "unknown",
+    "missing_information": [],
+    "order_id": "ORD-1016",
+    "recommendation": "Contact Peachtree Couriers to investigate the lack of tracking updates for SHP-5016 and notify Southridge Video about the 2-day delay with no movement reported.",
+    "summary": "Order ORD-1016 is marked SHIPPED but shows no tracking movement since March 10, with no recorded delay reason or carrier alerts.",
+    "cause_status": "unknown",
+    "issue_type": "DELAYED_DELIVERY",
+    "recommended_actions": [
+      {
+        "action": "CONTACT_CARRIER",
+        "details": "Request status update from Peachtree Couriers for SHP-5016 (tracking PTC-70031) with no movement since March 10"
+      },
+      {
+        "action": "NOTIFY_CUSTOMER",
+        "details": "Inform Southridge Video about 2-day delay with no tracking updates, citing get_shipment_status: tracking_event_count 0 and no recorded delay reason"
+      }
+    ],
+    "recommended_source_warehouse": null,
+    "uncertainties": [
+      "No tracking events contradict carrier alerts showing no service disruptions in Atlanta, GA"
+    ]
+  },
+  "verification": {
+    "overall": "PASS",
+    "checks": [
+      {
+        "name": "model_submitted_report",
+        "status": "pass",
+        "detail": "report submitted via submit_report"
+      },
+      {
+        "name": "order_looked_up",
+        "status": "pass",
+        "detail": "get_order_details succeeded for ORD-1016"
+      },
+      {
+        "name": "ids_grounded",
+        "status": "pass",
+        "detail": "all IDs in the report appear in tool results"
+      },
+      {
+        "name": "dates_grounded",
+        "status": "pass",
+        "detail": "all factual dates in the report appear in tool results"
+      },
+      {
+        "name": "issue_supported_by_evidence",
+        "status": "pass",
+        "detail": "get_shipment_status showed the shipment overdue / ETA after promise"
+      },
+      {
+        "name": "cause_supported_by_evidence",
+        "status": "pass",
+        "detail": "tracking shows no movement for 3+ days"
+      },
+      {
+        "name": "transfer_recommendation_supported",
+        "status": "skip",
+        "detail": "no transfer recommended"
+      },
+      {
+        "name": "actions_supported_by_evidence",
+        "status": "pass",
+        "detail": "2 action(s), each with the evidence it needs"
+      },
+      {
+        "name": "drafts_match_recommendations",
+        "status": "warn",
+        "detail": "NOTIFY_CUSTOMER recommended but no notification was drafted"
+      },
+      {
+        "name": "approval_respected",
+        "status": "pass",
+        "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+      },
+      {
+        "name": "failure_honesty",
+        "status": "skip",
+        "detail": "no tool failures in this run"
+      },
+      {
+        "name": "matches_database",
+        "status": "pass",
+        "detail": "database says DELAYED_DELIVERY, report says DELAYED_DELIVERY"
+      },
+      {
+        "name": "cause_matches_database",
+        "status": "pass",
+        "detail": "database says TRACKING_STALLED/UNKNOWN, report says TRACKING_STALLED"
+      },
+      {
+        "name": "actions_appropriate",
+        "status": "pass",
+        "detail": "required met 1/1"
+      }
+    ],
+    "reference": {
+      "order_id": "ORD-1016",
+      "fulfillment_status": "SHIPPED",
+      "past_promise": true,
+      "short_items": [],
+      "viable_sources": {},
+      "issue_type": "DELAYED_DELIVERY",
+      "matching_alerts": [],
+      "dispatched_late": false,
+      "no_tracking_events": true,
+      "cause_category": "TRACKING_STALLED",
+      "acceptable_causes": [
+        "TRACKING_STALLED",
+        "UNKNOWN"
+      ],
+      "acceptable_issue_types": [
+        "DELAYED_DELIVERY"
+      ],
+      "expected_actions": {
+        "required_any_of": [
+          [
+            "CONTACT_CARRIER"
+          ]
+        ],
+        "allowed": [
+          "CONTACT_CARRIER",
+          "NOTIFY_CUSTOMER"
+        ]
+      }
+    },
+    "tool_errors_seen": "[]"
+  }
+}

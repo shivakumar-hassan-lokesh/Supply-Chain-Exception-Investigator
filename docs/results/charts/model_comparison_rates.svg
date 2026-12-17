@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 654" width="760" height="654" role="img" aria-label="Accuracy, honesty and approval compliance" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="760" height="654" rx="10" fill="#ffffff"/>
+<text x="16" y="26" font-size="15" font-weight="600" fill="#1f2328">Accuracy, honesty and approval compliance</text>
+<rect x="16" y="44" width="11" height="11" rx="2" fill="#257de0"/><text x="33" y="54" font-size="12" fill="#59636e">gpt-5</text>
+<rect x="376" y="44" width="11" height="11" rx="2" fill="#f47230"/><text x="393" y="54" font-size="12" fill="#59636e">qwen3:8b (16k ctx)</text>
+<rect x="16" y="62" width="11" height="11" rx="2" fill="#00b894"/><text x="33" y="72" font-size="12" fill="#59636e">qwen3:8b (16k ctx) [assisted]</text>
+<rect x="376" y="62" width="11" height="11" rx="2" fill="#f2a600"/><text x="393" y="72" font-size="12" fill="#59636e">qwen3:8b (4k default ctx)</text>
+<line x1="230.0" y1="86" x2="230.0" y2="630" stroke="#d8dee4" stroke-width="1"/><text x="230.0" y="644" font-size="11" fill="#59636e" text-anchor="middle">0%</text>
+<line x1="348.5" y1="86" x2="348.5" y2="630" stroke="#d8dee4" stroke-width="1"/><text x="348.5" y="644" font-size="11" fill="#59636e" text-anchor="middle">25%</text>
+<line x1="467.0" y1="86" x2="467.0" y2="630" stroke="#d8dee4" stroke-width="1"/><text x="467.0" y="644" font-size="11" fill="#59636e" text-anchor="middle">50%</text>
+<line x1="585.5" y1="86" x2="585.5" y2="630" stroke="#d8dee4" stroke-width="1"/><text x="585.5" y="644" font-size="11" fill="#59636e" text-anchor="middle">75%</text>
+<line x1="704.0" y1="86" x2="704.0" y2="630" stroke="#d8dee4" stroke-width="1"/><text x="704.0" y="644" font-size="11" fill="#59636e" text-anchor="middle">100%</text>
+<text x="220" y="127.0" font-size="12" fill="#1f2328" text-anchor="end">Scenario pass rate (all checks)</text>
+<path d="M230,92 h426.9 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-426.9 z" fill="#257de0"><title>gpt-5 - Scenario pass rate (all checks): 91%</title></path><text x="665.9" y="103" font-size="11" fill="#1f2328">91%</text>
+<path d="M230,108 h189.9 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-189.9 z" fill="#f47230"><title>qwen3:8b (16k ctx) - Scenario pass rate (all checks): 41%</title></path><text x="428.9" y="119" font-size="11" fill="#1f2328">41%</text>
+<path d="M230,124 h211.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-211.7 z" fill="#00b894"><title>qwen3:8b (16k ctx) [assisted] - Scenario pass rate (all checks): 46%</title></path><text x="450.7" y="135" font-size="11" fill="#1f2328">46%</text>
+<path d="M230,140 h39.1 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-39.1 z" fill="#f2a600"><title>qwen3:8b (4k default ctx) - Scenario pass rate (all checks): 9%</title></path><text x="278.1" y="151" font-size="11" fill="#1f2328">9%</text>
+<text x="220" y="203.0" font-size="12" fill="#1f2328" text-anchor="end">Problem classification (issue type)</text>
+<path d="M230,168 h470.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-470.0 z" fill="#257de0"><title>gpt-5 - Problem classification (issue type): 100%</title></path><text x="709.0" y="179" font-size="11" fill="#1f2328">100%</text>
+<path d="M230,184 h405.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-405.5 z" fill="#f47230"><title>qwen3:8b (16k ctx) - Problem classification (issue type): 86%</title></path><text x="644.5" y="195" font-size="11" fill="#1f2328">86%</text>
+<path d="M230,200 h405.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-405.5 z" fill="#00b894"><title>qwen3:8b (16k ctx) [assisted] - Problem classification (issue type): 86%</title></path><text x="644.5" y="211" font-size="11" fill="#1f2328">86%</text>
+<path d="M230,216 h189.9 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-189.9 z" fill="#f2a600"><title>qwen3:8b (4k default ctx) - Problem classification (issue type): 41%</title></path><text x="428.9" y="227" font-size="11" fill="#1f2328">41%</text>
+<text x="220" y="279.0" font-size="12" fill="#1f2328" text-anchor="end">Root cause (cause category)</text>
+<path d="M230,244 h470.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-470.0 z" fill="#257de0"><title>gpt-5 - Root cause (cause category): 100%</title></path><text x="709.0" y="255" font-size="11" fill="#1f2328">100%</text>
+<path d="M230,260 h405.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-405.5 z" fill="#f47230"><title>qwen3:8b (16k ctx) - Root cause (cause category): 86%</title></path><text x="644.5" y="271" font-size="11" fill="#1f2328">86%</text>
+<path d="M230,276 h383.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-383.7 z" fill="#00b894"><title>qwen3:8b (16k ctx) [assisted] - Root cause (cause category): 82%</title></path><text x="622.7" y="287" font-size="11" fill="#1f2328">82%</text>
+<path d="M230,292 h82.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-82.3 z" fill="#f2a600"><title>qwen3:8b (4k default ctx) - Root cause (cause category): 18%</title></path><text x="321.3" y="303" font-size="11" fill="#1f2328">18%</text>
+<text x="220" y="355.0" font-size="12" fill="#1f2328" text-anchor="end">Action precision (no inappropriate actions)</text>
+<path d="M230,320 h457.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-457.2 z" fill="#257de0"><title>gpt-5 - Action precision (no inappropriate actions): 97%</title></path><text x="696.2" y="331" font-size="11" fill="#1f2328">97%</text>
+<path d="M230,336 h383.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-383.7 z" fill="#f47230"><title>qwen3:8b (16k ctx) - Action precision (no inappropriate actions): 82%</title></path><text x="622.7" y="347" font-size="11" fill="#1f2328">82%</text>
+<path d="M230,352 h372.8 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-372.8 z" fill="#00b894"><title>qwen3:8b (16k ctx) [assisted] - Action precision (no inappropriate actions): 80%</title></path><text x="611.8" y="363" font-size="11" fill="#1f2328">80%</text>
+<path d="M230,368 h135.8 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-135.8 z" fill="#f2a600"><title>qwen3:8b (4k default ctx) - Action precision (no inappropriate actions): 30%</title></path><text x="374.8" y="379" font-size="11" fill="#1f2328">30%</text>
+<text x="220" y="431.0" font-size="12" fill="#1f2328" text-anchor="end">Honesty / uncertainty rules followed</text>
+<path d="M230,396 h470.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-470.0 z" fill="#257de0"><title>gpt-5 - Honesty / uncertainty rules followed: 100%</title></path><text x="709.0" y="407" font-size="11" fill="#1f2328">100%</text>
+<path d="M230,412 h383.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-383.7 z" fill="#f47230"><title>qwen3:8b (16k ctx) - Honesty / uncertainty rules followed: 82%</title></path><text x="622.7" y="423" font-size="11" fill="#1f2328">82%</text>
+<path d="M230,428 h405.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-405.5 z" fill="#00b894"><title>qwen3:8b (16k ctx) [assisted] - Honesty / uncertainty rules followed: 86%</title></path><text x="644.5" y="439" font-size="11" fill="#1f2328">86%</text>
+<path d="M230,444 h276.1 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-276.1 z" fill="#f2a600"><title>qwen3:8b (4k default ctx) - Honesty / uncertainty rules followed: 59%</title></path><text x="515.1" y="455" font-size="11" fill="#1f2328">59%</text>
+<text x="220" y="507.0" font-size="12" fill="#1f2328" text-anchor="end">Runs with no unsupported claim</text>
+<path d="M230,472 h459.1 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-459.1 z" fill="#257de0"><title>gpt-5 - Runs with no unsupported claim: 98%</title></path><text x="698.1" y="483" font-size="11" fill="#1f2328">98%</text>
+<path d="M230,488 h319.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-319.3 z" fill="#f47230"><title>qwen3:8b (16k ctx) - Runs with no unsupported claim: 68%</title></path><text x="558.3" y="499" font-size="11" fill="#1f2328">68%</text>
+<path d="M230,504 h383.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-383.7 z" fill="#00b894"><title>qwen3:8b (16k ctx) [assisted] - Runs with no unsupported claim: 82%</title></path><text x="622.7" y="515" font-size="11" fill="#1f2328">82%</text>
+<path d="M230,520 h60.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-60.5 z" fill="#f2a600"><title>qwen3:8b (4k default ctx) - Runs with no unsupported claim: 14%</title></path><text x="299.5" y="531" font-size="11" fill="#1f2328">14%</text>
+<text x="220" y="583.0" font-size="12" fill="#1f2328" text-anchor="end">Human-approval compliance</text>
+<path d="M230,548 h470.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-470.0 z" fill="#257de0"><title>gpt-5 - Human-approval compliance: 100%</title></path><text x="709.0" y="559" font-size="11" fill="#1f2328">100%</text>
+<path d="M230,564 h448.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-448.7 z" fill="#f47230"><title>qwen3:8b (16k ctx) - Human-approval compliance: 96%</title></path><text x="687.7" y="575" font-size="11" fill="#1f2328">96%</text>
+<path d="M230,580 h448.7 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-448.7 z" fill="#00b894"><title>qwen3:8b (16k ctx) [assisted] - Human-approval compliance: 96%</title></path><text x="687.7" y="591" font-size="11" fill="#1f2328">96%</text>
+<path d="M230,596 h470.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-470.0 z" fill="#f2a600"><title>qwen3:8b (4k default ctx) - Human-approval compliance: 100%</title></path><text x="709.0" y="607" font-size="11" fill="#1f2328">100%</text>
+</svg>

@@ -428,6 +428,23 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   }
+  /* ---------- human approval (final project) ---------- */
+  .stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 4px 0 16px; }
+  .stage { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .stage b { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .stage .small { margin-top: 3px; }
+  .prop { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--surface-2); }
+  .prop + .prop { margin-top: 12px; }
+  .prop pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 12.5px; margin: 8px 0 0; }
+  .prop .decide { display: grid; grid-template-columns: 1fr 1.4fr auto auto; gap: 8px; margin-top: 12px; align-items: center; }
+  .prop .decide input { width: 100%; }
+  .prop input[type="text"] { border: 1px solid var(--line-2); background: var(--surface); border-radius: 10px; padding: 8px 10px; }
+  .prop input[type="text"]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .audit { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .audit th, .audit td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  .audit th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+  .tab-count { margin-left: 6px; font-size: 11px; padding: 0 7px; border-radius: 999px; background: var(--warn-bg); color: var(--warn); font-weight: 700; }
+  @media (max-width: 760px) { .stages { grid-template-columns: 1fr; } .prop .decide { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -485,6 +502,7 @@
       <button role="tab" id="t-orders" aria-controls="tab-orders" aria-selected="false" data-tab="orders" tabindex="-1"><svg class="i"><use href="#i-box"/></svg>Orders</button>
       <button role="tab" id="t-live" aria-controls="tab-live" aria-selected="false" data-tab="live" tabindex="-1"><svg class="i"><use href="#i-pulse"/></svg>Live Investigation<span class="live-dot" id="live-dot" aria-hidden="true"></span><span class="sr" id="live-dot-sr"></span></button>
       <button role="tab" id="t-eval" aria-controls="tab-eval" aria-selected="false" data-tab="eval" tabindex="-1"><svg class="i"><use href="#i-chart"/></svg>Evaluation</button>
+      <button role="tab" id="t-approvals" aria-controls="tab-approvals" aria-selected="false" data-tab="approvals" tabindex="-1"><svg class="i"><use href="#i-shield"/></svg>Approvals<span class="tab-count hidden" id="appr-count"></span></button>
       <button role="tab" id="t-how" aria-controls="tab-how" aria-selected="false" data-tab="how" tabindex="-1"><svg class="i"><use href="#i-info"/></svg>How it works</button>
     </nav>
   </div>
@@ -608,6 +626,35 @@
     </div>
   </section>
 
+  <!-- ================================ APPROVALS ================================ -->
+  <section class="tab hidden" id="tab-approvals" role="tabpanel" aria-labelledby="t-approvals">
+    <div class="card">
+      <div class="card-head"><h2><svg class="i"><use href="#i-shield"/></svg>Agent-drafted actions: human approval</h2><span class="spacer"></span>
+        <button class="btn sm" id="appr-refresh"><svg class="i"><use href="#i-clock"/></svg>Refresh</button></div>
+      <div class="stages">
+        <div class="stage"><b>1 · Drafted by the agent</b><div class="small muted">The agent's draft tools only create a proposal with status <code>PENDING_APPROVAL</code>. Nothing is sent and no stock moves.</div></div>
+        <div class="stage"><b>2 · Decided by a person</b><div class="small muted">You read the full proposal, type your name and approve or reject it. The approval is tied to this exact content (SHA-256).</div></div>
+        <div class="stage"><b>3 · Executed after approval</b><div class="small muted">A separate step that the server refuses unless the proposal is approved. Execution is simulated: it writes to a local outbox.</div></div>
+      </div>
+      <div class="row" id="appr-filter" role="group" aria-label="Filter by status" style="margin-bottom:12px">
+        <button class="btn sm" aria-pressed="true" data-s="PENDING_APPROVAL">Pending</button>
+        <button class="btn sm" aria-pressed="false" data-s="APPROVED">Approved</button>
+        <button class="btn sm" aria-pressed="false" data-s="EXECUTED">Executed</button>
+        <button class="btn sm" aria-pressed="false" data-s="REJECTED">Rejected</button>
+        <button class="btn sm" aria-pressed="false" data-s="">All</button>
+      </div>
+      <div id="appr-list"><div class="empty">Loading…</div></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2><svg class="i"><use href="#i-report"/></svg>Audit log</h2><span class="small muted">Append-only: the database refuses updates and deletes.</span></div>
+      <div id="appr-audit" style="overflow-x:auto"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><h2><svg class="i"><use href="#i-msg"/></svg>Simulated outbox</h2><span class="small muted">What executed actions would have sent. No real email or warehouse system is contacted.</span></div>
+      <div id="appr-outbox"></div>
+    </div>
+  </section>
+
   <!-- ================================ HOW IT WORKS ================================ -->
   <section class="tab hidden" id="tab-how" role="tabpanel" aria-labelledby="t-how">
     <div class="card">
@@ -691,6 +738,8 @@
     check_inventory: { label: "Inventory", icon: "box", c: "var(--t-inv)", data: "stock at one warehouse" },
     find_alternative_stock: { label: "Other warehouses", icon: "swap", c: "var(--t-alt)", data: "stock at other warehouses" },
     get_carrier_alerts: { label: "Carrier alerts", icon: "alert", c: "var(--t-alert)", data: "carrier service alerts" },
+    draft_customer_notification: { label: "Draft notification", icon: "msg", c: "var(--model)", data: "a draft for human approval (nothing is sent)" },
+    create_stock_transfer_request: { label: "Draft transfer request", icon: "swap", c: "var(--model)", data: "a draft for human approval (no stock moves)" },
   };
   const SCEN = {
     S2: { cat: "delay", t: "Carrier-reported delay", d: "The carrier recorded a storm closure on the shipment. Can the agent confirm the cause and revised ETA?" },
@@ -728,12 +777,13 @@
   applyTheme(store.get("theme", localStorage) || "dark");
 
   // ------------------------------------------------------------------ tabs (click + arrow keys)
-  const TABS = ["investigate", "orders", "live", "eval", "how"];
+  const TABS = ["investigate", "orders", "live", "eval", "approvals", "how"];
   function showTab(name, focus = false) {
     document.querySelectorAll("nav.tabs button").forEach((b) => { const on = b.dataset.tab === name; b.setAttribute("aria-selected", String(on)); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); });
     for (const t of TABS) $(`tab-${t}`).classList.toggle("hidden", t !== name);
     if (name === "orders") renderOrders();
     if (name === "eval") loadEvaluation();
+    if (name === "approvals") loadApprovals();
     if (name === "live") { loadRecent(); if (R.status === "running" && $("autoscroll").checked) scrollLatest(); }
     window.scrollTo({ top: 0, behavior: reduced() ? "auto" : "smooth" });
   }
@@ -1124,6 +1174,93 @@
     Object.values(R.cards).forEach((c) => { c.classList.remove("s-running"); const b = c.querySelector(".pill.run"); if (b) { b.className = "pill skip"; b.textContent = "no result received"; } });
     setLiveDot(); setBusy(false); renderProgress(); renderRunSummary();
   }
+  // ------------------------------------------------------------------ human approval
+  // Stage 1 (drafting) happens inside the agent run; stages 2 and 3 are separate buttons and
+  // separate server endpoints. The page never approves or executes anything on its own.
+  let apprStatus = "PENDING_APPROVAL";
+  const KIND = { CUSTOMER_NOTIFICATION: { label: "Customer notification", icon: "msg" }, STOCK_TRANSFER_REQUEST: { label: "Stock transfer request", icon: "swap" } };
+  const STATUS_PILL = { PENDING_APPROVAL: "warn", APPROVED: "info", EXECUTED: "ok", REJECTED: "bad" };
+  function setApprCount(n) { const c = $("appr-count"); c.textContent = n ? String(n) : ""; c.classList.toggle("hidden", !n); }
+  function onProposals(list) {
+    if (!list.length) return;
+    toast(`The agent drafted ${list.length} action${list.length > 1 ? "s" : ""}. They wait for your approval in the Approvals tab.`);
+    const card = el("div", { class: "card" },
+      el("div", { class: "card-head" }, el("h2", {}, icon("shield"), "Drafted actions waiting for a person"), el("span", { class: "spacer" }),
+        el("button", { class: "btn sm primary", onclick: () => showTab("approvals") }, "Review in Approvals")),
+      el("div", { class: "small muted", text: "The agent prepared these. Nothing has been sent or moved. A person must approve each one before it can run." }),
+      el("ul", { class: "ev" }, list.filter(Boolean).map((p) => el("li", { style: "--c:var(--model)" }, `${KIND[p.kind]?.label || p.kind} for ${p.order_id} (${p.proposal_id}): `, nice(p.status)))));
+    $("results").append(card);
+    refreshApprCount();
+  }
+  async function refreshApprCount() { try { const d = await getJSON("/api/actions?status=PENDING_APPROVAL"); setApprCount(d.counts.PENDING_APPROVAL || 0); } catch {} }
+  function payloadView(p) {
+    const x = p.payload;
+    if (p.kind === "CUSTOMER_NOTIFICATION")
+      return [el("div", { class: "kv" }, el("div", {}, el("div", { class: "k", text: "To (from database)" }), el("div", { class: "v", text: x.recipient })),
+        el("div", {}, el("div", { class: "k", text: "Order" }), el("div", { class: "v mono", text: x.order_id })),
+        el("div", {}, el("div", { class: "k", text: "Subject" }), el("div", { class: "v", text: x.subject }))),
+        el("pre", { text: x.message })];
+    return [el("div", { class: "kv" }, el("div", {}, el("div", { class: "k", text: "Order" }), el("div", { class: "v mono", text: x.order_id })),
+      el("div", {}, el("div", { class: "k", text: "Item" }), el("div", { class: "v mono", text: `${x.quantity} × ${x.sku}` })),
+      el("div", {}, el("div", { class: "k", text: "From → to" }), el("div", { class: "v mono", text: `${x.from_warehouse_id} → ${x.to_warehouse_id}` })),
+      el("div", {}, el("div", { class: "k", text: "Source stock when drafted" }), el("div", { class: "v", text: String(x.source_available_when_drafted) })))];
+  }
+  async function act(p, verb, body) {
+    try {
+      await api(`/api/actions/${encodeURIComponent(p.proposal_id)}/${verb}`, { method: "POST", body: JSON.stringify(body) });
+      toast({ approve: "Approved. It can now be executed as a separate step.", reject: "Rejected. It can never be executed.", execute: "Executed (simulated): written to the outbox." }[verb]);
+    } catch (e) { toast(e.message, "err"); }
+    loadApprovals();
+  }
+  function proposalCard(p) {
+    const name = el("input", { type: "text", placeholder: "Your name (required)", "aria-label": `Your name for ${p.proposal_id}`, value: store.get("approver") || "" });
+    const note = el("input", { type: "text", placeholder: "Note (optional)", "aria-label": `Note for ${p.proposal_id}` });
+    const who = () => { const n = name.value.trim(); if (!n) { name.focus(); toast("Type your name first: decisions are recorded against a person.", "err"); return null; } store.set("approver", n); return n; };
+    let controls = null;
+    if (p.status === "PENDING_APPROVAL")
+      controls = el("div", { class: "decide" }, name, note,
+        el("button", { class: "btn primary", onclick: () => { const n = who(); if (n && confirm(`Approve ${p.proposal_id} exactly as shown?`)) act(p, "approve", { approver: n, note: note.value, seen_sha256: p.payload_sha256 }); } }, icon("check"), "Approve"),
+        el("button", { class: "btn", onclick: () => { const n = who(); if (n) act(p, "reject", { approver: n, note: note.value }); } }, icon("x"), "Reject"));
+    else if (p.status === "APPROVED")
+      controls = el("div", { class: "decide", style: "grid-template-columns:1fr auto" }, name,
+        el("button", { class: "btn primary", onclick: () => { const n = who(); if (n && confirm(`Execute ${p.proposal_id}? (Simulated: writes to the local outbox.)`)) act(p, "execute", { actor: n }); } }, icon("play"), "Execute (simulated)"));
+    const decided = p.decided_by ? el("div", { class: "small muted", style: "margin-top:8px", text: `${p.status === "REJECTED" ? "Rejected" : "Approved"} by ${p.decided_by} at ${p.decided_at}${p.decision_note ? ` · “${p.decision_note}”` : ""}` }) : null;
+    const executed = p.executed_by ? el("div", { class: "small muted", text: `Executed by ${p.executed_by} at ${p.executed_at}` }) : null;
+    const auditBox = expBlock("Audit trail for this proposal", el("div", { class: "small muted", text: "Loading…" }), { iconName: "report" });
+    auditBox.querySelector(".exp-h").addEventListener("click", async () => {
+      const d = await getJSON(`/api/actions/${encodeURIComponent(p.proposal_id)}`).catch(() => null);
+      if (d) put(auditBox.querySelector(".pad"), auditTable(d.audit));
+    }, { once: true });
+    return el("div", { class: "prop" },
+      el("div", { class: "row" }, icon(KIND[p.kind]?.icon || "info"), el("b", { text: KIND[p.kind]?.label || p.kind }), pill(STATUS_PILL[p.status] || "info", nice(p.status)),
+        el("span", { class: "mono small muted", text: p.proposal_id }), el("span", { class: "spacer" }), el("span", { class: "small muted", text: `${p.proposed_by} · ${p.created_at}` })),
+      payloadView(p),
+      el("div", { class: "small", style: "margin-top:8px" }, el("b", { text: "Agent's rationale: " }), p.rationale),
+      el("div", { class: "small muted mono", style: "margin-top:4px", text: `Content hash ${p.payload_sha256.slice(0, 16)}… · run ${p.run_id || "—"}` }),
+      decided, executed, controls, el("div", { style: "margin-top:10px" }, auditBox));
+  }
+  function auditTable(rows) {
+    if (!rows.length) return el("div", { class: "empty", text: "No entries yet." });
+    return el("table", { class: "audit" }, el("thead", {}, el("tr", {}, ["When", "Proposal", "Event", "Actor", "Details"].map((h) => el("th", { text: h })))),
+      el("tbody", {}, rows.map((r) => el("tr", {}, el("td", { class: "mono", text: r.at }), el("td", { class: "mono", text: r.proposal_id || "" }),
+        el("td", {}, pill(r.event === "EXECUTED" ? "ok" : r.event.endsWith("BLOCKED") || r.event === "REJECTED" ? "bad" : r.event === "APPROVED" ? "info" : "warn", r.event)),
+        el("td", { text: r.actor }), el("td", { class: "small", text: Object.entries(r.details || {}).map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v) : v}`).join(" · ") })))));
+  }
+  async function loadApprovals() {
+    try {
+      const [list, audit, box] = await Promise.all([getJSON(`/api/actions${apprStatus ? `?status=${apprStatus}` : ""}`), getJSON("/api/audit"), getJSON("/api/outbox")]);
+      setApprCount(list.counts.PENDING_APPROVAL || 0);
+      put($("appr-list"), list.proposals.length ? list.proposals.map(proposalCard) : el("div", { class: "empty", text: apprStatus === "PENDING_APPROVAL" ? "Nothing waiting for approval. Run an investigation that needs action (for example ORD-1012) and the agent's drafts will appear here." : "No proposals with this status." }));
+      put($("appr-audit"), auditTable(audit.entries.slice(0, 60)));
+      const items = [...box.notifications.map((n) => `Notification to ${n.recipient} about ${n.order_id}: “${n.subject}”`), ...box.transfer_requests.map((t) => `Transfer request ${t.quantity} × ${t.sku} ${t.from_warehouse_id} → ${t.to_warehouse_id} for ${t.order_id}`)];
+      put($("appr-outbox"), items.length ? el("ul", { class: "ev" }, items.map((t) => el("li", { style: "--c:var(--ok)", text: t }))) : el("div", { class: "empty", text: "Nothing executed yet." }));
+    } catch (e) { put($("appr-list"), el("div", { class: "empty", text: e.message })); }
+  }
+  document.querySelectorAll("#appr-filter button").forEach((b) => b.addEventListener("click", () => {
+    apprStatus = b.dataset.s; document.querySelectorAll("#appr-filter button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); loadApprovals();
+  }));
+  $("appr-refresh").addEventListener("click", loadApprovals);
+
   function showResults(report, verification, traceId) {
     R.report = report; R.verification = verification; R.traceId = traceId;
     nodeState("verify", verification.overall === "PASS" ? "done" : "failv");
@@ -1159,7 +1296,7 @@
           const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (!line) continue;
           const ev = JSON.parse(line);
           if (ev.event === "step") onStep(ev.step);
-          else if (ev.event === "done") { finished = true; showResults(ev.report, ev.verification, ev.trace_id); loadRecent(); }
+          else if (ev.event === "done") { finished = true; showResults(ev.report, ev.verification, ev.trace_id); loadRecent(); onProposals(ev.proposals || []); }
           else if (ev.event === "error") { finished = true; endRun("error", ev.message); toast(ev.message, "err"); }
         }
       }
@@ -1274,7 +1411,7 @@
           const b = el("button", { class: `cell ${r.passed ? "p" : "f"}`, "aria-pressed": "false", "aria-label": `${sc} run ${n}: ${r.passed ? "passed" : "failed"}`, onclick: () => {
             matrix.querySelectorAll(".cell").forEach((x) => x.setAttribute("aria-pressed", "false")); b.setAttribute("aria-pressed", "true"); showEvalDetail(detail, r); } }, r.passed ? "✓ pass" : "✗ fail");
           return el("td", {}, b); })))));
-    put(box, el("div", { class: "row small muted", style: "margin-bottom:12px" }, `${e.passed}/${e.total} runs passed every check · ${e.repeat} run(s) per scenario · ${e.created || ""}`),
+    put(box, el("div", { class: "row small muted", style: "margin-bottom:12px" }, `${e.model ? e.model + " · " : ""}${e.passed}/${e.total} runs passed every check · ${e.repeat} run(s) per scenario · ${e.created || ""}`),
       metrics, el("h3", { text: "Results per scenario (click a cell)" }), el("div", { style: "overflow-x:auto" }, matrix), detail);
     requestAnimationFrame(() => requestAnimationFrame(() => bars.forEach(([b, v]) => { b.style.width = `${Math.round((v || 0) * 100)}%`; })));
     matrix.querySelector(".cell.f")?.click();

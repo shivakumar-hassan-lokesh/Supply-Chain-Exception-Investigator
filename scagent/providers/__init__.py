@@ -16,4 +16,8 @@ def make_provider(cfg: Config) -> LLMProvider:
         from .openai_provider import OpenAIProvider
 
         return OpenAIProvider(cfg.model)
-    raise ValueError(f"Unknown LLM_PROVIDER '{cfg.provider}'. Use 'anthropic' or 'openai'.")
+    if cfg.provider == "ollama":
+        from .ollama_provider import OllamaProvider
+
+        return OllamaProvider(cfg.model)
+    raise ValueError(f"Unknown LLM_PROVIDER '{cfg.provider}'. Use 'anthropic', 'openai' or 'ollama'.")

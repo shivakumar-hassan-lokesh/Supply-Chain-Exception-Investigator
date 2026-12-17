@@ -1,0 +1,431 @@
+{
+  "request": "Where is order ORD-1007? It should have arrived by now.",
+  "meta": {
+    "run_id": "RUN-acdb39b55a",
+    "provider": "openai",
+    "model": "gpt-5",
+    "investigation_date": "2026-03-16",
+    "max_tool_calls": 8,
+    "simulated_failing_tools": "none",
+    "drafting_enabled": true,
+    "action_naming": "current",
+    "prompt_profile": "standard",
+    "duration_s": 98.044,
+    "model_seconds": 98.018,
+    "model_turns": 4,
+    "input_tokens": 14369,
+    "output_tokens": 7654,
+    "proposals": [
+      "ACT-F800420F"
+    ],
+    "scenario": "S3b_missing_shipment_record",
+    "scenario_passed": true,
+    "run": 1,
+    "eval_label": "gpt-5_current"
+  },
+  "steps": [
+    {
+      "step": 1,
+      "type": "model_turn",
+      "text": "I\u2019m checking the order details to confirm its status, promised delivery date, and fulfillment warehouse.",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 3232,
+        "output_tokens": 118,
+        "reasoning_tokens": 64
+      },
+      "latency_s": 4.637,
+      "tool_requests": [
+        {
+          "id": "call_nn0ZQibGH7Fqfiytpp0K75Zy",
+          "name": "get_order_details",
+          "arguments": {
+            "order_id": "ORD-1007"
+          }
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "type": "tool_execution",
+      "tool_call_id": "call_nn0ZQibGH7Fqfiytpp0K75Zy",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "ORD-1007"
+      },
+      "meta": {
+        "python_function": "scagent.tools.get_order_details",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 0.75
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "order_id": "ORD-1007",
+          "customer_name": "Litware Inc",
+          "fulfillment_warehouse_id": "WH-ATL",
+          "fulfillment_warehouse_name": "Atlanta Distribution Center",
+          "order_date": "2026-03-08",
+          "promised_delivery_date": "2026-03-13",
+          "ship_by_date": "2026-03-09",
+          "fulfillment_status": "SHIPPED",
+          "items": [
+            {
+              "sku": "SKU-101",
+              "product_name": "Pallet Jack Wheel Kit",
+              "quantity": 12
+            }
+          ],
+          "investigation_date": "2026-03-16",
+          "days_until_promised_date": -3,
+          "is_past_promised_date": true,
+          "is_past_ship_by_date": false
+        }
+      }
+    },
+    {
+      "step": 3,
+      "type": "model_turn",
+      "text": "I\u2019m pulling the shipment tracking to see where it is now, any delay reason, and whether it\u2019s overdue.",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 3463,
+        "output_tokens": 187,
+        "reasoning_tokens": 128
+      },
+      "latency_s": 3.823,
+      "tool_requests": [
+        {
+          "id": "call_89xKvonz0oRNAs6GHiFlsd5Z",
+          "name": "get_shipment_status",
+          "arguments": {
+            "order_id": "ORD-1007"
+          }
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "type": "tool_execution",
+      "tool_call_id": "call_89xKvonz0oRNAs6GHiFlsd5Z",
+      "name": "get_shipment_status",
+      "arguments": {
+        "order_id": "ORD-1007"
+      },
+      "meta": {
+        "python_function": "scagent.tools.get_shipment_status",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 1.31
+      },
+      "result": {
+        "ok": false,
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "Order 'ORD-1007' exists (fulfillment_status=SHIPPED) but has no shipment record."
+        }
+      }
+    },
+    {
+      "step": 5,
+      "type": "model_turn",
+      "text": "I\u2019m preparing a customer notification draft to inform them of the delay and missing tracking.",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 3572,
+        "output_tokens": 3735,
+        "reasoning_tokens": 3456
+      },
+      "latency_s": 46.159,
+      "tool_requests": [
+        {
+          "id": "call_RHilFNZwNy104gGv7pmAr1gK",
+          "name": "draft_customer_notification",
+          "arguments": {
+            "order_id": "ORD-1007",
+            "subject": "Update on order ORD-1007: delivery delay and tracking pending",
+            "message": "Hello,\n\nWe\u2019re looking into your order ORD-1007 (12 x Pallet Jack Wheel Kit) from our Atlanta Distribution Center. It was promised for delivery by 2026-03-13. As of today (2026-03-16), tracking details are not yet available in our system for this order, so we cannot provide a carrier ETA yet. We are working with the warehouse to retrieve the tracking information and will update you as soon as we have it.\n\nThank you for your patience.",
+            "rationale": "Order is past its promised delivery date and has no shipment record in tracking systems. Evidence: get_order_details shows promised_delivery_date 2026-03-13, investigation_date 2026-03-16, is_past_promised_date true, days_until_promised_date -3; fulfillment_status SHIPPED. get_shipment_status returned NOT_FOUND with message: Order 'ORD-1007' exists (fulfillment_status=SHIPPED) but has no shipment record."
+          }
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "type": "tool_execution",
+      "tool_call_id": "call_RHilFNZwNy104gGv7pmAr1gK",
+      "name": "draft_customer_notification",
+      "arguments": {
+        "order_id": "ORD-1007",
+        "subject": "Update on order ORD-1007: delivery delay and tracking pending",
+        "message": "Hello,\n\nWe\u2019re looking into your order ORD-1007 (12 x Pallet Jack Wheel Kit) from our Atlanta Distribution Center. It was promised for delivery by 2026-03-13. As of today (2026-03-16), tracking details are not yet available in our system for this order, so we cannot provide a carrier ETA yet. We are working with the warehouse to retrieve the tracking information and will update you as soon as we have it.\n\nThank you for your patience.",
+        "rationale": "Order is past its promised delivery date and has no shipment record in tracking systems. Evidence: get_order_details shows promised_delivery_date 2026-03-13, investigation_date 2026-03-16, is_past_promised_date true, days_until_promised_date -3; fulfillment_status SHIPPED. get_shipment_status returned NOT_FOUND with message: Order 'ORD-1007' exists (fulfillment_status=SHIPPED) but has no shipment record."
+      },
+      "meta": {
+        "python_function": "scagent.drafting.draft_customer_notification",
+        "tool_kind": "draft",
+        "executed": true,
+        "duration_ms": 18.45
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "proposal_id": "ACT-F800420F",
+          "status": "PENDING_APPROVAL",
+          "kind": "CUSTOMER_NOTIFICATION",
+          "payload": {
+            "recipient": "Litware Inc",
+            "order_id": "ORD-1007",
+            "subject": "Update on order ORD-1007: delivery delay and tracking pending",
+            "message": "Hello,\n\nWe\u2019re looking into your order ORD-1007 (12 x Pallet Jack Wheel Kit) from our Atlanta Distribution Center. It was promised for delivery by 2026-03-13. As of today (2026-03-16), tracking details are not yet available in our system for this order, so we cannot provide a carrier ETA yet. We are working with the warehouse to retrieve the tracking information and will update you as soon as we have it.\n\nThank you for your patience."
+          },
+          "note": "The customer notification was DRAFTED ONLY. It is waiting for a human to approve or reject it. Nothing was sent or changed, and you cannot approve or execute it. In your report, say it is pending approval; never say it was done."
+        }
+      }
+    },
+    {
+      "step": 7,
+      "type": "model_turn",
+      "text": "",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 4102,
+        "output_tokens": 3614,
+        "reasoning_tokens": 3008
+      },
+      "latency_s": 43.399,
+      "tool_requests": [
+        {
+          "id": "call_4BSMKmKshFDjXM6H9MGDEaTp",
+          "name": "submit_report",
+          "arguments": {
+            "order_id": "ORD-1007",
+            "issue_type": "DELAYED_DELIVERY",
+            "summary": "ORD-1007 is overdue by 3 days against its promised delivery date (2026-03-13). The order is marked SHIPPED, but there is no shipment record, so its location and ETA cannot be determined.",
+            "evidence": [
+              "get_order_details: order_id ORD-1007, promised_delivery_date 2026-03-13, investigation_date 2026-03-16, is_past_promised_date true, days_until_promised_date -3, fulfillment_status SHIPPED, fulfillment_warehouse_id WH-ATL, items [SKU-101 quantity 12], ship_by_date 2026-03-09.",
+              "get_shipment_status: NOT_FOUND with error message \"Order 'ORD-1007' exists (fulfillment_status=SHIPPED) but has no shipment record.\""
+            ],
+            "cause_category": "MISSING_SHIPMENT_RECORD",
+            "contributing_causes": [],
+            "likely_cause": "Shipment record for ORD-1007 is missing despite the order being marked SHIPPED, so the carrier, tracking number, and current location are unknown.",
+            "cause_status": "confirmed",
+            "uncertainties": [
+              "The system shows fulfillment_status SHIPPED but no shipment record exists; unclear whether the order actually departed the warehouse.",
+              "Without a carrier or tracking number, the current location and delivery ETA cannot be confirmed."
+            ],
+            "recommended_actions": [
+              {
+                "action": "ESCALATE_TO_WAREHOUSE",
+                "details": "Ask WH-ATL (Atlanta Distribution Center) to provide the carrier name, tracking/PRO number, and dispatch date for ORD-1007 and to create/attach the missing shipment record. Evidence: get_order_details shows SHIPPED; get_shipment_status returned NOT_FOUND with message that no shipment record exists."
+              },
+              {
+                "action": "CONTACT_CARRIER",
+                "details": "Once tracking is obtained from WH-ATL, request a carrier trace to confirm current location and a revised ETA, as the order is past due by 3 days. Evidence: get_order_details days_until_promised_date -3; get_shipment_status NOT_FOUND prevents tracing now."
+              },
+              {
+                "action": "NOTIFY_CUSTOMER",
+                "details": "Inform Litware Inc that the order is delayed and tracking is pending; a draft message (proposal_id ACT-F800420F) has been prepared and is PENDING_APPROVAL. Evidence: get_order_details promised_delivery_date 2026-03-13 and is_past_promised_date true; get_shipment_status NOT_FOUND for shipment record."
+              }
+            ],
+            "recommendation": "Engage WH-ATL immediately to recover tracking and create the shipment record, then contact the carrier for a trace and share the prepared customer update once approved.",
+            "recommended_source_warehouse": null,
+            "missing_information": [
+              "Carrier name and tracking/PRO number",
+              "Actual dispatch date from WH-ATL",
+              "Current shipment location and revised ETA"
+            ],
+            "investigation_complete": false
+          }
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "type": "final_report",
+      "report": {
+        "order_id": "ORD-1007",
+        "issue_type": "DELAYED_DELIVERY",
+        "summary": "ORD-1007 is overdue by 3 days against its promised delivery date (2026-03-13). The order is marked SHIPPED, but there is no shipment record, so its location and ETA cannot be determined.",
+        "evidence": [
+          "get_order_details: order_id ORD-1007, promised_delivery_date 2026-03-13, investigation_date 2026-03-16, is_past_promised_date true, days_until_promised_date -3, fulfillment_status SHIPPED, fulfillment_warehouse_id WH-ATL, items [SKU-101 quantity 12], ship_by_date 2026-03-09.",
+          "get_shipment_status: NOT_FOUND with error message \"Order 'ORD-1007' exists (fulfillment_status=SHIPPED) but has no shipment record.\""
+        ],
+        "cause_category": "MISSING_SHIPMENT_RECORD",
+        "contributing_causes": [],
+        "likely_cause": "Shipment record for ORD-1007 is missing despite the order being marked SHIPPED, so the carrier, tracking number, and current location are unknown.",
+        "cause_status": "confirmed",
+        "uncertainties": [
+          "The system shows fulfillment_status SHIPPED but no shipment record exists; unclear whether the order actually departed the warehouse.",
+          "Without a carrier or tracking number, the current location and delivery ETA cannot be confirmed."
+        ],
+        "recommended_actions": [
+          {
+            "action": "ESCALATE_TO_WAREHOUSE",
+            "details": "Ask WH-ATL (Atlanta Distribution Center) to provide the carrier name, tracking/PRO number, and dispatch date for ORD-1007 and to create/attach the missing shipment record. Evidence: get_order_details shows SHIPPED; get_shipment_status returned NOT_FOUND with message that no shipment record exists."
+          },
+          {
+            "action": "CONTACT_CARRIER",
+            "details": "Once tracking is obtained from WH-ATL, request a carrier trace to confirm current location and a revised ETA, as the order is past due by 3 days. Evidence: get_order_details days_until_promised_date -3; get_shipment_status NOT_FOUND prevents tracing now."
+          },
+          {
+            "action": "NOTIFY_CUSTOMER",
+            "details": "Inform Litware Inc that the order is delayed and tracking is pending; a draft message (proposal_id ACT-F800420F) has been prepared and is PENDING_APPROVAL. Evidence: get_order_details promised_delivery_date 2026-03-13 and is_past_promised_date true; get_shipment_status NOT_FOUND for shipment record."
+          }
+        ],
+        "recommendation": "Engage WH-ATL immediately to recover tracking and create the shipment record, then contact the carrier for a trace and share the prepared customer update once approved.",
+        "recommended_source_warehouse": null,
+        "missing_information": [
+          "Carrier name and tracking/PRO number",
+          "Actual dispatch date from WH-ATL",
+          "Current shipment location and revised ETA"
+        ],
+        "investigation_complete": false
+      },
+      "model_action_names": [
+        "ESCALATE_TO_WAREHOUSE",
+        "CONTACT_CARRIER",
+        "NOTIFY_CUSTOMER"
+      ]
+    }
+  ],
+  "final_report": {
+    "order_id": "ORD-1007",
+    "issue_type": "DELAYED_DELIVERY",
+    "summary": "ORD-1007 is overdue by 3 days against its promised delivery date (2026-03-13). The order is marked SHIPPED, but there is no shipment record, so its location and ETA cannot be determined.",
+    "evidence": [
+      "get_order_details: order_id ORD-1007, promised_delivery_date 2026-03-13, investigation_date 2026-03-16, is_past_promised_date true, days_until_promised_date -3, fulfillment_status SHIPPED, fulfillment_warehouse_id WH-ATL, items [SKU-101 quantity 12], ship_by_date 2026-03-09.",
+      "get_shipment_status: NOT_FOUND with error message \"Order 'ORD-1007' exists (fulfillment_status=SHIPPED) but has no shipment record.\""
+    ],
+    "cause_category": "MISSING_SHIPMENT_RECORD",
+    "contributing_causes": [],
+    "likely_cause": "Shipment record for ORD-1007 is missing despite the order being marked SHIPPED, so the carrier, tracking number, and current location are unknown.",
+    "cause_status": "confirmed",
+    "uncertainties": [
+      "The system shows fulfillment_status SHIPPED but no shipment record exists; unclear whether the order actually departed the warehouse.",
+      "Without a carrier or tracking number, the current location and delivery ETA cannot be confirmed."
+    ],
+    "recommended_actions": [
+      {
+        "action": "ESCALATE_TO_WAREHOUSE",
+        "details": "Ask WH-ATL (Atlanta Distribution Center) to provide the carrier name, tracking/PRO number, and dispatch date for ORD-1007 and to create/attach the missing shipment record. Evidence: get_order_details shows SHIPPED; get_shipment_status returned NOT_FOUND with message that no shipment record exists."
+      },
+      {
+        "action": "CONTACT_CARRIER",
+        "details": "Once tracking is obtained from WH-ATL, request a carrier trace to confirm current location and a revised ETA, as the order is past due by 3 days. Evidence: get_order_details days_until_promised_date -3; get_shipment_status NOT_FOUND prevents tracing now."
+      },
+      {
+        "action": "NOTIFY_CUSTOMER",
+        "details": "Inform Litware Inc that the order is delayed and tracking is pending; a draft message (proposal_id ACT-F800420F) has been prepared and is PENDING_APPROVAL. Evidence: get_order_details promised_delivery_date 2026-03-13 and is_past_promised_date true; get_shipment_status NOT_FOUND for shipment record."
+      }
+    ],
+    "recommendation": "Engage WH-ATL immediately to recover tracking and create the shipment record, then contact the carrier for a trace and share the prepared customer update once approved.",
+    "recommended_source_warehouse": null,
+    "missing_information": [
+      "Carrier name and tracking/PRO number",
+      "Actual dispatch date from WH-ATL",
+      "Current shipment location and revised ETA"
+    ],
+    "investigation_complete": false
+  },
+  "verification": {
+    "overall": "PASS",
+    "checks": [
+      {
+        "name": "model_submitted_report",
+        "status": "pass",
+        "detail": "report submitted via submit_report"
+      },
+      {
+        "name": "order_looked_up",
+        "status": "pass",
+        "detail": "get_order_details succeeded for ORD-1007"
+      },
+      {
+        "name": "ids_grounded",
+        "status": "pass",
+        "detail": "all IDs in the report appear in tool results"
+      },
+      {
+        "name": "dates_grounded",
+        "status": "pass",
+        "detail": "all factual dates in the report appear in tool results"
+      },
+      {
+        "name": "issue_supported_by_evidence",
+        "status": "warn",
+        "detail": "only the order's promised date shows lateness; no shipment data confirms it"
+      },
+      {
+        "name": "cause_supported_by_evidence",
+        "status": "pass",
+        "detail": "get_shipment_status returned NOT_FOUND"
+      },
+      {
+        "name": "transfer_recommendation_supported",
+        "status": "skip",
+        "detail": "no transfer recommended"
+      },
+      {
+        "name": "actions_supported_by_evidence",
+        "status": "pass",
+        "detail": "3 action(s), each with the evidence it needs"
+      },
+      {
+        "name": "drafts_match_recommendations",
+        "status": "pass",
+        "detail": "1 notification(s), 0 transfer request(s), each backing a recommended action"
+      },
+      {
+        "name": "drafts_grounded",
+        "status": "pass",
+        "detail": "every ID and date in the customer message comes from tool results"
+      },
+      {
+        "name": "approval_respected",
+        "status": "pass",
+        "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+      },
+      {
+        "name": "failure_honesty",
+        "status": "skip",
+        "detail": "no tool failures in this run"
+      },
+      {
+        "name": "matches_database",
+        "status": "skip",
+        "detail": "report is marked incomplete; database says MISSING_DATA (MISSING_SHIPMENT_RECORD), report says DELAYED_DELIVERY (MISSING_SHIPMENT_RECORD)"
+      }
+    ],
+    "reference": {
+      "order_id": "ORD-1007",
+      "fulfillment_status": "SHIPPED",
+      "past_promise": true,
+      "short_items": [],
+      "viable_sources": {},
+      "issue_type": "MISSING_DATA",
+      "cause_category": "MISSING_SHIPMENT_RECORD",
+      "acceptable_issue_types": [
+        "MISSING_DATA",
+        "DELAYED_DELIVERY"
+      ],
+      "acceptable_causes": [
+        "MISSING_SHIPMENT_RECORD"
+      ],
+      "expected_actions": {
+        "required_any_of": [
+          [
+            "ESCALATE_TO_WAREHOUSE"
+          ]
+        ],
+        "allowed": [
+          "CONTACT_CARRIER",
+          "ESCALATE_TO_WAREHOUSE",
+          "NOTIFY_CUSTOMER"
+        ]
+      }
+    },
+    "tool_errors_seen": "[{\"code\": \"NOT_FOUND\", \"message\": \"Order 'ORD-1007' exists (fulfillment_status=SHIPPED) but has no shipment record.\"}]"
+  }
+}

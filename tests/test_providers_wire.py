@@ -55,7 +55,7 @@ def test_anthropic_adapter_round_trip(cfg):
     assert first["model"] == "claude-opus-5-5"
     assert {t["name"] for t in first["tools"]} == {
         "get_order_details", "get_shipment_status", "check_inventory", "find_alternative_stock",
-        "get_carrier_alerts", "submit_report"}
+        "get_carrier_alerts", "draft_customer_notification", "create_stock_transfer_request", "submit_report"}
     assert all("input_schema" in t for t in first["tools"])
     assert first["fallbacks"] == "default" and first["output_config"] == {"effort": "medium"}
     assert "server-side-fallback-2026-07-01" in headers.get("anthropic-beta", "")

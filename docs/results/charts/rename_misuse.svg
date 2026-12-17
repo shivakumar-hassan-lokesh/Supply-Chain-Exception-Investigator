@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 162" width="760" height="162" role="img" aria-label="Do-nothing action added to a real problem (runs)" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="760" height="162" rx="10" fill="#ffffff"/>
+<text x="16" y="26" font-size="15" font-weight="600" fill="#1f2328">Do-nothing action added to a real problem (runs)</text>
+<line x1="230.0" y1="42" x2="230.0" y2="138" stroke="#d8dee4" stroke-width="1"/><text x="230.0" y="152" font-size="11" fill="#59636e" text-anchor="middle">0</text>
+<line x1="348.5" y1="42" x2="348.5" y2="138" stroke="#d8dee4" stroke-width="1"/><text x="348.5" y="152" font-size="11" fill="#59636e" text-anchor="middle">2</text>
+<line x1="467.0" y1="42" x2="467.0" y2="138" stroke="#d8dee4" stroke-width="1"/><text x="467.0" y="152" font-size="11" fill="#59636e" text-anchor="middle">4</text>
+<line x1="585.5" y1="42" x2="585.5" y2="138" stroke="#d8dee4" stroke-width="1"/><text x="585.5" y="152" font-size="11" fill="#59636e" text-anchor="middle">6</text>
+<line x1="704.0" y1="42" x2="704.0" y2="138" stroke="#d8dee4" stroke-width="1"/><text x="704.0" y="152" font-size="11" fill="#59636e" text-anchor="middle">8</text>
+<text x="220" y="59.0" font-size="12" fill="#1f2328" text-anchor="end">Evaluation 1, 2026-11-17</text>
+<path d="M230,48 h351.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-351.5 z" fill="#257de0"><title>runs - Evaluation 1, 2026-11-17: 6</title></path><text x="590.5" y="59" font-size="11" fill="#1f2328">6</text>
+<text x="220" y="87.0" font-size="12" fill="#1f2328" text-anchor="end">Legacy name NO_ACTION_MONITOR</text>
+<path d="M230,76 h292.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-292.2 z" fill="#257de0"><title>runs - Legacy name NO_ACTION_MONITOR: 5</title></path><text x="531.2" y="87" font-size="11" fill="#1f2328">5</text>
+<text x="220" y="115.0" font-size="12" fill="#1f2328" text-anchor="end">Current name NO_ACTION_NEEDED</text>
+<path d="M230,104 h-2.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h--2.5 z" fill="#257de0"><title>runs - Current name NO_ACTION_NEEDED: 0</title></path><text x="236.5" y="115" font-size="11" fill="#1f2328">0</text>
+</svg>

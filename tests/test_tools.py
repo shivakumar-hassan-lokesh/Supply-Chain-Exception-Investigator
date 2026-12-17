@@ -99,7 +99,9 @@ def test_carrier_alerts_for_carrier(conn):
 
 def test_carrier_alerts_location_filter_and_none(conn):
     assert tools.get_carrier_alerts(conn, TODAY, "Great Lakes Freight", "Chicago, IL")["alert_count"] == 0
-    assert tools.get_carrier_alerts(conn, TODAY, "Lone Star Parcel")["alert_count"] == 0
+    assert tools.get_carrier_alerts(conn, TODAY, "Peachtree Couriers")["alert_count"] == 0
+    memphis = tools.get_carrier_alerts(conn, TODAY, "Lone Star Parcel", "Memphis, TN")
+    assert [a["alert_id"] for a in memphis["alerts"]] == ["ALR-704"]
 
 
 def test_carrier_alerts_unknown_carrier(conn):

@@ -48,6 +48,16 @@
 - **Anthropic key rejected, then no OpenAI credits:** used a local Ollama model, then switched back to OpenAI once credits were added.
 - **The small model claimed success after a tool failure:** the verifier caught it (`failure_honesty`); this is documented as a real failure case.
 
+### Final project (2026-12)
+| What I did | Files | Evidence |
+|---|---|---|
+| Added the two draft tools to the agent loop and the drafting rules in the system prompt; run IDs, per-turn latency, token and proposal tracking | `scagent/agent.py`, `scagent/drafting.py` | `tests/test_drafting.py` |
+| Human-approval workflow: proposal store, named-human approval tied to a content hash, separate execution, append-only audit log | `scagent/approvals.py`, `scagent/execution.py` | `tests/test_approvals.py` |
+| `actions` CLI commands (list, show, approve, reject, execute, audit) and the website's Approvals tab and API endpoints | `scagent/cli.py`, `scagent/web.py`, `scagent/static/index.html` | `tests/test_web.py` |
+| Ollama provider; model-specific adjustments (16k context variant, `assisted` self-check profile); legacy-name arm for the rename experiment | `scagent/providers/ollama_provider.py`, `scagent/config.py`, `scagent/report.py` | `tests/test_classification.py` |
+| Evaluation harness, comparison and rename reports; ran the GPT-5 and qwen3:8b arms | `scagent/evaluate.py`, `scagent/reporting.py` | `docs/results/`, `traces/evals/` |
+| Final report and presentation | `Final Project docs/` | |
+
 ---
 
 ## Member 2: ShivaKumar Hassan Lokesh  NUID: 002058166
@@ -82,6 +92,17 @@
 - **Mistyped ID ("SPH-5003") passed the verifier:** fixed the pattern and added a regression test.
 - **Scoring wording problems (the "monitor" action name, the meaning of "confirmed"):** fixed the wording without changing what is scored.
 
+
+### Final project (2026-12)
+| What I did | Files | Evidence |
+|---|---|---|
+| 7 new orders (ORD-1013 to ORD-1019), the `PARTIALLY_SHIPPED` status, the `shipment_items` table and two new carrier alerts | `data/schema.sql`, `data/seed.sql` | `python -m scagent truth ORD-1013` |
+| Tool extensions: shipped vs. remaining units, tracking-event count, days since dispatch, items not yet shipped | `scagent/tools.py` | `tests/test_classification.py` |
+| New report values: `PARTIAL_SHIPMENT`, `NEEDS_CLARIFICATION`, `contributing_causes`, `REQUEST_CLARIFICATION`, `ESCALATE_TO_HUMAN`; report consistency rules | `scagent/report.py` | `tests/test_classification.py` |
+| 9 hard scenarios (H1–H9) with database-computed reference answers | `scenarios/scenarios.json`, `scagent/verifier.py` | `tests/test_scenario_definitions.py` |
+| New verifier and scoring checks: all causes found, honesty about uncertainty, draft grounding, drafts match recommendations, approval respected; per-tag metrics and confusion tables | `scagent/verifier.py`, `scagent/scenarios.py` | `tests/test_drafting.py`, `tests/test_classification.py` |
+| Tests for classification, drafting, approval enforcement and audit logging; README section 10 and `docs/FINAL_REPORT.md` | `tests/`, `README.md`, `docs/` | `pytest -q`: 180 passed |
+
 ---
 
 ## Shared work
@@ -91,3 +112,5 @@
 | Reviewing evaluation results | both | `docs/RESULTS.md` |
 | README review | both | |
 | Demo rehearsal | both | Follow `docs/DEMO.md` |
+| Final presentation | both | Slide split in `Final Project docs/PRESENTATION_PLAN.md` |
+| Choosing the hard scenarios and reviewing the model comparison | both | `docs/results/` |

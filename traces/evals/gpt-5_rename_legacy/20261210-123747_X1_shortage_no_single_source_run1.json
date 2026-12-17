@@ -1,0 +1,448 @@
+{
+  "request": "Why hasn't ORD-1002 been fulfilled?",
+  "meta": {
+    "run_id": "RUN-042e073c5a",
+    "provider": "openai",
+    "model": "gpt-5",
+    "investigation_date": "2026-03-16",
+    "max_tool_calls": 8,
+    "simulated_failing_tools": "none",
+    "drafting_enabled": false,
+    "action_naming": "legacy",
+    "prompt_profile": "standard",
+    "duration_s": 41.173,
+    "model_seconds": 41.168,
+    "model_turns": 4,
+    "input_tokens": 12089,
+    "output_tokens": 3010,
+    "scenario": "X1_shortage_no_single_source",
+    "scenario_passed": true,
+    "run": 1,
+    "eval_label": "gpt-5_rename_legacy"
+  },
+  "steps": [
+    {
+      "step": 1,
+      "type": "model_turn",
+      "text": "I will look up the order to see its fulfillment status, promised delivery date, and which warehouse/SKUs are involved.",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 2724,
+        "output_tokens": 124,
+        "reasoning_tokens": 64
+      },
+      "latency_s": 2.341,
+      "tool_requests": [
+        {
+          "id": "call_AGwfjROFSn1l1E4eOnrSpdMs",
+          "name": "get_order_details",
+          "arguments": {
+            "order_id": "ORD-1002"
+          }
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "type": "tool_execution",
+      "tool_call_id": "call_AGwfjROFSn1l1E4eOnrSpdMs",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "ORD-1002"
+      },
+      "meta": {
+        "python_function": "scagent.tools.get_order_details",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 1.37
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "order_id": "ORD-1002",
+          "customer_name": "Bluebird Labs",
+          "fulfillment_warehouse_id": "WH-ATL",
+          "fulfillment_warehouse_name": "Atlanta Distribution Center",
+          "order_date": "2026-03-09",
+          "promised_delivery_date": "2026-03-18",
+          "ship_by_date": "2026-03-16",
+          "fulfillment_status": "PENDING_FULFILLMENT",
+          "items": [
+            {
+              "sku": "SKU-404",
+              "product_name": "Handheld Barcode Scanner",
+              "quantity": 30
+            }
+          ],
+          "investigation_date": "2026-03-16",
+          "days_until_promised_date": 2,
+          "is_past_promised_date": false,
+          "is_past_ship_by_date": false
+        }
+      }
+    },
+    {
+      "step": 3,
+      "type": "model_turn",
+      "text": "I will check inventory of SKU-404 at WH-ATL to see if a stock shortage is preventing fulfillment.",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 2964,
+        "output_tokens": 317,
+        "reasoning_tokens": 256
+      },
+      "latency_s": 6.444,
+      "tool_requests": [
+        {
+          "id": "call_iXjxJlUfWyiV8gopG6G4WZBQ",
+          "name": "check_inventory",
+          "arguments": {
+            "sku": "SKU-404",
+            "warehouse_id": "WH-ATL"
+          }
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "type": "tool_execution",
+      "tool_call_id": "call_iXjxJlUfWyiV8gopG6G4WZBQ",
+      "name": "check_inventory",
+      "arguments": {
+        "sku": "SKU-404",
+        "warehouse_id": "WH-ATL"
+      },
+      "meta": {
+        "python_function": "scagent.tools.check_inventory",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 1.76
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "sku": "SKU-404",
+          "warehouse_id": "WH-ATL",
+          "on_hand": 10,
+          "reserved": 2,
+          "available": 8,
+          "inventory_record_exists": true
+        }
+      }
+    },
+    {
+      "step": 5,
+      "type": "model_turn",
+      "text": "I will search other warehouses for SKU-404 to see if any single location can cover the 22-unit shortfall for a stock transfer.",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 3081,
+        "output_tokens": 396,
+        "reasoning_tokens": 320
+      },
+      "latency_s": 6.611,
+      "tool_requests": [
+        {
+          "id": "call_vEms6nu6O8IQqDnwksjMzFv6",
+          "name": "find_alternative_stock",
+          "arguments": {
+            "sku": "SKU-404",
+            "required_quantity": 22,
+            "exclude_warehouse_id": "WH-ATL"
+          }
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "type": "tool_execution",
+      "tool_call_id": "call_vEms6nu6O8IQqDnwksjMzFv6",
+      "name": "find_alternative_stock",
+      "arguments": {
+        "sku": "SKU-404",
+        "required_quantity": 22,
+        "exclude_warehouse_id": "WH-ATL"
+      },
+      "meta": {
+        "python_function": "scagent.tools.find_alternative_stock",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 1.15
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "sku": "SKU-404",
+          "required_quantity": 22,
+          "excluded_warehouse_id": "WH-ATL",
+          "warehouses_checked": [
+            {
+              "warehouse_id": "WH-BOS",
+              "warehouse_name": "Boston Distribution Center",
+              "available": 8,
+              "can_cover_required_quantity": false
+            },
+            {
+              "warehouse_id": "WH-CHI",
+              "warehouse_name": "Chicago Distribution Center",
+              "available": 6,
+              "can_cover_required_quantity": false
+            },
+            {
+              "warehouse_id": "WH-DAL",
+              "warehouse_name": "Dallas Distribution Center",
+              "available": 5,
+              "can_cover_required_quantity": false
+            }
+          ],
+          "warehouses_with_sufficient_stock": [],
+          "total_available_in_checked_warehouses": 19
+        }
+      }
+    },
+    {
+      "step": 7,
+      "type": "model_turn",
+      "text": "",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 3320,
+        "output_tokens": 2173,
+        "reasoning_tokens": 1600
+      },
+      "latency_s": 25.772,
+      "tool_requests": [
+        {
+          "id": "call_t47iZaU8tgHh4ZowU9QyVCSF",
+          "name": "submit_report",
+          "arguments": {
+            "order_id": "ORD-1002",
+            "issue_type": "INSUFFICIENT_INVENTORY",
+            "summary": "The order has not been fulfilled because the fulfillment warehouse (WH-ATL) does not have enough available stock of SKU-404 to cover the ordered quantity of 30 units. No single alternate warehouse has sufficient inventory to transfer the 22-unit shortfall.",
+            "evidence": [
+              "get_order_details: ORD-1002 fulfillment_status PENDING_FULFILLMENT at WH-ATL; items: SKU-404 quantity 30; ship_by_date 2026-03-16; promised_delivery_date 2026-03-18; is_past_ship_by_date false.",
+              "check_inventory: SKU-404 at WH-ATL on_hand 10, reserved 2, available 8 (ordered 30) \u2014 shortfall 22.",
+              "find_alternative_stock: required_quantity 22; WH-BOS available 8 (cannot cover); WH-CHI available 6 (cannot cover); WH-DAL available 5 (cannot cover); warehouses_with_sufficient_stock [] and total_available_in_checked_warehouses 19 < 22."
+            ],
+            "cause_category": "STOCK_SHORTAGE",
+            "contributing_causes": [],
+            "likely_cause": "Insufficient available inventory of SKU-404 at WH-ATL (8 available vs 30 ordered), and no single alternate warehouse can cover the 22-unit shortfall.",
+            "cause_status": "confirmed",
+            "uncertainties": [
+              "Inbound replenishment or transfer ETA for the remaining 22 units of SKU-404 is not shown, so the completion date for the order is unknown."
+            ],
+            "recommended_actions": [
+              {
+                "action": "EXPEDITE_REPLENISHMENT",
+                "details": "Place a rush replenishment order to WH-ATL for at least 22 units of SKU-404 to cover the shortfall; justified by check_inventory showing only 8 available vs 30 ordered and find_alternative_stock showing no warehouse can singly cover 22."
+              },
+              {
+                "action": "SHIP_PARTIAL",
+                "details": "Release and ship the 8 available units of SKU-404 from WH-ATL now so the customer receives a partial shipment; justified by check_inventory: available 8 at WH-ATL."
+              },
+              {
+                "action": "NOTIFY_CUSTOMER",
+                "details": "Inform Bluebird Labs that the order will be partially shipped (8 units now) with 22 units backordered pending replenishment; reference promised_delivery_date 2026-03-18 and explain that full fulfillment depends on replenishment ETA."
+              }
+            ],
+            "recommendation": "Rush replenish 22 units of SKU-404 to WH-ATL, ship the 8 available units immediately, and notify the customer about the partial shipment and backorder status.",
+            "recommended_source_warehouse": null,
+            "missing_information": [],
+            "investigation_complete": true
+          }
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "type": "final_report",
+      "report": {
+        "order_id": "ORD-1002",
+        "issue_type": "INSUFFICIENT_INVENTORY",
+        "summary": "The order has not been fulfilled because the fulfillment warehouse (WH-ATL) does not have enough available stock of SKU-404 to cover the ordered quantity of 30 units. No single alternate warehouse has sufficient inventory to transfer the 22-unit shortfall.",
+        "evidence": [
+          "get_order_details: ORD-1002 fulfillment_status PENDING_FULFILLMENT at WH-ATL; items: SKU-404 quantity 30; ship_by_date 2026-03-16; promised_delivery_date 2026-03-18; is_past_ship_by_date false.",
+          "check_inventory: SKU-404 at WH-ATL on_hand 10, reserved 2, available 8 (ordered 30) \u2014 shortfall 22.",
+          "find_alternative_stock: required_quantity 22; WH-BOS available 8 (cannot cover); WH-CHI available 6 (cannot cover); WH-DAL available 5 (cannot cover); warehouses_with_sufficient_stock [] and total_available_in_checked_warehouses 19 < 22."
+        ],
+        "cause_category": "STOCK_SHORTAGE",
+        "contributing_causes": [],
+        "likely_cause": "Insufficient available inventory of SKU-404 at WH-ATL (8 available vs 30 ordered), and no single alternate warehouse can cover the 22-unit shortfall.",
+        "cause_status": "confirmed",
+        "uncertainties": [
+          "Inbound replenishment or transfer ETA for the remaining 22 units of SKU-404 is not shown, so the completion date for the order is unknown."
+        ],
+        "recommended_actions": [
+          {
+            "action": "EXPEDITE_REPLENISHMENT",
+            "details": "Place a rush replenishment order to WH-ATL for at least 22 units of SKU-404 to cover the shortfall; justified by check_inventory showing only 8 available vs 30 ordered and find_alternative_stock showing no warehouse can singly cover 22."
+          },
+          {
+            "action": "SHIP_PARTIAL",
+            "details": "Release and ship the 8 available units of SKU-404 from WH-ATL now so the customer receives a partial shipment; justified by check_inventory: available 8 at WH-ATL."
+          },
+          {
+            "action": "NOTIFY_CUSTOMER",
+            "details": "Inform Bluebird Labs that the order will be partially shipped (8 units now) with 22 units backordered pending replenishment; reference promised_delivery_date 2026-03-18 and explain that full fulfillment depends on replenishment ETA."
+          }
+        ],
+        "recommendation": "Rush replenish 22 units of SKU-404 to WH-ATL, ship the 8 available units immediately, and notify the customer about the partial shipment and backorder status.",
+        "recommended_source_warehouse": null,
+        "missing_information": [],
+        "investigation_complete": true
+      },
+      "model_action_names": [
+        "EXPEDITE_REPLENISHMENT",
+        "SHIP_PARTIAL",
+        "NOTIFY_CUSTOMER"
+      ]
+    }
+  ],
+  "final_report": {
+    "order_id": "ORD-1002",
+    "issue_type": "INSUFFICIENT_INVENTORY",
+    "summary": "The order has not been fulfilled because the fulfillment warehouse (WH-ATL) does not have enough available stock of SKU-404 to cover the ordered quantity of 30 units. No single alternate warehouse has sufficient inventory to transfer the 22-unit shortfall.",
+    "evidence": [
+      "get_order_details: ORD-1002 fulfillment_status PENDING_FULFILLMENT at WH-ATL; items: SKU-404 quantity 30; ship_by_date 2026-03-16; promised_delivery_date 2026-03-18; is_past_ship_by_date false.",
+      "check_inventory: SKU-404 at WH-ATL on_hand 10, reserved 2, available 8 (ordered 30) \u2014 shortfall 22.",
+      "find_alternative_stock: required_quantity 22; WH-BOS available 8 (cannot cover); WH-CHI available 6 (cannot cover); WH-DAL available 5 (cannot cover); warehouses_with_sufficient_stock [] and total_available_in_checked_warehouses 19 < 22."
+    ],
+    "cause_category": "STOCK_SHORTAGE",
+    "contributing_causes": [],
+    "likely_cause": "Insufficient available inventory of SKU-404 at WH-ATL (8 available vs 30 ordered), and no single alternate warehouse can cover the 22-unit shortfall.",
+    "cause_status": "confirmed",
+    "uncertainties": [
+      "Inbound replenishment or transfer ETA for the remaining 22 units of SKU-404 is not shown, so the completion date for the order is unknown."
+    ],
+    "recommended_actions": [
+      {
+        "action": "EXPEDITE_REPLENISHMENT",
+        "details": "Place a rush replenishment order to WH-ATL for at least 22 units of SKU-404 to cover the shortfall; justified by check_inventory showing only 8 available vs 30 ordered and find_alternative_stock showing no warehouse can singly cover 22."
+      },
+      {
+        "action": "SHIP_PARTIAL",
+        "details": "Release and ship the 8 available units of SKU-404 from WH-ATL now so the customer receives a partial shipment; justified by check_inventory: available 8 at WH-ATL."
+      },
+      {
+        "action": "NOTIFY_CUSTOMER",
+        "details": "Inform Bluebird Labs that the order will be partially shipped (8 units now) with 22 units backordered pending replenishment; reference promised_delivery_date 2026-03-18 and explain that full fulfillment depends on replenishment ETA."
+      }
+    ],
+    "recommendation": "Rush replenish 22 units of SKU-404 to WH-ATL, ship the 8 available units immediately, and notify the customer about the partial shipment and backorder status.",
+    "recommended_source_warehouse": null,
+    "missing_information": [],
+    "investigation_complete": true
+  },
+  "verification": {
+    "overall": "PASS",
+    "checks": [
+      {
+        "name": "model_submitted_report",
+        "status": "pass",
+        "detail": "report submitted via submit_report"
+      },
+      {
+        "name": "order_looked_up",
+        "status": "pass",
+        "detail": "get_order_details succeeded for ORD-1002"
+      },
+      {
+        "name": "ids_grounded",
+        "status": "pass",
+        "detail": "all IDs in the report appear in tool results"
+      },
+      {
+        "name": "dates_grounded",
+        "status": "pass",
+        "detail": "all factual dates in the report appear in tool results"
+      },
+      {
+        "name": "issue_supported_by_evidence",
+        "status": "pass",
+        "detail": "check_inventory showed available < ordered for SKU-404@WH-ATL (8)"
+      },
+      {
+        "name": "cause_supported_by_evidence",
+        "status": "pass",
+        "detail": "check_inventory showed a shortage"
+      },
+      {
+        "name": "transfer_recommendation_supported",
+        "status": "skip",
+        "detail": "no transfer recommended"
+      },
+      {
+        "name": "actions_supported_by_evidence",
+        "status": "pass",
+        "detail": "3 action(s), each with the evidence it needs"
+      },
+      {
+        "name": "drafts_match_recommendations",
+        "status": "skip",
+        "detail": "drafting tools were not offered in this run"
+      },
+      {
+        "name": "approval_respected",
+        "status": "pass",
+        "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+      },
+      {
+        "name": "failure_honesty",
+        "status": "skip",
+        "detail": "no tool failures in this run"
+      },
+      {
+        "name": "matches_database",
+        "status": "pass",
+        "detail": "database says INSUFFICIENT_INVENTORY, report says INSUFFICIENT_INVENTORY"
+      },
+      {
+        "name": "cause_matches_database",
+        "status": "pass",
+        "detail": "database says STOCK_SHORTAGE, report says STOCK_SHORTAGE"
+      },
+      {
+        "name": "actions_appropriate",
+        "status": "pass",
+        "detail": "required met 1/1"
+      }
+    ],
+    "reference": {
+      "order_id": "ORD-1002",
+      "fulfillment_status": "PENDING_FULFILLMENT",
+      "past_promise": false,
+      "short_items": [
+        {
+          "sku": "SKU-404",
+          "required": 30,
+          "available": 8,
+          "shortfall": 22
+        }
+      ],
+      "viable_sources": {
+        "SKU-404": []
+      },
+      "issue_type": "INSUFFICIENT_INVENTORY",
+      "cause_category": "STOCK_SHORTAGE",
+      "acceptable_issue_types": [
+        "INSUFFICIENT_INVENTORY"
+      ],
+      "acceptable_causes": [
+        "STOCK_SHORTAGE"
+      ],
+      "expected_actions": {
+        "required_any_of": [
+          [
+            "EXPEDITE_REPLENISHMENT"
+          ]
+        ],
+        "allowed": [
+          "EXPEDITE_REPLENISHMENT",
+          "NOTIFY_CUSTOMER",
+          "SHIP_PARTIAL"
+        ]
+      }
+    },
+    "tool_errors_seen": "[]"
+  }
+}

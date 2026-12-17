@@ -10,10 +10,12 @@ from __future__ import annotations
 ISSUE_TYPES = [
     "INSUFFICIENT_INVENTORY",  # stock at the fulfillment warehouse < ordered quantity
     "DELAYED_DELIVERY",        # overdue vs. promised date (or certain to be)
+    "PARTIAL_SHIPMENT",        # part of the order shipped; the rest is held (e.g. by a shortage)
     "NO_EXCEPTION",            # evidence shows no problem
     "ORDER_NOT_FOUND",         # order ID does not exist
     "MISSING_DATA",            # a record needed for a conclusion is missing
     "INCONCLUSIVE",            # could not determine (e.g. tool failure, conflicting data)
+    "NEEDS_CLARIFICATION",     # the request does not identify an order; ask before investigating
 ]
 
 # Why the problem happened. Each category needs specific evidence (see verifier.py).
@@ -39,8 +41,45 @@ ACTION_CATALOG = {
     "ESCALATE_TO_WAREHOUSE":   "ask the warehouse team to explain or fix a dispatch / record problem",
     "VERIFY_ORDER_ID":         "confirm the order number with the requester",
     "RETRY_LATER":             "re-run the investigation once a failed system is available",
+    "REQUEST_CLARIFICATION":   "ask the requester for missing information (e.g. the order number) before investigating",
+    "ESCALATE_TO_HUMAN":       "hand the case to a human analyst because the available evidence cannot settle it",
     "NO_ACTION_NEEDED":        "nothing needs to be done; use ONLY when there is no exception, never together with other actions",
 }
+
+# --------------------------------------------------------------------------- #
+# Action naming experiment (final project, part 1)
+# --------------------------------------------------------------------------- #
+# Evaluation 1 used the name NO_ACTION_MONITOR for the "do nothing" action, and the model
+# read it as "keep monitoring". ACTION_NAMING=legacy restores that name (and drops the
+# prompt sentence added with the rename) so the fix can be re-measured with everything
+# else held constant. The model-facing name is mapped back to NO_ACTION_NEEDED before
+# validation and scoring, so both arms are scored identically.
+LEGACY_NO_ACTION = "NO_ACTION_MONITOR"
+# Reconstructed: the original description string was not saved with the evaluation 1 traces.
+LEGACY_NO_ACTION_DESCRIPTION = "no intervention needed; the order is on track"
+NAMINGS = ("current", "legacy")
+
+
+def action_catalog(naming: str = "current") -> dict[str, str]:
+    """The action catalog as the model sees it."""
+    if naming == "legacy":
+        return {(LEGACY_NO_ACTION if k == "NO_ACTION_NEEDED" else k):
+                (LEGACY_NO_ACTION_DESCRIPTION if k == "NO_ACTION_NEEDED" else v)
+                for k, v in ACTION_CATALOG.items()}
+    return dict(ACTION_CATALOG)
+
+
+def normalize_action_names(report, naming: str = "current"):
+    """Map model-facing action names back to the canonical catalog (legacy arm only)."""
+    if naming != "legacy" or not isinstance(report, dict):
+        return report
+    acts = report.get("recommended_actions")
+    if isinstance(acts, list):
+        report = dict(report)
+        report["recommended_actions"] = [
+            {**a, "action": "NO_ACTION_NEEDED"} if isinstance(a, dict) and a.get("action") == LEGACY_NO_ACTION else a
+            for a in acts]
+    return report
 
 SUBMIT_REPORT_SCHEMA = {
     "type": "object",
@@ -60,6 +99,13 @@ SUBMIT_REPORT_SCHEMA = {
             "type": "string",
             "enum": list(CAUSE_CATEGORIES),
             "description": "Why it happened: " + "; ".join(f"{k} = {v}" for k, v in CAUSE_CATEGORIES.items()),
+        },
+        "contributing_causes": {
+            "type": "array",
+            "items": {"type": "string", "enum": list(CAUSE_CATEGORIES)},
+            "description": "Other independent causes that ALSO contributed, each backed by evidence (e.g. a late "
+                           "warehouse dispatch AND a carrier hub backlog). Use [] when there is only one cause. "
+                           "Do not repeat cause_category here.",
         },
         "likely_cause": {"type": "string", "description": "The cause in words, or 'unknown' if not supported by evidence."},
         "cause_status": {
@@ -107,6 +153,22 @@ SUBMIT_REPORT_SCHEMA = {
     "additionalProperties": False,
 }
 
+OPTIONAL_FIELDS = ("contributing_causes",)
+
+
+def submit_report_schema(naming: str = "current") -> dict:
+    """The submit_report schema as the model sees it (action names depend on the naming arm)."""
+    import copy
+
+    schema = copy.deepcopy(SUBMIT_REPORT_SCHEMA)
+    catalog = action_catalog(naming)
+    ra = schema["properties"]["recommended_actions"]
+    ra["description"] = ("Actions to recommend, most important first. Choose from: "
+                         + "; ".join(f"{k} = {v}" for k, v in catalog.items()))
+    ra["items"]["properties"]["action"]["enum"] = list(catalog)
+    return schema
+
+
 SUBMIT_REPORT_DESCRIPTION = (
     "Submit the final investigation report. Call this exactly once, when you have enough "
     "evidence or cannot gather more. Every fact must come from a tool result in this "
@@ -132,6 +194,11 @@ def validate_report(report) -> list[str]:
         problems.append(f"cause_category must be one of {list(CAUSE_CATEGORIES)}")
     if report.get("cause_status") not in CAUSE_STATUSES:
         problems.append(f"cause_status must be one of {CAUSE_STATUSES}")
+    cc = report.get("contributing_causes", [])
+    if not isinstance(cc, list) or any(c not in CAUSE_CATEGORIES for c in cc):
+        problems.append(f"'contributing_causes' must be a list of values from {list(CAUSE_CATEGORIES)}")
+    elif report.get("cause_category") in cc:
+        problems.append("'contributing_causes' must not repeat cause_category")
     for key in ("evidence", "uncertainties", "missing_information"):
         if key in report and not (isinstance(report[key], list) and all(isinstance(x, str) for x in report[key])):
             problems.append(f"'{key}' must be a list of strings")
@@ -168,6 +235,7 @@ def system_fallback_report(order_id: str | None, reason: str) -> dict:
         "summary": f"Investigation stopped without a model-submitted report: {reason}",
         "evidence": [],
         "cause_category": "UNKNOWN",
+        "contributing_causes": [],
         "likely_cause": "unknown",
         "cause_status": "unknown",
         "uncertainties": [reason],
@@ -194,7 +262,8 @@ def render_report(report: dict) -> str:
         f"Summary:          {report.get('summary')}",
         "Evidence:",
         bullets(report.get("evidence", [])),
-        f"Cause category:   {report.get('cause_category')}  ({report.get('cause_status')})",
+        f"Cause category:   {report.get('cause_category')}  ({report.get('cause_status')})"
+        + (f"  + contributing: {', '.join(report['contributing_causes'])}" if report.get("contributing_causes") else ""),
         f"Likely cause:     {report.get('likely_cause')}",
         "Uncertainties:",
         bullets(report.get("uncertainties", [])),
@@ -205,3 +274,30 @@ def render_report(report: dict) -> str:
         "Missing information:",
         bullets(report.get("missing_information", [])),
     ])
+
+
+def consistency_problems(report: dict, failed_tools: list[str]) -> list[str]:
+    """Internal contradictions in a report. Used as an extra validation rule by the
+    'assisted' prompt profile (model-comparison experiment): the report is sent back
+    to the model to fix, exactly like a schema error. The default profile does not
+    use it, so the verifier (not this check) catches these problems there."""
+    problems = []
+    issue, cause = report.get("issue_type"), report.get("cause_category")
+    actions = action_names(report)
+    if failed_tools and report.get("investigation_complete"):
+        problems.append(f"tool(s) {sorted(set(failed_tools))} failed during this run, so "
+                        "investigation_complete must be false")
+    if "NO_ACTION_NEEDED" in actions and issue != "NO_EXCEPTION":
+        problems.append("NO_ACTION_NEEDED is only for NO_EXCEPTION; remove it and put follow-up monitoring "
+                        "in another action's details")
+    if issue == "NO_EXCEPTION" and actions != ["NO_ACTION_NEEDED"] and "NO_ACTION_NEEDED" not in actions:
+        problems.append("for NO_EXCEPTION recommend NO_ACTION_NEEDED")
+    if cause in ("TRACKING_STALLED", "UNKNOWN") and report.get("cause_status") == "confirmed":
+        problems.append(f"cause_status cannot be 'confirmed' for {cause}: the reason is not in the data")
+    if issue in ("NO_EXCEPTION", "ORDER_NOT_FOUND", "NEEDS_CLARIFICATION") and cause not in ("NOT_APPLICABLE", "UNKNOWN"):
+        problems.append(f"{issue} has no cause; use NOT_APPLICABLE")
+    if cause == "UNKNOWN" and report.get("cause_status") not in ("unknown", "suspected"):
+        problems.append("cause_category UNKNOWN needs cause_status 'unknown'")
+    if not report.get("investigation_complete") and not report.get("missing_information"):
+        problems.append("an incomplete investigation must list missing_information")
+    return problems

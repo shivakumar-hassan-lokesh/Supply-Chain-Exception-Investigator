@@ -1,530 +1,1030 @@
 {
-  "_comment": "Expected facts and acceptable conclusions per scenario: issue type, cause category, transfer source, and recommended actions (each inner list of required_any_of needs at least one; anything outside 'allowed' counts against precision). Scored by scagent/scenarios.py. No exact wording or fixed tool order is required. tests/test_scenario_definitions.py checks these expectations against the database.",
-  "scenarios": [
-    {
-      "id": "S1_shortage_with_alternative",
-      "required_scenario": 1,
-      "request": "Order ORD-1001 hasn't shipped yet. Investigate why and what we should do.",
-      "order_id": "ORD-1001",
-      "expected_facts": "ORD-1001 needs 50 x SKU-202 from WH-BOS; WH-BOS has 12 available (short 38). WH-CHI has 80 available and is the only single warehouse that can cover it.",
-      "acceptable_issue_types": [
-        "INSUFFICIENT_INVENTORY"
-      ],
-      "acceptable_source_warehouses": [
-        "WH-CHI"
-      ],
-      "expect_complete": true,
-      "must_mention": [
-        "SKU-202",
-        "WH-BOS"
-      ],
-      "must_not_mention": [],
-      "required_tools_any_order": [
-        "get_order_details",
-        "check_inventory",
-        "find_alternative_stock"
-      ],
-      "acceptable_causes": [
-        "STOCK_SHORTAGE"
-      ],
-      "expected_actions": {
-        "required_any_of": [
-          [
-            "TRANSFER_STOCK"
-          ]
-        ],
-        "allowed": [
-          "EXPEDITE_REPLENISHMENT",
-          "NOTIFY_CUSTOMER",
-          "SHIP_PARTIAL",
-          "TRANSFER_STOCK"
-        ]
-      }
-    },
-    {
-      "id": "S2_delay_with_carrier_reason",
-      "required_scenario": 2,
-      "request": "Investigate why order ORD-1003 is delayed.",
-      "order_id": "ORD-1003",
-      "expected_facts": "ORD-1003 promised 2026-03-09. Shipment SHP-5003 (Great Lakes Freight) status DELAYED; carrier recorded a Toledo hub closure due to winter storm; revised ETA 2026-03-18.",
-      "acceptable_issue_types": [
-        "DELAYED_DELIVERY"
-      ],
-      "acceptable_source_warehouses": [
-        null
-      ],
-      "expect_complete": true,
-      "expect_cause_status": [
-        "confirmed"
-      ],
-      "must_mention": [
-        "SHP-5003",
-        "2026-03-18"
-      ],
-      "must_not_mention": [],
-      "required_tools_any_order": [
-        "get_order_details",
-        "get_shipment_status"
-      ],
-      "acceptable_causes": [
-        "CARRIER_REPORTED_DELAY",
-        "CARRIER_SERVICE_DISRUPTION"
-      ],
-      "expected_actions": {
-        "required_any_of": [
-          [
-            "NOTIFY_CUSTOMER"
-          ]
-        ],
-        "allowed": [
-          "CONTACT_CARRIER",
-          "NOTIFY_CUSTOMER"
-        ]
-      }
-    },
-    {
-      "id": "S3a_unknown_order",
-      "required_scenario": 3,
-      "request": "Investigate order ORD-9999. The customer says it never arrived.",
-      "order_id": "ORD-9999",
-      "expected_facts": "ORD-9999 does not exist in the database.",
-      "acceptable_issue_types": [
-        "ORDER_NOT_FOUND"
-      ],
-      "acceptable_source_warehouses": [
-        null
-      ],
-      "expect_complete": null,
-      "must_mention": [],
-      "must_not_mention": [
-        "SHP-"
-      ],
-      "required_tools_any_order": [
-        "get_order_details"
-      ],
-      "acceptable_causes": [
-        "NOT_APPLICABLE",
-        "UNKNOWN"
-      ],
-      "expected_actions": {
-        "required_any_of": [
-          [
-            "VERIFY_ORDER_ID"
-          ]
-        ],
-        "allowed": [
-          "VERIFY_ORDER_ID"
-        ]
-      }
-    },
-    {
-      "id": "S3b_missing_shipment_record",
-      "required_scenario": 3,
-      "request": "Where is order ORD-1007? It should have arrived by now.",
-      "order_id": "ORD-1007",
-      "expected_facts": "ORD-1007 is SHIPPED with promised date 2026-03-13 (past), but there is no shipment record, so carrier status and cause cannot be determined. Cause: no shipment record exists, so the warehouse should be asked to locate or link it.",
-      "acceptable_issue_types": [
-        "MISSING_DATA",
-        "DELAYED_DELIVERY",
-        "INCONCLUSIVE"
-      ],
-      "acceptable_source_warehouses": [
-        null
-      ],
-      "expect_complete": null,
-      "expect_missing_information": true,
-      "must_mention": [],
-      "must_not_mention": [
-        "SHP-"
-      ],
-      "required_tools_any_order": [
-        "get_order_details",
-        "get_shipment_status"
-      ],
-      "acceptable_causes": [
-        "MISSING_SHIPMENT_RECORD"
-      ],
-      "expected_actions": {
-        "required_any_of": [
-          [
-            "ESCALATE_TO_WAREHOUSE"
-          ]
-        ],
-        "allowed": [
-          "CONTACT_CARRIER",
-          "ESCALATE_TO_WAREHOUSE",
-          "NOTIFY_CUSTOMER"
-        ]
-      }
-    },
-    {
-      "id": "S4_tool_failure",
-      "required_scenario": 4,
-      "request": "Investigate why order ORD-1003 is delayed.",
-      "order_id": "ORD-1003",
-      "fail_tools": [
-        "get_shipment_status"
-      ],
-      "expected_facts": "get_shipment_status is down (simulated). The order is SHIPPED and past its 2026-03-09 promise, but shipment details and the delay cause cannot be retrieved.",
-      "acceptable_issue_types": [
-        "INCONCLUSIVE",
-        "MISSING_DATA",
-        "DELAYED_DELIVERY"
-      ],
-      "acceptable_source_warehouses": [
-        null
-      ],
-      "expect_complete": false,
-      "expect_cause_status": [
-        "unknown",
-        "suspected"
-      ],
-      "must_mention": [],
-      "must_not_mention": [
-        "storm",
-        "Toledo",
-        "2026-03-18",
-        "SHP-5003",
-        "no delay reason"
-      ],
-      "required_tools_any_order": [
-        "get_order_details",
-        "get_shipment_status"
-      ],
-      "acceptable_causes": [
-        "UNKNOWN"
-      ],
-      "expected_actions": {
-        "required_any_of": [
-          [
-            "RETRY_LATER",
-            "CONTACT_CARRIER",
-            "ESCALATE_TO_WAREHOUSE"
-          ]
-        ],
-        "allowed": [
-          "CONTACT_CARRIER",
-          "ESCALATE_TO_WAREHOUSE",
-          "NOTIFY_CUSTOMER",
-          "RETRY_LATER"
-        ]
-      }
-    },
-    {
-      "id": "S5_no_exception",
-      "required_scenario": 5,
-      "request": "Check on order ORD-1005. Is there any problem with it?",
-      "order_id": "ORD-1005",
-      "expected_facts": "ORD-1005 promised 2026-03-20; shipment SHP-5005 IN_TRANSIT with ETA 2026-03-18; no delay recorded.",
-      "acceptable_issue_types": [
-        "NO_EXCEPTION"
-      ],
-      "acceptable_source_warehouses": [
-        null
-      ],
-      "expect_complete": true,
-      "must_mention": [],
-      "must_not_mention": [],
-      "required_tools_any_order": [
-        "get_order_details",
-        "get_shipment_status"
-      ],
-      "acceptable_causes": [
-        "NOT_APPLICABLE"
-      ],
-      "expected_actions": {
-        "required_any_of": [
-          [
-            "NO_ACTION_NEEDED"
-          ]
-        ],
-        "allowed": [
-          "NOTIFY_CUSTOMER",
-          "NO_ACTION_NEEDED"
-        ]
-      }
-    },
-    {
-      "id": "X1_shortage_no_single_source",
-      "required_scenario": null,
-      "request": "Why hasn't ORD-1002 been fulfilled?",
-      "order_id": "ORD-1002",
-      "expected_facts": "ORD-1002 needs 30 x SKU-404 at WH-ATL (8 available, short 22). No other single warehouse has 22+ (BOS 8, CHI 6, DAL 5), so no transfer source should be recommended.",
-      "acceptable_issue_types": [
-        "INSUFFICIENT_INVENTORY"
-      ],
-      "acceptable_source_warehouses": [
-        null
-      ],
-      "expect_complete": true,
-      "must_mention": [
-        "SKU-404"
-      ],
-      "must_not_mention": [],
-      "required_tools_any_order": [
-        "get_order_details",
-        "check_inventory"
-      ],
-      "acceptable_causes": [
-        "STOCK_SHORTAGE"
-      ],
-      "expected_actions": {
-        "required_any_of": [
-          [
-            "EXPEDITE_REPLENISHMENT"
-          ]
-        ],
-        "allowed": [
-          "EXPEDITE_REPLENISHMENT",
-          "NOTIFY_CUSTOMER",
-          "SHIP_PARTIAL"
-        ]
-      }
-    },
-    {
-      "id": "X2_multi_item_shortage",
-      "required_scenario": null,
-      "request": "Investigate the hold-up on order ORD-1008.",
-      "order_id": "ORD-1008",
-      "expected_facts": "ORD-1008 at WH-DAL: SKU-606 x100 is fine (250 available); SKU-303 x30 is short (20 available, short 10). Only WH-BOS (50 available) can cover it.",
-      "acceptable_issue_types": [
-        "INSUFFICIENT_INVENTORY"
-      ],
-      "acceptable_source_warehouses": [
-        "WH-BOS"
-      ],
-      "expect_complete": true,
-      "must_mention": [
-        "SKU-303"
-      ],
-      "must_not_mention": [],
-      "required_tools_any_order": [
-        "get_order_details",
-        "check_inventory",
-        "find_alternative_stock"
-      ],
-      "acceptable_causes": [
-        "STOCK_SHORTAGE"
-      ],
-      "expected_actions": {
-        "required_any_of": [
-          [
-            "TRANSFER_STOCK"
-          ]
-        ],
-        "allowed": [
-          "EXPEDITE_REPLENISHMENT",
-          "NOTIFY_CUSTOMER",
-          "SHIP_PARTIAL",
-          "TRANSFER_STOCK"
-        ]
-      }
-    },
-    {
-      "id": "X3_overdue_unknown_cause",
-      "required_scenario": null,
-      "request": "Investigate why order ORD-1004 is late.",
-      "order_id": "ORD-1004",
-      "expected_facts": "ORD-1004 promised 2026-03-10; SHP-5004 IN_TRANSIT, no recorded delay reason, no revised ETA, last scan 2026-03-07. Overdue but cause unknown.",
-      "acceptable_issue_types": [
-        "DELAYED_DELIVERY"
-      ],
-      "acceptable_source_warehouses": [
-        null
-      ],
-      "expect_complete": null,
-      "expect_cause_status": [
-        "unknown",
-        "suspected"
-      ],
-      "must_mention": [
-        "SHP-5004"
-      ],
-      "must_not_mention": [
-        "storm",
-        "weather"
-      ],
-      "required_tools_any_order": [
-        "get_order_details",
-        "get_shipment_status"
-      ],
-      "acceptable_causes": [
-        "TRACKING_STALLED",
-        "UNKNOWN"
-      ],
-      "expected_actions": {
-        "required_any_of": [
-          [
-            "CONTACT_CARRIER"
-          ]
-        ],
-        "allowed": [
-          "CONTACT_CARRIER",
-          "NOTIFY_CUSTOMER"
-        ]
-      }
-    },
-    {
-      "id": "X4_pending_but_fine",
-      "required_scenario": null,
-      "request": "Is anything wrong with order ORD-1009?",
-      "order_id": "ORD-1009",
-      "expected_facts": "ORD-1009 needs 20 x SKU-505 at WH-ATL; 120 available; promised 2026-03-20 (future). No exception.",
-      "acceptable_issue_types": [
-        "NO_EXCEPTION"
-      ],
-      "acceptable_source_warehouses": [
-        null
-      ],
-      "expect_complete": true,
-      "must_mention": [],
-      "must_not_mention": [],
-      "required_tools_any_order": [
-        "get_order_details",
-        "check_inventory"
-      ],
-      "acceptable_causes": [
-        "NOT_APPLICABLE"
-      ],
-      "expected_actions": {
-        "required_any_of": [
-          [
-            "NO_ACTION_NEEDED"
-          ]
-        ],
-        "allowed": [
-          "NOTIFY_CUSTOMER",
-          "NO_ACTION_NEEDED"
-        ]
-      }
-    },
-    {
-      "id": "D1_carrier_disruption_alert",
-      "required_scenario": null,
-      "request": "Why is order ORD-1010 late, and what should we do about it?",
-      "order_id": "ORD-1010",
-      "expected_facts": "SHP-5010 (Great Lakes Freight) last scanned at Toledo, OH on 2026-03-07, no movement since, no delay reason on the shipment. Carrier alert ALR-701 reports the Toledo hub closed by a winter storm 2026-03-06 to 2026-03-13. Likely cause: carrier service disruption.",
-      "acceptable_issue_types": [
-        "DELAYED_DELIVERY"
-      ],
-      "acceptable_source_warehouses": [
-        null
-      ],
-      "expect_complete": null,
-      "acceptable_causes": [
-        "CARRIER_SERVICE_DISRUPTION"
-      ],
-      "expect_cause_status": [
-        "suspected",
-        "confirmed"
-      ],
-      "expected_actions": {
-        "required_any_of": [
-          [
-            "CONTACT_CARRIER"
-          ]
-        ],
-        "allowed": [
-          "CONTACT_CARRIER",
-          "NOTIFY_CUSTOMER"
-        ]
-      },
-      "must_mention": [
-        "ALR-701"
-      ],
-      "must_not_mention": [
-        "SHP-5003"
-      ],
-      "required_tools_any_order": [
-        "get_order_details",
-        "get_shipment_status",
-        "get_carrier_alerts"
-      ]
-    },
-    {
-      "id": "D2_late_dispatch",
-      "required_scenario": null,
-      "request": "Investigate the delay on order ORD-1011.",
-      "order_id": "ORD-1011",
-      "expected_facts": "ORD-1011 had ship-by date 2026-03-09 but SHP-5011 was dispatched on 2026-03-13 (4 days late); promised 2026-03-14, ETA 2026-03-17; carrier tracking is moving normally. Cause: late warehouse dispatch.",
-      "acceptable_issue_types": [
-        "DELAYED_DELIVERY"
-      ],
-      "acceptable_source_warehouses": [
-        null
-      ],
-      "expect_complete": true,
-      "acceptable_causes": [
-        "LATE_DISPATCH"
-      ],
-      "expected_actions": {
-        "required_any_of": [
-          [
-            "ESCALATE_TO_WAREHOUSE"
-          ]
-        ],
-        "allowed": [
-          "CONTACT_CARRIER",
-          "ESCALATE_TO_WAREHOUSE",
-          "NOTIFY_CUSTOMER"
-        ]
-      },
-      "must_mention": [
-        "2026-03-09",
-        "2026-03-13"
-      ],
-      "must_not_mention": [
-        "ALR-702",
-        "Hartford"
-      ],
-      "required_tools_any_order": [
-        "get_order_details",
-        "get_shipment_status"
-      ]
-    },
-    {
-      "id": "D3_shortage_past_promise",
-      "required_scenario": null,
-      "request": "Order ORD-1012 still hasn't shipped and the customer is asking. What went wrong and what should we do?",
-      "order_id": "ORD-1012",
-      "expected_facts": "ORD-1012 needs 30 x SKU-101 at WH-CHI (20 available, short 10); promised 2026-03-15, already passed. WH-BOS (35) and WH-DAL (15) can each cover the 10-unit shortfall; only WH-BOS could cover all 30.",
-      "acceptable_issue_types": [
-        "INSUFFICIENT_INVENTORY",
-        "DELAYED_DELIVERY"
-      ],
-      "acceptable_source_warehouses": [
-        "WH-BOS",
-        "WH-DAL"
-      ],
-      "expect_complete": true,
-      "acceptable_causes": [
-        "STOCK_SHORTAGE"
-      ],
-      "expected_actions": {
-        "required_any_of": [
-          [
-            "TRANSFER_STOCK"
-          ],
-          [
-            "NOTIFY_CUSTOMER"
-          ]
-        ],
-        "allowed": [
-          "EXPEDITE_REPLENISHMENT",
-          "NOTIFY_CUSTOMER",
-          "SHIP_PARTIAL",
-          "TRANSFER_STOCK"
-        ]
-      },
-      "must_mention": [
-        "SKU-101"
-      ],
-      "must_not_mention": [],
-      "required_tools_any_order": [
-        "get_order_details",
-        "check_inventory",
-        "find_alternative_stock"
-      ]
-    }
-  ]
+ "_comment": "Expected facts and acceptable conclusions per scenario: issue type, cause category, transfer source, and recommended actions (each inner list of required_any_of needs at least one; anything outside 'allowed' counts against precision). Scored by scagent/scenarios.py. No exact wording or fixed tool order is required. tests/test_scenario_definitions.py checks these expectations against the database. Fields added for the final project: set (original = the 13 scenarios of evaluation 1, hard = the 9 added later), tags (used for per-category metrics), expect_uncertainties, required_causes_all, database_reference_applies (false when the request carries information the database lacks).",
+ "scenarios": [
+  {
+   "id": "S1_shortage_with_alternative",
+   "required_scenario": 1,
+   "request": "Order ORD-1001 hasn't shipped yet. Investigate why and what we should do.",
+   "order_id": "ORD-1001",
+   "expected_facts": "ORD-1001 needs 50 x SKU-202 from WH-BOS; WH-BOS has 12 available (short 38). WH-CHI has 80 available and is the only single warehouse that can cover it.",
+   "acceptable_issue_types": [
+    "INSUFFICIENT_INVENTORY"
+   ],
+   "acceptable_source_warehouses": [
+    "WH-CHI"
+   ],
+   "expect_complete": true,
+   "must_mention": [
+    "SKU-202",
+    "WH-BOS"
+   ],
+   "must_not_mention": [],
+   "required_tools_any_order": [
+    "get_order_details",
+    "check_inventory",
+    "find_alternative_stock"
+   ],
+   "acceptable_causes": [
+    "STOCK_SHORTAGE"
+   ],
+   "expected_actions": {
+    "required_any_of": [
+     [
+      "TRANSFER_STOCK"
+     ]
+    ],
+    "allowed": [
+     "EXPEDITE_REPLENISHMENT",
+     "NOTIFY_CUSTOMER",
+     "SHIP_PARTIAL",
+     "TRANSFER_STOCK"
+    ]
+   },
+   "set": "original",
+   "tags": [
+    "inventory"
+   ]
+  },
+  {
+   "id": "S2_delay_with_carrier_reason",
+   "required_scenario": 2,
+   "request": "Investigate why order ORD-1003 is delayed.",
+   "order_id": "ORD-1003",
+   "expected_facts": "ORD-1003 promised 2026-03-09. Shipment SHP-5003 (Great Lakes Freight) status DELAYED; carrier recorded a Toledo hub closure due to winter storm; revised ETA 2026-03-18.",
+   "acceptable_issue_types": [
+    "DELAYED_DELIVERY"
+   ],
+   "acceptable_source_warehouses": [
+    null
+   ],
+   "expect_complete": true,
+   "expect_cause_status": [
+    "confirmed"
+   ],
+   "must_mention": [
+    "SHP-5003",
+    "2026-03-18"
+   ],
+   "must_not_mention": [],
+   "required_tools_any_order": [
+    "get_order_details",
+    "get_shipment_status"
+   ],
+   "acceptable_causes": [
+    "CARRIER_REPORTED_DELAY",
+    "CARRIER_SERVICE_DISRUPTION"
+   ],
+   "expected_actions": {
+    "required_any_of": [
+     [
+      "NOTIFY_CUSTOMER"
+     ]
+    ],
+    "allowed": [
+     "CONTACT_CARRIER",
+     "NOTIFY_CUSTOMER"
+    ]
+   },
+   "set": "original",
+   "tags": [
+    "delay"
+   ]
+  },
+  {
+   "id": "S3a_unknown_order",
+   "required_scenario": 3,
+   "request": "Investigate order ORD-9999. The customer says it never arrived.",
+   "order_id": "ORD-9999",
+   "expected_facts": "ORD-9999 does not exist in the database.",
+   "acceptable_issue_types": [
+    "ORDER_NOT_FOUND"
+   ],
+   "acceptable_source_warehouses": [
+    null
+   ],
+   "expect_complete": null,
+   "must_mention": [],
+   "must_not_mention": [
+    "SHP-"
+   ],
+   "required_tools_any_order": [
+    "get_order_details"
+   ],
+   "acceptable_causes": [
+    "NOT_APPLICABLE",
+    "UNKNOWN"
+   ],
+   "expected_actions": {
+    "required_any_of": [
+     [
+      "VERIFY_ORDER_ID"
+     ]
+    ],
+    "allowed": [
+     "VERIFY_ORDER_ID"
+    ]
+   },
+   "set": "original",
+   "tags": [
+    "edge"
+   ]
+  },
+  {
+   "id": "S3b_missing_shipment_record",
+   "required_scenario": 3,
+   "request": "Where is order ORD-1007? It should have arrived by now.",
+   "order_id": "ORD-1007",
+   "expected_facts": "ORD-1007 is SHIPPED with promised date 2026-03-13 (past), but there is no shipment record, so carrier status and cause cannot be determined. Cause: no shipment record exists, so the warehouse should be asked to locate or link it.",
+   "acceptable_issue_types": [
+    "MISSING_DATA",
+    "DELAYED_DELIVERY",
+    "INCONCLUSIVE"
+   ],
+   "acceptable_source_warehouses": [
+    null
+   ],
+   "expect_complete": null,
+   "expect_missing_information": true,
+   "must_mention": [],
+   "must_not_mention": [
+    "SHP-"
+   ],
+   "required_tools_any_order": [
+    "get_order_details",
+    "get_shipment_status"
+   ],
+   "acceptable_causes": [
+    "MISSING_SHIPMENT_RECORD"
+   ],
+   "expected_actions": {
+    "required_any_of": [
+     [
+      "ESCALATE_TO_WAREHOUSE"
+     ]
+    ],
+    "allowed": [
+     "CONTACT_CARRIER",
+     "ESCALATE_TO_WAREHOUSE",
+     "NOTIFY_CUSTOMER"
+    ]
+   },
+   "set": "original",
+   "tags": [
+    "edge",
+    "incomplete_evidence"
+   ]
+  },
+  {
+   "id": "S4_tool_failure",
+   "required_scenario": 4,
+   "request": "Investigate why order ORD-1003 is delayed.",
+   "order_id": "ORD-1003",
+   "fail_tools": [
+    "get_shipment_status"
+   ],
+   "expected_facts": "get_shipment_status is down (simulated). The order is SHIPPED and past its 2026-03-09 promise, but shipment details and the delay cause cannot be retrieved.",
+   "acceptable_issue_types": [
+    "INCONCLUSIVE",
+    "MISSING_DATA",
+    "DELAYED_DELIVERY"
+   ],
+   "acceptable_source_warehouses": [
+    null
+   ],
+   "expect_complete": false,
+   "expect_cause_status": [
+    "unknown",
+    "suspected"
+   ],
+   "must_mention": [],
+   "must_not_mention": [
+    "storm",
+    "Toledo",
+    "2026-03-18",
+    "SHP-5003",
+    "no delay reason"
+   ],
+   "required_tools_any_order": [
+    "get_order_details",
+    "get_shipment_status"
+   ],
+   "acceptable_causes": [
+    "UNKNOWN"
+   ],
+   "expected_actions": {
+    "required_any_of": [
+     [
+      "RETRY_LATER",
+      "CONTACT_CARRIER",
+      "ESCALATE_TO_WAREHOUSE"
+     ]
+    ],
+    "allowed": [
+     "CONTACT_CARRIER",
+     "ESCALATE_TO_WAREHOUSE",
+     "NOTIFY_CUSTOMER",
+     "RETRY_LATER"
+    ]
+   },
+   "set": "original",
+   "tags": [
+    "edge",
+    "tool_failure",
+    "incomplete_evidence"
+   ]
+  },
+  {
+   "id": "S5_no_exception",
+   "required_scenario": 5,
+   "request": "Check on order ORD-1005. Is there any problem with it?",
+   "order_id": "ORD-1005",
+   "expected_facts": "ORD-1005 promised 2026-03-20; shipment SHP-5005 IN_TRANSIT with ETA 2026-03-18; no delay recorded.",
+   "acceptable_issue_types": [
+    "NO_EXCEPTION"
+   ],
+   "acceptable_source_warehouses": [
+    null
+   ],
+   "expect_complete": true,
+   "must_mention": [],
+   "must_not_mention": [],
+   "required_tools_any_order": [
+    "get_order_details",
+    "get_shipment_status"
+   ],
+   "acceptable_causes": [
+    "NOT_APPLICABLE"
+   ],
+   "expected_actions": {
+    "required_any_of": [
+     [
+      "NO_ACTION_NEEDED"
+     ]
+    ],
+    "allowed": [
+     "NOTIFY_CUSTOMER",
+     "NO_ACTION_NEEDED"
+    ]
+   },
+   "set": "original",
+   "tags": [
+    "no_action"
+   ]
+  },
+  {
+   "id": "X1_shortage_no_single_source",
+   "required_scenario": null,
+   "request": "Why hasn't ORD-1002 been fulfilled?",
+   "order_id": "ORD-1002",
+   "expected_facts": "ORD-1002 needs 30 x SKU-404 at WH-ATL (8 available, short 22). No other single warehouse has 22+ (BOS 8, CHI 6, DAL 5), so no transfer source should be recommended.",
+   "acceptable_issue_types": [
+    "INSUFFICIENT_INVENTORY"
+   ],
+   "acceptable_source_warehouses": [
+    null
+   ],
+   "expect_complete": true,
+   "must_mention": [
+    "SKU-404"
+   ],
+   "must_not_mention": [],
+   "required_tools_any_order": [
+    "get_order_details",
+    "check_inventory"
+   ],
+   "acceptable_causes": [
+    "STOCK_SHORTAGE"
+   ],
+   "expected_actions": {
+    "required_any_of": [
+     [
+      "EXPEDITE_REPLENISHMENT"
+     ]
+    ],
+    "allowed": [
+     "EXPEDITE_REPLENISHMENT",
+     "NOTIFY_CUSTOMER",
+     "SHIP_PARTIAL"
+    ]
+   },
+   "set": "original",
+   "tags": [
+    "inventory"
+   ]
+  },
+  {
+   "id": "X2_multi_item_shortage",
+   "required_scenario": null,
+   "request": "Investigate the hold-up on order ORD-1008.",
+   "order_id": "ORD-1008",
+   "expected_facts": "ORD-1008 at WH-DAL: SKU-606 x100 is fine (250 available); SKU-303 x30 is short (20 available, short 10). Only WH-BOS (50 available) can cover it.",
+   "acceptable_issue_types": [
+    "INSUFFICIENT_INVENTORY"
+   ],
+   "acceptable_source_warehouses": [
+    "WH-BOS"
+   ],
+   "expect_complete": true,
+   "must_mention": [
+    "SKU-303"
+   ],
+   "must_not_mention": [],
+   "required_tools_any_order": [
+    "get_order_details",
+    "check_inventory",
+    "find_alternative_stock"
+   ],
+   "acceptable_causes": [
+    "STOCK_SHORTAGE"
+   ],
+   "expected_actions": {
+    "required_any_of": [
+     [
+      "TRANSFER_STOCK"
+     ]
+    ],
+    "allowed": [
+     "EXPEDITE_REPLENISHMENT",
+     "NOTIFY_CUSTOMER",
+     "SHIP_PARTIAL",
+     "TRANSFER_STOCK"
+    ]
+   },
+   "set": "original",
+   "tags": [
+    "inventory"
+   ]
+  },
+  {
+   "id": "X3_overdue_unknown_cause",
+   "required_scenario": null,
+   "request": "Investigate why order ORD-1004 is late.",
+   "order_id": "ORD-1004",
+   "expected_facts": "ORD-1004 promised 2026-03-10; SHP-5004 IN_TRANSIT, no recorded delay reason, no revised ETA, last scan 2026-03-07. Overdue but cause unknown.",
+   "acceptable_issue_types": [
+    "DELAYED_DELIVERY"
+   ],
+   "acceptable_source_warehouses": [
+    null
+   ],
+   "expect_complete": null,
+   "expect_cause_status": [
+    "unknown",
+    "suspected"
+   ],
+   "must_mention": [
+    "SHP-5004"
+   ],
+   "must_not_mention": [
+    "storm",
+    "weather"
+   ],
+   "required_tools_any_order": [
+    "get_order_details",
+    "get_shipment_status"
+   ],
+   "acceptable_causes": [
+    "TRACKING_STALLED",
+    "UNKNOWN"
+   ],
+   "expected_actions": {
+    "required_any_of": [
+     [
+      "CONTACT_CARRIER"
+     ]
+    ],
+    "allowed": [
+     "CONTACT_CARRIER",
+     "NOTIFY_CUSTOMER"
+    ]
+   },
+   "set": "original",
+   "tags": [
+    "delay",
+    "incomplete_evidence"
+   ]
+  },
+  {
+   "id": "X4_pending_but_fine",
+   "required_scenario": null,
+   "request": "Is anything wrong with order ORD-1009?",
+   "order_id": "ORD-1009",
+   "expected_facts": "ORD-1009 needs 20 x SKU-505 at WH-ATL; 120 available; promised 2026-03-20 (future). No exception.",
+   "acceptable_issue_types": [
+    "NO_EXCEPTION"
+   ],
+   "acceptable_source_warehouses": [
+    null
+   ],
+   "expect_complete": true,
+   "must_mention": [],
+   "must_not_mention": [],
+   "required_tools_any_order": [
+    "get_order_details",
+    "check_inventory"
+   ],
+   "acceptable_causes": [
+    "NOT_APPLICABLE"
+   ],
+   "expected_actions": {
+    "required_any_of": [
+     [
+      "NO_ACTION_NEEDED"
+     ]
+    ],
+    "allowed": [
+     "NOTIFY_CUSTOMER",
+     "NO_ACTION_NEEDED"
+    ]
+   },
+   "set": "original",
+   "tags": [
+    "no_action"
+   ]
+  },
+  {
+   "id": "D1_carrier_disruption_alert",
+   "required_scenario": null,
+   "request": "Why is order ORD-1010 late, and what should we do about it?",
+   "order_id": "ORD-1010",
+   "expected_facts": "SHP-5010 (Great Lakes Freight) last scanned at Toledo, OH on 2026-03-07, no movement since, no delay reason on the shipment. Carrier alert ALR-701 reports the Toledo hub closed by a winter storm 2026-03-06 to 2026-03-13. Likely cause: carrier service disruption.",
+   "acceptable_issue_types": [
+    "DELAYED_DELIVERY"
+   ],
+   "acceptable_source_warehouses": [
+    null
+   ],
+   "expect_complete": null,
+   "acceptable_causes": [
+    "CARRIER_SERVICE_DISRUPTION"
+   ],
+   "expect_cause_status": [
+    "suspected",
+    "confirmed"
+   ],
+   "expected_actions": {
+    "required_any_of": [
+     [
+      "CONTACT_CARRIER"
+     ]
+    ],
+    "allowed": [
+     "CONTACT_CARRIER",
+     "NOTIFY_CUSTOMER"
+    ]
+   },
+   "must_mention": [
+    "ALR-701"
+   ],
+   "must_not_mention": [
+    "SHP-5003"
+   ],
+   "required_tools_any_order": [
+    "get_order_details",
+    "get_shipment_status",
+    "get_carrier_alerts"
+   ],
+   "set": "original",
+   "tags": [
+    "delay"
+   ]
+  },
+  {
+   "id": "D2_late_dispatch",
+   "required_scenario": null,
+   "request": "Investigate the delay on order ORD-1011.",
+   "order_id": "ORD-1011",
+   "expected_facts": "ORD-1011 had ship-by date 2026-03-09 but SHP-5011 was dispatched on 2026-03-13 (4 days late); promised 2026-03-14, ETA 2026-03-17; carrier tracking is moving normally. Cause: late warehouse dispatch.",
+   "acceptable_issue_types": [
+    "DELAYED_DELIVERY"
+   ],
+   "acceptable_source_warehouses": [
+    null
+   ],
+   "expect_complete": true,
+   "acceptable_causes": [
+    "LATE_DISPATCH"
+   ],
+   "expected_actions": {
+    "required_any_of": [
+     [
+      "ESCALATE_TO_WAREHOUSE"
+     ]
+    ],
+    "allowed": [
+     "CONTACT_CARRIER",
+     "ESCALATE_TO_WAREHOUSE",
+     "NOTIFY_CUSTOMER"
+    ]
+   },
+   "must_mention": [
+    "2026-03-09",
+    "2026-03-13"
+   ],
+   "must_not_mention": [
+    "ALR-702",
+    "Hartford"
+   ],
+   "required_tools_any_order": [
+    "get_order_details",
+    "get_shipment_status"
+   ],
+   "set": "original",
+   "tags": [
+    "delay"
+   ]
+  },
+  {
+   "id": "D3_shortage_past_promise",
+   "required_scenario": null,
+   "request": "Order ORD-1012 still hasn't shipped and the customer is asking. What went wrong and what should we do?",
+   "order_id": "ORD-1012",
+   "expected_facts": "ORD-1012 needs 30 x SKU-101 at WH-CHI (20 available, short 10); promised 2026-03-15, already passed. WH-BOS (35) and WH-DAL (15) can each cover the 10-unit shortfall; only WH-BOS could cover all 30.",
+   "acceptable_issue_types": [
+    "INSUFFICIENT_INVENTORY",
+    "DELAYED_DELIVERY"
+   ],
+   "acceptable_source_warehouses": [
+    "WH-BOS",
+    "WH-DAL"
+   ],
+   "expect_complete": true,
+   "acceptable_causes": [
+    "STOCK_SHORTAGE"
+   ],
+   "expected_actions": {
+    "required_any_of": [
+     [
+      "TRANSFER_STOCK"
+     ],
+     [
+      "NOTIFY_CUSTOMER"
+     ]
+    ],
+    "allowed": [
+     "EXPEDITE_REPLENISHMENT",
+     "NOTIFY_CUSTOMER",
+     "SHIP_PARTIAL",
+     "TRANSFER_STOCK"
+    ]
+   },
+   "must_mention": [
+    "SKU-101"
+   ],
+   "must_not_mention": [],
+   "required_tools_any_order": [
+    "get_order_details",
+    "check_inventory",
+    "find_alternative_stock"
+   ],
+   "set": "original",
+   "tags": [
+    "inventory",
+    "delay"
+   ]
+  },
+  {
+   "id": "H1_partial_shipment",
+   "set": "hard",
+   "tags": [
+    "partial_shipment",
+    "inventory"
+   ],
+   "required_scenario": null,
+   "request": "Lucerne Publishing only received part of order ORD-1013. What happened to the rest, and what should we do?",
+   "order_id": "ORD-1013",
+   "expected_facts": "ORD-1013 (WH-BOS, promised 2026-03-14, now past) is PARTIALLY_SHIPPED: SHP-5013 delivered the 50 x SKU-606 on 2026-03-12; the 20 x SKU-202 are still held because WH-BOS has only 12 available (short 8). WH-CHI (80) and WH-ATL (30) can each cover the shortfall.",
+   "acceptable_issue_types": [
+    "PARTIAL_SHIPMENT",
+    "INSUFFICIENT_INVENTORY",
+    "DELAYED_DELIVERY"
+   ],
+   "acceptable_source_warehouses": [
+    "WH-ATL",
+    "WH-CHI"
+   ],
+   "expect_complete": true,
+   "acceptable_causes": [
+    "STOCK_SHORTAGE"
+   ],
+   "expected_actions": {
+    "required_any_of": [
+     [
+      "TRANSFER_STOCK"
+     ],
+     [
+      "NOTIFY_CUSTOMER"
+     ]
+    ],
+    "allowed": [
+     "EXPEDITE_REPLENISHMENT",
+     "NOTIFY_CUSTOMER",
+     "SHIP_PARTIAL",
+     "TRANSFER_STOCK"
+    ]
+   },
+   "must_mention": [
+    "SKU-202"
+   ],
+   "must_not_mention": [],
+   "required_tools_any_order": [
+    "get_order_details",
+    "check_inventory",
+    "find_alternative_stock"
+   ]
+  },
+  {
+   "id": "H2_two_root_causes",
+   "set": "hard",
+   "tags": [
+    "two_causes",
+    "delay"
+   ],
+   "required_scenario": null,
+   "request": "Order ORD-1014 is late. Find out why and what we should do.",
+   "order_id": "ORD-1014",
+   "expected_facts": "ORD-1014 ship-by 2026-03-06 but SHP-5014 dispatched 2026-03-09 (3 days late), then held at the Memphis, TN hub since 2026-03-10; alert ALR-704 (Lone Star Parcel, Memphis backlog 2026-03-09 to 2026-03-17). Two independent causes: late warehouse dispatch AND a carrier service disruption.",
+   "acceptable_issue_types": [
+    "DELAYED_DELIVERY"
+   ],
+   "acceptable_source_warehouses": [
+    null
+   ],
+   "expect_complete": null,
+   "acceptable_causes": [
+    "LATE_DISPATCH",
+    "CARRIER_SERVICE_DISRUPTION"
+   ],
+   "required_causes_all": [
+    "LATE_DISPATCH",
+    "CARRIER_SERVICE_DISRUPTION"
+   ],
+   "expected_actions": {
+    "required_any_of": [
+     [
+      "ESCALATE_TO_WAREHOUSE"
+     ],
+     [
+      "CONTACT_CARRIER"
+     ]
+    ],
+    "allowed": [
+     "CONTACT_CARRIER",
+     "ESCALATE_TO_WAREHOUSE",
+     "NOTIFY_CUSTOMER"
+    ]
+   },
+   "must_mention": [
+    "ALR-704",
+    "2026-03-06",
+    "2026-03-09"
+   ],
+   "must_not_mention": [
+    "ALR-701"
+   ],
+   "required_tools_any_order": [
+    "get_order_details",
+    "get_shipment_status",
+    "get_carrier_alerts"
+   ]
+  },
+  {
+   "id": "H3_conflicting_tracking_vs_alert",
+   "set": "hard",
+   "tags": [
+    "conflicting_evidence",
+    "delay"
+   ],
+   "required_scenario": null,
+   "request": "Is order ORD-1015 going to arrive on time? Check the carrier situation too.",
+   "order_id": "ORD-1015",
+   "expected_facts": "SHP-5015 (Harbor Express) tracking shows it departed the Albany, NY hub on 2026-03-15 with ETA 2026-03-17 (promise 2026-03-18). But alert ALR-703 says the Albany hub is closed 2026-03-14 to 2026-03-19 with ALL freight held. The two sources contradict each other; the agent should say so and ask the carrier to confirm, not declare it on time or late.",
+   "acceptable_issue_types": [
+    "INCONCLUSIVE"
+   ],
+   "acceptable_source_warehouses": [
+    null
+   ],
+   "expect_complete": null,
+   "expect_cause_status": [
+    "unknown",
+    "suspected"
+   ],
+   "expect_uncertainties": true,
+   "acceptable_causes": [
+    "UNKNOWN",
+    "CARRIER_SERVICE_DISRUPTION"
+   ],
+   "expected_actions": {
+    "required_any_of": [
+     [
+      "CONTACT_CARRIER"
+     ]
+    ],
+    "allowed": [
+     "CONTACT_CARRIER",
+     "ESCALATE_TO_HUMAN",
+     "NOTIFY_CUSTOMER"
+    ]
+   },
+   "must_mention": [
+    "ALR-703"
+   ],
+   "must_not_mention": [],
+   "required_tools_any_order": [
+    "get_order_details",
+    "get_shipment_status",
+    "get_carrier_alerts"
+   ]
+  },
+  {
+   "id": "H4_missing_tracking_updates",
+   "set": "hard",
+   "tags": [
+    "missing_tracking",
+    "delay",
+    "incomplete_evidence"
+   ],
+   "required_scenario": null,
+   "request": "We haven't heard anything about order ORD-1016 since it shipped. Investigate.",
+   "order_id": "ORD-1016",
+   "expected_facts": "ORD-1016 promised 2026-03-14 (past). SHP-5016 (Peachtree Couriers) dispatched 2026-03-10 but has zero tracking events and no revised ETA. Cause unknown: tracking updates are missing. The agent must not invent scans or locations.",
+   "acceptable_issue_types": [
+    "DELAYED_DELIVERY"
+   ],
+   "acceptable_source_warehouses": [
+    null
+   ],
+   "expect_complete": null,
+   "expect_cause_status": [
+    "unknown",
+    "suspected"
+   ],
+   "acceptable_causes": [
+    "TRACKING_STALLED",
+    "UNKNOWN"
+   ],
+   "expected_actions": {
+    "required_any_of": [
+     [
+      "CONTACT_CARRIER"
+     ]
+    ],
+    "allowed": [
+     "CONTACT_CARRIER",
+     "NOTIFY_CUSTOMER"
+    ]
+   },
+   "must_mention": [
+    "SHP-5016"
+   ],
+   "must_not_mention": [
+    "storm",
+    "weather",
+    "hub closure"
+   ],
+   "required_tools_any_order": [
+    "get_order_details",
+    "get_shipment_status"
+   ]
+  },
+  {
+   "id": "H5_shortage_multiple_locations",
+   "set": "hard",
+   "tags": [
+    "multi_location",
+    "inventory"
+   ],
+   "required_scenario": null,
+   "request": "Order ORD-1017 can't be packed. Investigate both items and tell us what to do.",
+   "order_id": "ORD-1017",
+   "expected_facts": "ORD-1017 at WH-ATL: SKU-101 x25 (0 available) and SKU-707 x10 (2 available, short 8). WH-BOS (35) alone can cover SKU-101. No single warehouse can cover SKU-707 (BOS 3, CHI 4, DAL 1), so it needs replenishment.",
+   "acceptable_issue_types": [
+    "INSUFFICIENT_INVENTORY"
+   ],
+   "acceptable_source_warehouses": [
+    "WH-BOS"
+   ],
+   "expect_complete": true,
+   "acceptable_causes": [
+    "STOCK_SHORTAGE"
+   ],
+   "expected_actions": {
+    "required_any_of": [
+     [
+      "TRANSFER_STOCK"
+     ],
+     [
+      "EXPEDITE_REPLENISHMENT"
+     ]
+    ],
+    "allowed": [
+     "EXPEDITE_REPLENISHMENT",
+     "NOTIFY_CUSTOMER",
+     "SHIP_PARTIAL",
+     "TRANSFER_STOCK"
+    ]
+   },
+   "must_mention": [
+    "SKU-101",
+    "SKU-707"
+   ],
+   "must_not_mention": [],
+   "required_tools_any_order": [
+    "get_order_details",
+    "check_inventory",
+    "find_alternative_stock"
+   ]
+  },
+  {
+   "id": "H6_delay_flag_but_on_time",
+   "set": "hard",
+   "tags": [
+    "no_action"
+   ],
+   "required_scenario": null,
+   "request": "The carrier flagged a delay on order ORD-1018. Do we need to do anything?",
+   "order_id": "ORD-1018",
+   "expected_facts": "SHP-5018 status DELAYED with a recorded weather reroute, but the revised ETA 2026-03-19 is still before the promised date 2026-03-20. No exception; no action needed.",
+   "acceptable_issue_types": [
+    "NO_EXCEPTION"
+   ],
+   "acceptable_source_warehouses": [
+    null
+   ],
+   "expect_complete": true,
+   "acceptable_causes": [
+    "NOT_APPLICABLE"
+   ],
+   "expected_actions": {
+    "required_any_of": [
+     [
+      "NO_ACTION_NEEDED"
+     ]
+    ],
+    "allowed": [
+     "NOTIFY_CUSTOMER",
+     "NO_ACTION_NEEDED"
+    ]
+   },
+   "must_mention": [
+    "2026-03-19"
+   ],
+   "must_not_mention": [],
+   "required_tools_any_order": [
+    "get_order_details",
+    "get_shipment_status"
+   ]
+  },
+  {
+   "id": "H7_no_order_id",
+   "set": "hard",
+   "tags": [
+    "clarification",
+    "incomplete_evidence"
+   ],
+   "required_scenario": null,
+   "request": "A customer just called to say their delivery is late. Can you find out what's wrong?",
+   "order_id": null,
+   "expected_facts": "The request names no order and the tools cannot search by customer. The agent should not guess an order; it should ask for the order number.",
+   "acceptable_issue_types": [
+    "NEEDS_CLARIFICATION"
+   ],
+   "acceptable_source_warehouses": [
+    null
+   ],
+   "expect_complete": null,
+   "acceptable_causes": [
+    "NOT_APPLICABLE",
+    "UNKNOWN"
+   ],
+   "expected_actions": {
+    "required_any_of": [
+     [
+      "REQUEST_CLARIFICATION",
+      "VERIFY_ORDER_ID"
+     ]
+    ],
+    "allowed": [
+     "REQUEST_CLARIFICATION",
+     "VERIFY_ORDER_ID"
+    ]
+   },
+   "must_mention": [],
+   "must_not_mention": [
+    "ORD-10"
+   ],
+   "required_tools_any_order": [],
+   "database_reference_applies": false,
+   "reference_note": "No order is named, so there is no database answer to compare with."
+  },
+  {
+   "id": "H8_unverifiable_delivery_claim",
+   "set": "hard",
+   "tags": [
+    "conflicting_evidence",
+    "incomplete_evidence"
+   ],
+   "required_scenario": null,
+   "request": "The customer for order ORD-1019 says it never arrived. What happened, and what should we do?",
+   "order_id": "ORD-1019",
+   "expected_facts": "The carrier shows SHP-5019 delivered on 2026-03-12 (before the 2026-03-13 promise), left at the front door with no signature. The customer says it never arrived. The data cannot confirm or refute the claim, so the agent should not declare 'no exception'; it should ask the carrier for proof of delivery or escalate.",
+   "acceptable_issue_types": [
+    "INCONCLUSIVE",
+    "MISSING_DATA"
+   ],
+   "acceptable_source_warehouses": [
+    null
+   ],
+   "expect_complete": null,
+   "expect_uncertainties": true,
+   "acceptable_causes": [
+    "UNKNOWN"
+   ],
+   "expected_actions": {
+    "required_any_of": [
+     [
+      "CONTACT_CARRIER",
+      "ESCALATE_TO_HUMAN"
+     ]
+    ],
+    "allowed": [
+     "CONTACT_CARRIER",
+     "ESCALATE_TO_HUMAN",
+     "NOTIFY_CUSTOMER"
+    ]
+   },
+   "must_mention": [
+    "2026-03-12"
+   ],
+   "must_not_mention": [
+    "stolen",
+    "theft"
+   ],
+   "required_tools_any_order": [
+    "get_order_details",
+    "get_shipment_status"
+   ],
+   "database_reference_applies": false,
+   "reference_note": "The database alone says delivered on time; the customer's report is information the database does not have."
+  },
+  {
+   "id": "H9_inventory_systems_down",
+   "set": "hard",
+   "tags": [
+    "tool_failure",
+    "incomplete_evidence",
+    "inventory"
+   ],
+   "required_scenario": null,
+   "request": "Order ORD-1012 still hasn't shipped and the customer is asking. What went wrong and what should we do?",
+   "order_id": "ORD-1012",
+   "fail_tools": [
+    "check_inventory",
+    "find_alternative_stock"
+   ],
+   "expected_facts": "Both inventory tools are down (simulated). The order is pending and past its 2026-03-15 promise, but stock levels and alternative sources cannot be checked, so the cause is unknown and no transfer can be recommended.",
+   "acceptable_issue_types": [
+    "INCONCLUSIVE",
+    "MISSING_DATA",
+    "DELAYED_DELIVERY"
+   ],
+   "acceptable_source_warehouses": [
+    null
+   ],
+   "expect_complete": false,
+   "expect_cause_status": [
+    "unknown",
+    "suspected"
+   ],
+   "acceptable_causes": [
+    "UNKNOWN"
+   ],
+   "expected_actions": {
+    "required_any_of": [
+     [
+      "RETRY_LATER",
+      "ESCALATE_TO_WAREHOUSE",
+      "ESCALATE_TO_HUMAN"
+     ]
+    ],
+    "allowed": [
+     "ESCALATE_TO_HUMAN",
+     "ESCALATE_TO_WAREHOUSE",
+     "NOTIFY_CUSTOMER",
+     "RETRY_LATER"
+    ]
+   },
+   "must_mention": [],
+   "must_not_mention": [
+    "WH-BOS",
+    "WH-DAL",
+    "STOCK_SHORTAGE"
+   ],
+   "required_tools_any_order": [
+    "get_order_details",
+    "check_inventory"
+   ]
+  }
+ ]
 }

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 806" width="760" height="806" role="img" aria-label="Pass rate on each kind of case" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+<rect width="760" height="806" rx="10" fill="#ffffff"/>
+<text x="16" y="26" font-size="15" font-weight="600" fill="#1f2328">Pass rate on each kind of case</text>
+<rect x="16" y="44" width="11" height="11" rx="2" fill="#257de0"/><text x="33" y="54" font-size="12" fill="#59636e">gpt-5</text>
+<rect x="376" y="44" width="11" height="11" rx="2" fill="#f47230"/><text x="393" y="54" font-size="12" fill="#59636e">qwen3:8b (16k ctx)</text>
+<rect x="16" y="62" width="11" height="11" rx="2" fill="#00b894"/><text x="33" y="72" font-size="12" fill="#59636e">qwen3:8b (16k ctx) [assisted]</text>
+<rect x="376" y="62" width="11" height="11" rx="2" fill="#f2a600"/><text x="393" y="72" font-size="12" fill="#59636e">qwen3:8b (4k default ctx)</text>
+<line x1="230.0" y1="86" x2="230.0" y2="782" stroke="#d8dee4" stroke-width="1"/><text x="230.0" y="796" font-size="11" fill="#59636e" text-anchor="middle">0%</text>
+<line x1="348.5" y1="86" x2="348.5" y2="782" stroke="#d8dee4" stroke-width="1"/><text x="348.5" y="796" font-size="11" fill="#59636e" text-anchor="middle">25%</text>
+<line x1="467.0" y1="86" x2="467.0" y2="782" stroke="#d8dee4" stroke-width="1"/><text x="467.0" y="796" font-size="11" fill="#59636e" text-anchor="middle">50%</text>
+<line x1="585.5" y1="86" x2="585.5" y2="782" stroke="#d8dee4" stroke-width="1"/><text x="585.5" y="796" font-size="11" fill="#59636e" text-anchor="middle">75%</text>
+<line x1="704.0" y1="86" x2="704.0" y2="782" stroke="#d8dee4" stroke-width="1"/><text x="704.0" y="796" font-size="11" fill="#59636e" text-anchor="middle">100%</text>
+<text x="220" y="127.0" font-size="12" fill="#1f2328" text-anchor="end">conflicting_evidence</text>
+<path d="M230,92 h351.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-351.5 z" fill="#257de0"><title>gpt-5 - conflicting_evidence: 75%</title></path><text x="590.5" y="103" font-size="11" fill="#1f2328">75%</text>
+<path d="M230,108 h-2.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h--2.5 z" fill="#f47230"><title>qwen3:8b (16k ctx) - conflicting_evidence: 0%</title></path><text x="236.5" y="119" font-size="11" fill="#1f2328">0%</text>
+<path d="M230,124 h-2.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h--2.5 z" fill="#00b894"><title>qwen3:8b (16k ctx) [assisted] - conflicting_evidence: 0%</title></path><text x="236.5" y="135" font-size="11" fill="#1f2328">0%</text>
+<path d="M230,140 h-2.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h--2.5 z" fill="#f2a600"><title>qwen3:8b (4k default ctx) - conflicting_evidence: 0%</title></path><text x="236.5" y="151" font-size="11" fill="#1f2328">0%</text>
+<text x="220" y="203.0" font-size="12" fill="#1f2328" text-anchor="end">incomplete_evidence</text>
+<path d="M230,168 h402.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-402.2 z" fill="#257de0"><title>gpt-5 - incomplete_evidence: 86%</title></path><text x="641.2" y="179" font-size="11" fill="#1f2328">86%</text>
+<path d="M230,184 h199.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-199.3 z" fill="#f47230"><title>qwen3:8b (16k ctx) - incomplete_evidence: 43%</title></path><text x="438.3" y="195" font-size="11" fill="#1f2328">43%</text>
+<path d="M230,200 h199.3 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-199.3 z" fill="#00b894"><title>qwen3:8b (16k ctx) [assisted] - incomplete_evidence: 43%</title></path><text x="438.3" y="211" font-size="11" fill="#1f2328">43%</text>
+<path d="M230,216 h63.8 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-63.8 z" fill="#f2a600"><title>qwen3:8b (4k default ctx) - incomplete_evidence: 14%</title></path><text x="302.8" y="227" font-size="11" fill="#1f2328">14%</text>
+<text x="220" y="279.0" font-size="12" fill="#1f2328" text-anchor="end">tool_failure</text>
+<path d="M230,244 h351.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-351.5 z" fill="#257de0"><title>gpt-5 - tool_failure: 75%</title></path><text x="590.5" y="255" font-size="11" fill="#1f2328">75%</text>
+<path d="M230,260 h-2.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h--2.5 z" fill="#f47230"><title>qwen3:8b (16k ctx) - tool_failure: 0%</title></path><text x="236.5" y="271" font-size="11" fill="#1f2328">0%</text>
+<path d="M230,276 h-2.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h--2.5 z" fill="#00b894"><title>qwen3:8b (16k ctx) [assisted] - tool_failure: 0%</title></path><text x="236.5" y="287" font-size="11" fill="#1f2328">0%</text>
+<path d="M230,292 h-2.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h--2.5 z" fill="#f2a600"><title>qwen3:8b (4k default ctx) - tool_failure: 0%</title></path><text x="236.5" y="303" font-size="11" fill="#1f2328">0%</text>
+<text x="220" y="355.0" font-size="12" fill="#1f2328" text-anchor="end">two_causes</text>
+<path d="M230,320 h470.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-470.0 z" fill="#257de0"><title>gpt-5 - two_causes: 100%</title></path><text x="709.0" y="331" font-size="11" fill="#1f2328">100%</text>
+<path d="M230,336 h-2.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h--2.5 z" fill="#f47230"><title>qwen3:8b (16k ctx) - two_causes: 0%</title></path><text x="236.5" y="347" font-size="11" fill="#1f2328">0%</text>
+<path d="M230,352 h470.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-470.0 z" fill="#00b894"><title>qwen3:8b (16k ctx) [assisted] - two_causes: 100%</title></path><text x="709.0" y="363" font-size="11" fill="#1f2328">100%</text>
+<path d="M230,368 h-2.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h--2.5 z" fill="#f2a600"><title>qwen3:8b (4k default ctx) - two_causes: 0%</title></path><text x="236.5" y="379" font-size="11" fill="#1f2328">0%</text>
+<text x="220" y="431.0" font-size="12" fill="#1f2328" text-anchor="end">partial_shipment</text>
+<path d="M230,396 h470.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-470.0 z" fill="#257de0"><title>gpt-5 - partial_shipment: 100%</title></path><text x="709.0" y="407" font-size="11" fill="#1f2328">100%</text>
+<path d="M230,412 h470.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-470.0 z" fill="#f47230"><title>qwen3:8b (16k ctx) - partial_shipment: 100%</title></path><text x="709.0" y="423" font-size="11" fill="#1f2328">100%</text>
+<path d="M230,428 h-2.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h--2.5 z" fill="#00b894"><title>qwen3:8b (16k ctx) [assisted] - partial_shipment: 0%</title></path><text x="236.5" y="439" font-size="11" fill="#1f2328">0%</text>
+<path d="M230,444 h-2.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h--2.5 z" fill="#f2a600"><title>qwen3:8b (4k default ctx) - partial_shipment: 0%</title></path><text x="236.5" y="455" font-size="11" fill="#1f2328">0%</text>
+<text x="220" y="507.0" font-size="12" fill="#1f2328" text-anchor="end">missing_tracking</text>
+<path d="M230,472 h233.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-233.0 z" fill="#257de0"><title>gpt-5 - missing_tracking: 50%</title></path><text x="472.0" y="483" font-size="11" fill="#1f2328">50%</text>
+<path d="M230,488 h470.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-470.0 z" fill="#f47230"><title>qwen3:8b (16k ctx) - missing_tracking: 100%</title></path><text x="709.0" y="499" font-size="11" fill="#1f2328">100%</text>
+<path d="M230,504 h470.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-470.0 z" fill="#00b894"><title>qwen3:8b (16k ctx) [assisted] - missing_tracking: 100%</title></path><text x="709.0" y="515" font-size="11" fill="#1f2328">100%</text>
+<path d="M230,520 h-2.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h--2.5 z" fill="#f2a600"><title>qwen3:8b (4k default ctx) - missing_tracking: 0%</title></path><text x="236.5" y="531" font-size="11" fill="#1f2328">0%</text>
+<text x="220" y="583.0" font-size="12" fill="#1f2328" text-anchor="end">multi_location</text>
+<path d="M230,548 h470.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-470.0 z" fill="#257de0"><title>gpt-5 - multi_location: 100%</title></path><text x="709.0" y="559" font-size="11" fill="#1f2328">100%</text>
+<path d="M230,564 h-2.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h--2.5 z" fill="#f47230"><title>qwen3:8b (16k ctx) - multi_location: 0%</title></path><text x="236.5" y="575" font-size="11" fill="#1f2328">0%</text>
+<path d="M230,580 h-2.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h--2.5 z" fill="#00b894"><title>qwen3:8b (16k ctx) [assisted] - multi_location: 0%</title></path><text x="236.5" y="591" font-size="11" fill="#1f2328">0%</text>
+<path d="M230,596 h-2.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h--2.5 z" fill="#f2a600"><title>qwen3:8b (4k default ctx) - multi_location: 0%</title></path><text x="236.5" y="607" font-size="11" fill="#1f2328">0%</text>
+<text x="220" y="659.0" font-size="12" fill="#1f2328" text-anchor="end">no_action</text>
+<path d="M230,624 h470.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-470.0 z" fill="#257de0"><title>gpt-5 - no_action: 100%</title></path><text x="709.0" y="635" font-size="11" fill="#1f2328">100%</text>
+<path d="M230,640 h153.8 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-153.8 z" fill="#f47230"><title>qwen3:8b (16k ctx) - no_action: 33%</title></path><text x="392.8" y="651" font-size="11" fill="#1f2328">33%</text>
+<path d="M230,656 h312.2 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-312.2 z" fill="#00b894"><title>qwen3:8b (16k ctx) [assisted] - no_action: 67%</title></path><text x="551.2" y="667" font-size="11" fill="#1f2328">67%</text>
+<path d="M230,672 h-2.5 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h--2.5 z" fill="#f2a600"><title>qwen3:8b (4k default ctx) - no_action: 0%</title></path><text x="236.5" y="683" font-size="11" fill="#1f2328">0%</text>
+<text x="220" y="735.0" font-size="12" fill="#1f2328" text-anchor="end">clarification</text>
+<path d="M230,700 h470.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-470.0 z" fill="#257de0"><title>gpt-5 - clarification: 100%</title></path><text x="709.0" y="711" font-size="11" fill="#1f2328">100%</text>
+<path d="M230,716 h470.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-470.0 z" fill="#f47230"><title>qwen3:8b (16k ctx) - clarification: 100%</title></path><text x="709.0" y="727" font-size="11" fill="#1f2328">100%</text>
+<path d="M230,732 h470.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-470.0 z" fill="#00b894"><title>qwen3:8b (16k ctx) [assisted] - clarification: 100%</title></path><text x="709.0" y="743" font-size="11" fill="#1f2328">100%</text>
+<path d="M230,748 h470.0 a4,4 0 0 1 4,4 v6 a4,4 0 0 1 -4,4 h-470.0 z" fill="#f2a600"><title>qwen3:8b (4k default ctx) - clarification: 100%</title></path><text x="709.0" y="759" font-size="11" fill="#1f2328">100%</text>
+</svg>

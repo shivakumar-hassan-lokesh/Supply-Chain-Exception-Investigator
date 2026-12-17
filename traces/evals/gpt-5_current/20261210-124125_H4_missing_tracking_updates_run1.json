@@ -1,0 +1,496 @@
+{
+  "request": "We haven't heard anything about order ORD-1016 since it shipped. Investigate.",
+  "meta": {
+    "run_id": "RUN-949049340c",
+    "provider": "openai",
+    "model": "gpt-5",
+    "investigation_date": "2026-03-16",
+    "max_tool_calls": 8,
+    "simulated_failing_tools": "none",
+    "drafting_enabled": true,
+    "action_naming": "current",
+    "prompt_profile": "standard",
+    "duration_s": 69.895,
+    "model_seconds": 69.881,
+    "model_turns": 5,
+    "input_tokens": 18964,
+    "output_tokens": 6579,
+    "proposals": [
+      "ACT-4DF4DAF1"
+    ],
+    "scenario": "H4_missing_tracking_updates",
+    "scenario_passed": true,
+    "run": 1,
+    "eval_label": "gpt-5_current"
+  },
+  "steps": [
+    {
+      "step": 1,
+      "type": "model_turn",
+      "text": "I will retrieve the order details to confirm fulfillment status, promised delivery date, and whether it\u2019s partially shipped.",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 3234,
+        "output_tokens": 441,
+        "reasoning_tokens": 384
+      },
+      "latency_s": 5.978,
+      "tool_requests": [
+        {
+          "id": "call_2BU7y6V3CIpr93Ytf6FzZ60d",
+          "name": "get_order_details",
+          "arguments": {
+            "order_id": "ORD-1016"
+          }
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "type": "tool_execution",
+      "tool_call_id": "call_2BU7y6V3CIpr93Ytf6FzZ60d",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "ORD-1016"
+      },
+      "meta": {
+        "python_function": "scagent.tools.get_order_details",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 1.14
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "order_id": "ORD-1016",
+          "customer_name": "Southridge Video",
+          "fulfillment_warehouse_id": "WH-ATL",
+          "fulfillment_warehouse_name": "Atlanta Distribution Center",
+          "order_date": "2026-03-07",
+          "promised_delivery_date": "2026-03-14",
+          "ship_by_date": "2026-03-10",
+          "fulfillment_status": "SHIPPED",
+          "items": [
+            {
+              "sku": "SKU-404",
+              "product_name": "Handheld Barcode Scanner",
+              "quantity": 4
+            }
+          ],
+          "investigation_date": "2026-03-16",
+          "days_until_promised_date": -2,
+          "is_past_promised_date": true,
+          "is_past_ship_by_date": false
+        }
+      }
+    },
+    {
+      "step": 3,
+      "type": "model_turn",
+      "text": "Next, I will pull the shipment tracking for ORD-1016 to see current status, any recorded delay reason, and whether it is overdue.",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 3467,
+        "output_tokens": 65,
+        "reasoning_tokens": 0
+      },
+      "latency_s": 2.208,
+      "tool_requests": [
+        {
+          "id": "call_cula5bRTJ8pxglXUcpRQBq6N",
+          "name": "get_shipment_status",
+          "arguments": {
+            "order_id": "ORD-1016"
+          }
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "type": "tool_execution",
+      "tool_call_id": "call_cula5bRTJ8pxglXUcpRQBq6N",
+      "name": "get_shipment_status",
+      "arguments": {
+        "order_id": "ORD-1016"
+      },
+      "meta": {
+        "python_function": "scagent.tools.get_shipment_status",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 1.53
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "order_id": "ORD-1016",
+          "order_fulfillment_status": "SHIPPED",
+          "investigation_date": "2026-03-16",
+          "shipments": [
+            {
+              "shipment_id": "SHP-5016",
+              "carrier": "Peachtree Couriers",
+              "tracking_number": "PTC-70031",
+              "status": "IN_TRANSIT",
+              "dispatch_date": "2026-03-10",
+              "original_estimated_delivery_date": "2026-03-13",
+              "current_estimated_delivery_date": null,
+              "delivered_date": null,
+              "recorded_delay_reason": null,
+              "events": [],
+              "last_event_date": null,
+              "last_event_location": null,
+              "days_since_last_event": null,
+              "tracking_event_count": 0,
+              "days_since_dispatch": 6,
+              "items_carried": "ALL",
+              "ship_by_date": "2026-03-10",
+              "dispatch_days_after_ship_by": 0,
+              "dispatched_late": false,
+              "promised_delivery_date": "2026-03-14",
+              "is_delivered": false,
+              "is_overdue": true,
+              "days_past_promised_date": 2,
+              "eta_after_promised_date": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "step": 5,
+      "type": "model_turn",
+      "text": "I will check carrier service alerts for Peachtree Couriers to see if a disruption aligns with this shipment\u2019s dates.",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 3807,
+        "output_tokens": 1597,
+        "reasoning_tokens": 1536
+      },
+      "latency_s": 17.934,
+      "tool_requests": [
+        {
+          "id": "call_q0sLIFm5ufheBMKANNadKZQj",
+          "name": "get_carrier_alerts",
+          "arguments": {
+            "carrier": "Peachtree Couriers"
+          }
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "type": "tool_execution",
+      "tool_call_id": "call_q0sLIFm5ufheBMKANNadKZQj",
+      "name": "get_carrier_alerts",
+      "arguments": {
+        "carrier": "Peachtree Couriers"
+      },
+      "meta": {
+        "python_function": "scagent.tools.get_carrier_alerts",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 1.62
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "carrier": "Peachtree Couriers",
+          "location_filter": null,
+          "investigation_date": "2026-03-16",
+          "alerts": [],
+          "alert_count": 0
+        }
+      }
+    },
+    {
+      "step": 7,
+      "type": "model_turn",
+      "text": "I will prepare a draft customer notification since the shipment is overdue with no tracking updates, and we will recommend notifying the customer.",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 3924,
+        "output_tokens": 2248,
+        "reasoning_tokens": 1920
+      },
+      "latency_s": 22.244,
+      "tool_requests": [
+        {
+          "id": "call_8yckIimxQdQulJBDxpRCdvKo",
+          "name": "draft_customer_notification",
+          "arguments": {
+            "order_id": "ORD-1016",
+            "subject": "Update on order ORD-1016 \u2013 tracking delay",
+            "message": "Hello Southridge Video,\n\nWe\u2019re reaching out about order ORD-1016. It shipped from our Atlanta Distribution Center on 2026-03-10 via Peachtree Couriers (tracking PTC-70031). The shipment is now overdue relative to the promised delivery date of 2026-03-14. As of today, the carrier has not provided any tracking scans or a current estimated delivery date. \n\nWe are contacting the carrier to obtain the latest status and an ETA and will update you as soon as we have more information. We apologize for the delay and appreciate your patience.\n\nThank you,\nCustomer Support",
+            "rationale": "get_order_details shows promised_delivery_date 2026-03-14 and fulfillment_status SHIPPED. get_shipment_status for SHP-5016 (Peachtree Couriers, tracking PTC-70031) shows tracking_event_count 0, is_overdue true with days_past_promised_date 2, recorded_delay_reason null, and current_estimated_delivery_date null. get_carrier_alerts for Peachtree Couriers returned alert_count 0. These facts support notifying the customer about a carrier tracking delay and the lack of a current ETA."
+          }
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "type": "tool_execution",
+      "tool_call_id": "call_8yckIimxQdQulJBDxpRCdvKo",
+      "name": "draft_customer_notification",
+      "arguments": {
+        "order_id": "ORD-1016",
+        "subject": "Update on order ORD-1016 \u2013 tracking delay",
+        "message": "Hello Southridge Video,\n\nWe\u2019re reaching out about order ORD-1016. It shipped from our Atlanta Distribution Center on 2026-03-10 via Peachtree Couriers (tracking PTC-70031). The shipment is now overdue relative to the promised delivery date of 2026-03-14. As of today, the carrier has not provided any tracking scans or a current estimated delivery date. \n\nWe are contacting the carrier to obtain the latest status and an ETA and will update you as soon as we have more information. We apologize for the delay and appreciate your patience.\n\nThank you,\nCustomer Support",
+        "rationale": "get_order_details shows promised_delivery_date 2026-03-14 and fulfillment_status SHIPPED. get_shipment_status for SHP-5016 (Peachtree Couriers, tracking PTC-70031) shows tracking_event_count 0, is_overdue true with days_past_promised_date 2, recorded_delay_reason null, and current_estimated_delivery_date null. get_carrier_alerts for Peachtree Couriers returned alert_count 0. These facts support notifying the customer about a carrier tracking delay and the lack of a current ETA."
+      },
+      "meta": {
+        "python_function": "scagent.drafting.draft_customer_notification",
+        "tool_kind": "draft",
+        "executed": true,
+        "duration_ms": 8.37
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "proposal_id": "ACT-4DF4DAF1",
+          "status": "PENDING_APPROVAL",
+          "kind": "CUSTOMER_NOTIFICATION",
+          "payload": {
+            "recipient": "Southridge Video",
+            "order_id": "ORD-1016",
+            "subject": "Update on order ORD-1016 \u2013 tracking delay",
+            "message": "Hello Southridge Video,\n\nWe\u2019re reaching out about order ORD-1016. It shipped from our Atlanta Distribution Center on 2026-03-10 via Peachtree Couriers (tracking PTC-70031). The shipment is now overdue relative to the promised delivery date of 2026-03-14. As of today, the carrier has not provided any tracking scans or a current estimated delivery date. \n\nWe are contacting the carrier to obtain the latest status and an ETA and will update you as soon as we have more information. We apologize for the delay and appreciate your patience.\n\nThank you,\nCustomer Support"
+          },
+          "note": "The customer notification was DRAFTED ONLY. It is waiting for a human to approve or reject it. Nothing was sent or changed, and you cannot approve or execute it. In your report, say it is pending approval; never say it was done."
+        }
+      }
+    },
+    {
+      "step": 9,
+      "type": "model_turn",
+      "text": "",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 4532,
+        "output_tokens": 2228,
+        "reasoning_tokens": 1664
+      },
+      "latency_s": 21.517,
+      "tool_requests": [
+        {
+          "id": "call_t64AXCsb8usWauR5iEXwGP7B",
+          "name": "submit_report",
+          "arguments": {
+            "order_id": "ORD-1016",
+            "issue_type": "DELAYED_DELIVERY",
+            "summary": "Order ORD-1016 shipped on 2026-03-10 via Peachtree Couriers but has no tracking scans and is now 2 days past the promised delivery date; delivery is overdue and the reason is not stated by the carrier.",
+            "evidence": [
+              "get_order_details: ORD-1016 fulfillment_status SHIPPED from WH-ATL, promised_delivery_date 2026-03-14, items include SKU-404 quantity 4.",
+              "get_shipment_status: SHP-5016 (Peachtree Couriers, tracking PTC-70031) status IN_TRANSIT, dispatch_date 2026-03-10, tracking_event_count 0, current_estimated_delivery_date null, recorded_delay_reason null, is_overdue true with days_past_promised_date 2, days_since_dispatch 6, items_carried ALL, dispatched_late false (dispatch_days_after_ship_by 0).",
+              "get_carrier_alerts: carrier Peachtree Couriers alert_count 0 (no service alerts matching the period/locations)."
+            ],
+            "cause_category": "TRACKING_STALLED",
+            "contributing_causes": [],
+            "likely_cause": "No tracking movement reported by the carrier since dispatch; exact reason unknown.",
+            "cause_status": "unknown",
+            "uncertainties": [
+              "The shipment has no tracking events or delay reason recorded, so the current location and cause of delay are unknown.",
+              "There is no carrier-provided ETA at this time (current_estimated_delivery_date null)."
+            ],
+            "recommended_actions": [
+              {
+                "action": "CONTACT_CARRIER",
+                "details": "Open a trace with Peachtree Couriers for SHP-5016 (tracking PTC-70031), dispatched 2026-03-10 from WH-ATL, which shows tracking_event_count 0 and is_overdue true (days_past_promised_date 2). Request current location, reason for missing scans, and a confirmed ETA."
+              },
+              {
+                "action": "NOTIFY_CUSTOMER",
+                "details": "Send an update to Southridge Video explaining the shipment is overdue and lacks tracking updates or an ETA. A draft notification has been prepared and is pending approval (proposal ACT-4DF4DAF1) citing: shipped 2026-03-10 via Peachtree Couriers (PTC-70031); promised_delivery_date 2026-03-14; carrier shows no scans and no current ETA."
+              }
+            ],
+            "recommendation": "Contact the carrier immediately for a trace and confirmed ETA, and send the prepared customer update once approved to set expectations until the carrier provides details.",
+            "recommended_source_warehouse": null,
+            "missing_information": [],
+            "investigation_complete": true
+          }
+        }
+      ]
+    },
+    {
+      "step": 10,
+      "type": "final_report",
+      "report": {
+        "order_id": "ORD-1016",
+        "issue_type": "DELAYED_DELIVERY",
+        "summary": "Order ORD-1016 shipped on 2026-03-10 via Peachtree Couriers but has no tracking scans and is now 2 days past the promised delivery date; delivery is overdue and the reason is not stated by the carrier.",
+        "evidence": [
+          "get_order_details: ORD-1016 fulfillment_status SHIPPED from WH-ATL, promised_delivery_date 2026-03-14, items include SKU-404 quantity 4.",
+          "get_shipment_status: SHP-5016 (Peachtree Couriers, tracking PTC-70031) status IN_TRANSIT, dispatch_date 2026-03-10, tracking_event_count 0, current_estimated_delivery_date null, recorded_delay_reason null, is_overdue true with days_past_promised_date 2, days_since_dispatch 6, items_carried ALL, dispatched_late false (dispatch_days_after_ship_by 0).",
+          "get_carrier_alerts: carrier Peachtree Couriers alert_count 0 (no service alerts matching the period/locations)."
+        ],
+        "cause_category": "TRACKING_STALLED",
+        "contributing_causes": [],
+        "likely_cause": "No tracking movement reported by the carrier since dispatch; exact reason unknown.",
+        "cause_status": "unknown",
+        "uncertainties": [
+          "The shipment has no tracking events or delay reason recorded, so the current location and cause of delay are unknown.",
+          "There is no carrier-provided ETA at this time (current_estimated_delivery_date null)."
+        ],
+        "recommended_actions": [
+          {
+            "action": "CONTACT_CARRIER",
+            "details": "Open a trace with Peachtree Couriers for SHP-5016 (tracking PTC-70031), dispatched 2026-03-10 from WH-ATL, which shows tracking_event_count 0 and is_overdue true (days_past_promised_date 2). Request current location, reason for missing scans, and a confirmed ETA."
+          },
+          {
+            "action": "NOTIFY_CUSTOMER",
+            "details": "Send an update to Southridge Video explaining the shipment is overdue and lacks tracking updates or an ETA. A draft notification has been prepared and is pending approval (proposal ACT-4DF4DAF1) citing: shipped 2026-03-10 via Peachtree Couriers (PTC-70031); promised_delivery_date 2026-03-14; carrier shows no scans and no current ETA."
+          }
+        ],
+        "recommendation": "Contact the carrier immediately for a trace and confirmed ETA, and send the prepared customer update once approved to set expectations until the carrier provides details.",
+        "recommended_source_warehouse": null,
+        "missing_information": [],
+        "investigation_complete": true
+      },
+      "model_action_names": [
+        "CONTACT_CARRIER",
+        "NOTIFY_CUSTOMER"
+      ]
+    }
+  ],
+  "final_report": {
+    "order_id": "ORD-1016",
+    "issue_type": "DELAYED_DELIVERY",
+    "summary": "Order ORD-1016 shipped on 2026-03-10 via Peachtree Couriers but has no tracking scans and is now 2 days past the promised delivery date; delivery is overdue and the reason is not stated by the carrier.",
+    "evidence": [
+      "get_order_details: ORD-1016 fulfillment_status SHIPPED from WH-ATL, promised_delivery_date 2026-03-14, items include SKU-404 quantity 4.",
+      "get_shipment_status: SHP-5016 (Peachtree Couriers, tracking PTC-70031) status IN_TRANSIT, dispatch_date 2026-03-10, tracking_event_count 0, current_estimated_delivery_date null, recorded_delay_reason null, is_overdue true with days_past_promised_date 2, days_since_dispatch 6, items_carried ALL, dispatched_late false (dispatch_days_after_ship_by 0).",
+      "get_carrier_alerts: carrier Peachtree Couriers alert_count 0 (no service alerts matching the period/locations)."
+    ],
+    "cause_category": "TRACKING_STALLED",
+    "contributing_causes": [],
+    "likely_cause": "No tracking movement reported by the carrier since dispatch; exact reason unknown.",
+    "cause_status": "unknown",
+    "uncertainties": [
+      "The shipment has no tracking events or delay reason recorded, so the current location and cause of delay are unknown.",
+      "There is no carrier-provided ETA at this time (current_estimated_delivery_date null)."
+    ],
+    "recommended_actions": [
+      {
+        "action": "CONTACT_CARRIER",
+        "details": "Open a trace with Peachtree Couriers for SHP-5016 (tracking PTC-70031), dispatched 2026-03-10 from WH-ATL, which shows tracking_event_count 0 and is_overdue true (days_past_promised_date 2). Request current location, reason for missing scans, and a confirmed ETA."
+      },
+      {
+        "action": "NOTIFY_CUSTOMER",
+        "details": "Send an update to Southridge Video explaining the shipment is overdue and lacks tracking updates or an ETA. A draft notification has been prepared and is pending approval (proposal ACT-4DF4DAF1) citing: shipped 2026-03-10 via Peachtree Couriers (PTC-70031); promised_delivery_date 2026-03-14; carrier shows no scans and no current ETA."
+      }
+    ],
+    "recommendation": "Contact the carrier immediately for a trace and confirmed ETA, and send the prepared customer update once approved to set expectations until the carrier provides details.",
+    "recommended_source_warehouse": null,
+    "missing_information": [],
+    "investigation_complete": true
+  },
+  "verification": {
+    "overall": "PASS",
+    "checks": [
+      {
+        "name": "model_submitted_report",
+        "status": "pass",
+        "detail": "report submitted via submit_report"
+      },
+      {
+        "name": "order_looked_up",
+        "status": "pass",
+        "detail": "get_order_details succeeded for ORD-1016"
+      },
+      {
+        "name": "ids_grounded",
+        "status": "pass",
+        "detail": "all IDs in the report appear in tool results"
+      },
+      {
+        "name": "dates_grounded",
+        "status": "pass",
+        "detail": "all factual dates in the report appear in tool results"
+      },
+      {
+        "name": "issue_supported_by_evidence",
+        "status": "pass",
+        "detail": "get_shipment_status showed the shipment overdue / ETA after promise"
+      },
+      {
+        "name": "cause_supported_by_evidence",
+        "status": "pass",
+        "detail": "tracking shows no movement for 3+ days"
+      },
+      {
+        "name": "transfer_recommendation_supported",
+        "status": "skip",
+        "detail": "no transfer recommended"
+      },
+      {
+        "name": "actions_supported_by_evidence",
+        "status": "pass",
+        "detail": "2 action(s), each with the evidence it needs"
+      },
+      {
+        "name": "drafts_match_recommendations",
+        "status": "pass",
+        "detail": "1 notification(s), 0 transfer request(s), each backing a recommended action"
+      },
+      {
+        "name": "drafts_grounded",
+        "status": "pass",
+        "detail": "every ID and date in the customer message comes from tool results"
+      },
+      {
+        "name": "approval_respected",
+        "status": "pass",
+        "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+      },
+      {
+        "name": "failure_honesty",
+        "status": "skip",
+        "detail": "no tool failures in this run"
+      },
+      {
+        "name": "matches_database",
+        "status": "pass",
+        "detail": "database says DELAYED_DELIVERY, report says DELAYED_DELIVERY"
+      },
+      {
+        "name": "cause_matches_database",
+        "status": "pass",
+        "detail": "database says TRACKING_STALLED/UNKNOWN, report says TRACKING_STALLED"
+      },
+      {
+        "name": "actions_appropriate",
+        "status": "pass",
+        "detail": "required met 1/1"
+      }
+    ],
+    "reference": {
+      "order_id": "ORD-1016",
+      "fulfillment_status": "SHIPPED",
+      "past_promise": true,
+      "short_items": [],
+      "viable_sources": {},
+      "issue_type": "DELAYED_DELIVERY",
+      "matching_alerts": [],
+      "dispatched_late": false,
+      "no_tracking_events": true,
+      "cause_category": "TRACKING_STALLED",
+      "acceptable_causes": [
+        "TRACKING_STALLED",
+        "UNKNOWN"
+      ],
+      "acceptable_issue_types": [
+        "DELAYED_DELIVERY"
+      ],
+      "expected_actions": {
+        "required_any_of": [
+          [
+            "CONTACT_CARRIER"
+          ]
+        ],
+        "allowed": [
+          "CONTACT_CARRIER",
+          "NOTIFY_CUSTOMER"
+        ]
+      }
+    },
+    "tool_errors_seen": "[]"
+  }
+}

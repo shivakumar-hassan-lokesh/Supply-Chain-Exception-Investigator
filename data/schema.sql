@@ -2,6 +2,7 @@
 -- All data is fictional. Tools only ever READ from these tables.
 
 DROP TABLE IF EXISTS carrier_alerts;
+DROP TABLE IF EXISTS shipment_items;
 DROP TABLE IF EXISTS shipment_events;
 DROP TABLE IF EXISTS shipments;
 DROP TABLE IF EXISTS inventory;
@@ -29,7 +30,7 @@ CREATE TABLE orders (
     promised_delivery_date TEXT NOT NULL,    -- ISO date YYYY-MM-DD
     ship_by_date           TEXT NOT NULL,    -- date the warehouse planned to dispatch
     fulfillment_status     TEXT NOT NULL
-        CHECK (fulfillment_status IN ('PENDING_FULFILLMENT', 'SHIPPED', 'DELIVERED'))
+        CHECK (fulfillment_status IN ('PENDING_FULFILLMENT', 'PARTIALLY_SHIPPED', 'SHIPPED', 'DELIVERED'))
 );
 
 CREATE TABLE order_items (
@@ -60,6 +61,14 @@ CREATE TABLE shipments (
     current_estimated_date  TEXT,             -- NULL when the carrier gave no revised estimate
     delivered_date          TEXT,
     delay_reason            TEXT              -- NULL when no delay has been recorded
+);
+
+-- What each shipment carried. Optional: a shipment with no rows here carried the whole order.
+CREATE TABLE shipment_items (
+    shipment_id TEXT NOT NULL REFERENCES shipments(shipment_id),
+    sku         TEXT NOT NULL REFERENCES products(sku),
+    quantity    INTEGER NOT NULL CHECK (quantity > 0),
+    PRIMARY KEY (shipment_id, sku)
 );
 
 CREATE TABLE shipment_events (

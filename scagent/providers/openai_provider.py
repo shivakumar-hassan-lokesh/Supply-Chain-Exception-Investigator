@@ -60,7 +60,8 @@ class OpenAIProvider:
             stop_reason=choice.finish_reason or "",
             usage={
                 "input_tokens": getattr(usage, "prompt_tokens", None),
-                "output_tokens": getattr(usage, "completion_tokens", None),
+                "output_tokens": getattr(usage, "completion_tokens", None),  # includes reasoning tokens
+                "reasoning_tokens": getattr(getattr(usage, "completion_tokens_details", None), "reasoning_tokens", None),
             },
             refused=bool(getattr(msg, "refusal", None)),
         )

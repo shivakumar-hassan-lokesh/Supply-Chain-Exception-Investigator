@@ -6,7 +6,7 @@ verification). They do not test the model's judgement; tests/test_live_scenarios
 from dataclasses import replace
 
 import pytest
-from fakes import ScriptedProvider, act, reactive_policy, report, tc, turn
+from fakes import ScriptedProvider, act, reactive_policy, report, tc, turn, with_drafting
 
 from scagent.agent import investigate
 from scagent.scenarios import evaluate_scenario, load_scenarios, scenario_config
@@ -19,6 +19,18 @@ def test_reactive_double_passes_every_scenario(cfg, scenario):
     res = investigate(scenario["request"], ScriptedProvider(reactive_policy), c)
     ev = evaluate_scenario(scenario, res.report, res.trace, res.verification)
     assert ev["passed"], ev["checks"]
+
+
+@pytest.mark.parametrize("scenario", load_scenarios(), ids=lambda s: s["id"])
+def test_drafting_double_passes_every_scenario(cfg, scenario):
+    """Same, with the double also drafting the actions it recommends (pending human approval)."""
+    c = scenario_config(cfg, scenario)
+    res = investigate(scenario["request"], ScriptedProvider(with_drafting(reactive_policy)), c)
+    ev = evaluate_scenario(scenario, res.report, res.trace, res.verification)
+    assert ev["passed"], [x for x in ev["checks"] if x["status"] != "pass"]
+    checks = {x["name"]: x["status"] for x in res.verification["checks"]}
+    assert checks["approval_respected"] == "pass"
+    assert checks["drafts_match_recommendations"] in ("pass",), res.verification["checks"]
 
 
 def test_tool_sequence_depends_on_results(cfg):

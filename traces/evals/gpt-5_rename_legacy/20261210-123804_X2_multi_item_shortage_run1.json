@@ -1,0 +1,513 @@
+{
+  "request": "Investigate the hold-up on order ORD-1008.",
+  "meta": {
+    "run_id": "RUN-4df846160f",
+    "provider": "openai",
+    "model": "gpt-5",
+    "investigation_date": "2026-03-16",
+    "max_tool_calls": 8,
+    "simulated_failing_tools": "none",
+    "drafting_enabled": false,
+    "action_naming": "legacy",
+    "prompt_profile": "standard",
+    "duration_s": 48.759,
+    "model_seconds": 48.752,
+    "model_turns": 5,
+    "input_tokens": 15542,
+    "output_tokens": 3473,
+    "scenario": "X2_multi_item_shortage",
+    "scenario_passed": true,
+    "run": 1,
+    "eval_label": "gpt-5_rename_legacy"
+  },
+  "steps": [
+    {
+      "step": 1,
+      "type": "model_turn",
+      "text": "I\u2019m pulling the order details to confirm its status, promised delivery date, items, and fulfillment warehouse.",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 2727,
+        "output_tokens": 56,
+        "reasoning_tokens": 0
+      },
+      "latency_s": 1.948,
+      "tool_requests": [
+        {
+          "id": "call_qBtrezXJfZNTytIBV8E155Ul",
+          "name": "get_order_details",
+          "arguments": {
+            "order_id": "ORD-1008"
+          }
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "type": "tool_execution",
+      "tool_call_id": "call_qBtrezXJfZNTytIBV8E155Ul",
+      "name": "get_order_details",
+      "arguments": {
+        "order_id": "ORD-1008"
+      },
+      "meta": {
+        "python_function": "scagent.tools.get_order_details",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 1.15
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "order_id": "ORD-1008",
+          "customer_name": "Woodgrove Clinic",
+          "fulfillment_warehouse_id": "WH-DAL",
+          "fulfillment_warehouse_name": "Dallas Distribution Center",
+          "order_date": "2026-03-11",
+          "promised_delivery_date": "2026-03-17",
+          "ship_by_date": "2026-03-16",
+          "fulfillment_status": "PENDING_FULFILLMENT",
+          "items": [
+            {
+              "sku": "SKU-303",
+              "product_name": "LED Panel Light 60W",
+              "quantity": 30
+            },
+            {
+              "sku": "SKU-606",
+              "product_name": "Nitrile Safety Gloves (box of 100)",
+              "quantity": 100
+            }
+          ],
+          "investigation_date": "2026-03-16",
+          "days_until_promised_date": 1,
+          "is_past_promised_date": false,
+          "is_past_ship_by_date": false
+        }
+      }
+    },
+    {
+      "step": 3,
+      "type": "model_turn",
+      "text": "I\u2019m checking current stock for SKU-303 at WH-DAL to see if inventory can cover the ordered quantity.",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 2996,
+        "output_tokens": 382,
+        "reasoning_tokens": 320
+      },
+      "latency_s": 6.315,
+      "tool_requests": [
+        {
+          "id": "call_wx3p1tZBSvHblIJGORggKzrS",
+          "name": "check_inventory",
+          "arguments": {
+            "sku": "SKU-303",
+            "warehouse_id": "WH-DAL"
+          }
+        }
+      ]
+    },
+    {
+      "step": 4,
+      "type": "tool_execution",
+      "tool_call_id": "call_wx3p1tZBSvHblIJGORggKzrS",
+      "name": "check_inventory",
+      "arguments": {
+        "sku": "SKU-303",
+        "warehouse_id": "WH-DAL"
+      },
+      "meta": {
+        "python_function": "scagent.tools.check_inventory",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 0.8
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "sku": "SKU-303",
+          "warehouse_id": "WH-DAL",
+          "on_hand": 22,
+          "reserved": 2,
+          "available": 20,
+          "inventory_record_exists": true
+        }
+      }
+    },
+    {
+      "step": 5,
+      "type": "model_turn",
+      "text": "I\u2019m checking current stock for SKU-606 at WH-DAL as well, since every line item must be covered.",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 3114,
+        "output_tokens": 57,
+        "reasoning_tokens": 0
+      },
+      "latency_s": 1.367,
+      "tool_requests": [
+        {
+          "id": "call_GNGf61uDLpSJCUtNVhmSiPCC",
+          "name": "check_inventory",
+          "arguments": {
+            "sku": "SKU-606",
+            "warehouse_id": "WH-DAL"
+          }
+        }
+      ]
+    },
+    {
+      "step": 6,
+      "type": "tool_execution",
+      "tool_call_id": "call_GNGf61uDLpSJCUtNVhmSiPCC",
+      "name": "check_inventory",
+      "arguments": {
+        "sku": "SKU-606",
+        "warehouse_id": "WH-DAL"
+      },
+      "meta": {
+        "python_function": "scagent.tools.check_inventory",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 2.22
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "sku": "SKU-606",
+          "warehouse_id": "WH-DAL",
+          "on_hand": 250,
+          "reserved": 0,
+          "available": 250,
+          "inventory_record_exists": true
+        }
+      }
+    },
+    {
+      "step": 7,
+      "type": "model_turn",
+      "text": "I\u2019m searching other warehouses for SKU-303 to see if any single site can cover the 10-unit shortfall.",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 3233,
+        "output_tokens": 392,
+        "reasoning_tokens": 320
+      },
+      "latency_s": 6.78,
+      "tool_requests": [
+        {
+          "id": "call_Q6QetqpQKTOJACLP4RGI2SrX",
+          "name": "find_alternative_stock",
+          "arguments": {
+            "sku": "SKU-303",
+            "required_quantity": 10,
+            "exclude_warehouse_id": "WH-DAL"
+          }
+        }
+      ]
+    },
+    {
+      "step": 8,
+      "type": "tool_execution",
+      "tool_call_id": "call_Q6QetqpQKTOJACLP4RGI2SrX",
+      "name": "find_alternative_stock",
+      "arguments": {
+        "sku": "SKU-303",
+        "required_quantity": 10,
+        "exclude_warehouse_id": "WH-DAL"
+      },
+      "meta": {
+        "python_function": "scagent.tools.find_alternative_stock",
+        "tool_kind": "read",
+        "executed": true,
+        "duration_ms": 0.84
+      },
+      "result": {
+        "ok": true,
+        "data": {
+          "sku": "SKU-303",
+          "required_quantity": 10,
+          "excluded_warehouse_id": "WH-DAL",
+          "warehouses_checked": [
+            {
+              "warehouse_id": "WH-BOS",
+              "warehouse_name": "Boston Distribution Center",
+              "available": 50,
+              "can_cover_required_quantity": true
+            },
+            {
+              "warehouse_id": "WH-ATL",
+              "warehouse_name": "Atlanta Distribution Center",
+              "available": 6,
+              "can_cover_required_quantity": false
+            },
+            {
+              "warehouse_id": "WH-CHI",
+              "warehouse_name": "Chicago Distribution Center",
+              "available": 5,
+              "can_cover_required_quantity": false
+            }
+          ],
+          "warehouses_with_sufficient_stock": [
+            "WH-BOS"
+          ],
+          "total_available_in_checked_warehouses": 61
+        }
+      }
+    },
+    {
+      "step": 9,
+      "type": "model_turn",
+      "text": "",
+      "stop_reason": "tool_calls",
+      "usage": {
+        "input_tokens": 3472,
+        "output_tokens": 2586,
+        "reasoning_tokens": 1984
+      },
+      "latency_s": 32.342,
+      "tool_requests": [
+        {
+          "id": "call_3BPjc6q7SIozZfVW009Mwxr7",
+          "name": "submit_report",
+          "arguments": {
+            "order_id": "ORD-1008",
+            "issue_type": "INSUFFICIENT_INVENTORY",
+            "summary": "Order ORD-1008 is held at WH-DAL due to a 10-unit shortfall of SKU-303; the other line item has ample stock. The order has not shipped yet and the promised delivery date is 2026-03-17.",
+            "evidence": [
+              "get_order_details: ORD-1008 fulfillment_status PENDING_FULFILLMENT at WH-DAL; promised_delivery_date 2026-03-17; ship_by_date 2026-03-16; is_past_promised_date false.",
+              "check_inventory: SKU-303 at WH-DAL available 20 (on_hand 22, reserved 2) vs ordered 30 \u2014 shortfall 10.",
+              "check_inventory: SKU-606 at WH-DAL available 250 (on_hand 250, reserved 0) vs ordered 100 \u2014 sufficient stock.",
+              "find_alternative_stock: SKU-303 required_quantity 10; WH-BOS available 50 can_cover_required_quantity true (WH-ATL 6 false; WH-CHI 5 false)."
+            ],
+            "cause_category": "STOCK_SHORTAGE",
+            "contributing_causes": [],
+            "likely_cause": "Insufficient available stock of SKU-303 at WH-DAL (20 available vs 30 ordered), leaving a 10-unit shortfall that prevents fulfillment.",
+            "cause_status": "confirmed",
+            "uncertainties": [
+              "Whether a transfer from WH-BOS can arrive in time to meet the 2026-03-17 promised date is unknown (no transfer transit times provided).",
+              "Customer approval for a partial shipment is not recorded in the available data."
+            ],
+            "recommended_actions": [
+              {
+                "action": "TRANSFER_STOCK",
+                "details": "Initiate an immediate transfer of 10 units of SKU-303 from WH-BOS to WH-DAL to cover the shortfall (find_alternative_stock: WH-BOS available 50, can_cover_required_quantity true; check_inventory: shortage of 10 at WH-DAL)."
+              },
+              {
+                "action": "SHIP_PARTIAL",
+                "details": "Ship what is available from WH-DAL now to minimize delay: 20 units of SKU-303 and 100 units of SKU-606 (check_inventory shows availability). Confirm with customer if partials are acceptable."
+              },
+              {
+                "action": "NOTIFY_CUSTOMER",
+                "details": "Inform Woodgrove Clinic that the order will be split due to a 10-unit shortage of SKU-303 at WH-DAL and provide a revised ETA for the remaining 10 units after the WH-BOS transfer (cite check_inventory shortage and transfer plan)."
+              }
+            ],
+            "recommendation": "Transfer 10 units of SKU-303 from WH-BOS to WH-DAL, ship the available items now as a partial, and notify the customer with the revised plan and ETA.",
+            "recommended_source_warehouse": "WH-BOS",
+            "missing_information": [],
+            "investigation_complete": true
+          }
+        }
+      ]
+    },
+    {
+      "step": 10,
+      "type": "final_report",
+      "report": {
+        "order_id": "ORD-1008",
+        "issue_type": "INSUFFICIENT_INVENTORY",
+        "summary": "Order ORD-1008 is held at WH-DAL due to a 10-unit shortfall of SKU-303; the other line item has ample stock. The order has not shipped yet and the promised delivery date is 2026-03-17.",
+        "evidence": [
+          "get_order_details: ORD-1008 fulfillment_status PENDING_FULFILLMENT at WH-DAL; promised_delivery_date 2026-03-17; ship_by_date 2026-03-16; is_past_promised_date false.",
+          "check_inventory: SKU-303 at WH-DAL available 20 (on_hand 22, reserved 2) vs ordered 30 \u2014 shortfall 10.",
+          "check_inventory: SKU-606 at WH-DAL available 250 (on_hand 250, reserved 0) vs ordered 100 \u2014 sufficient stock.",
+          "find_alternative_stock: SKU-303 required_quantity 10; WH-BOS available 50 can_cover_required_quantity true (WH-ATL 6 false; WH-CHI 5 false)."
+        ],
+        "cause_category": "STOCK_SHORTAGE",
+        "contributing_causes": [],
+        "likely_cause": "Insufficient available stock of SKU-303 at WH-DAL (20 available vs 30 ordered), leaving a 10-unit shortfall that prevents fulfillment.",
+        "cause_status": "confirmed",
+        "uncertainties": [
+          "Whether a transfer from WH-BOS can arrive in time to meet the 2026-03-17 promised date is unknown (no transfer transit times provided).",
+          "Customer approval for a partial shipment is not recorded in the available data."
+        ],
+        "recommended_actions": [
+          {
+            "action": "TRANSFER_STOCK",
+            "details": "Initiate an immediate transfer of 10 units of SKU-303 from WH-BOS to WH-DAL to cover the shortfall (find_alternative_stock: WH-BOS available 50, can_cover_required_quantity true; check_inventory: shortage of 10 at WH-DAL)."
+          },
+          {
+            "action": "SHIP_PARTIAL",
+            "details": "Ship what is available from WH-DAL now to minimize delay: 20 units of SKU-303 and 100 units of SKU-606 (check_inventory shows availability). Confirm with customer if partials are acceptable."
+          },
+          {
+            "action": "NOTIFY_CUSTOMER",
+            "details": "Inform Woodgrove Clinic that the order will be split due to a 10-unit shortage of SKU-303 at WH-DAL and provide a revised ETA for the remaining 10 units after the WH-BOS transfer (cite check_inventory shortage and transfer plan)."
+          }
+        ],
+        "recommendation": "Transfer 10 units of SKU-303 from WH-BOS to WH-DAL, ship the available items now as a partial, and notify the customer with the revised plan and ETA.",
+        "recommended_source_warehouse": "WH-BOS",
+        "missing_information": [],
+        "investigation_complete": true
+      },
+      "model_action_names": [
+        "TRANSFER_STOCK",
+        "SHIP_PARTIAL",
+        "NOTIFY_CUSTOMER"
+      ]
+    }
+  ],
+  "final_report": {
+    "order_id": "ORD-1008",
+    "issue_type": "INSUFFICIENT_INVENTORY",
+    "summary": "Order ORD-1008 is held at WH-DAL due to a 10-unit shortfall of SKU-303; the other line item has ample stock. The order has not shipped yet and the promised delivery date is 2026-03-17.",
+    "evidence": [
+      "get_order_details: ORD-1008 fulfillment_status PENDING_FULFILLMENT at WH-DAL; promised_delivery_date 2026-03-17; ship_by_date 2026-03-16; is_past_promised_date false.",
+      "check_inventory: SKU-303 at WH-DAL available 20 (on_hand 22, reserved 2) vs ordered 30 \u2014 shortfall 10.",
+      "check_inventory: SKU-606 at WH-DAL available 250 (on_hand 250, reserved 0) vs ordered 100 \u2014 sufficient stock.",
+      "find_alternative_stock: SKU-303 required_quantity 10; WH-BOS available 50 can_cover_required_quantity true (WH-ATL 6 false; WH-CHI 5 false)."
+    ],
+    "cause_category": "STOCK_SHORTAGE",
+    "contributing_causes": [],
+    "likely_cause": "Insufficient available stock of SKU-303 at WH-DAL (20 available vs 30 ordered), leaving a 10-unit shortfall that prevents fulfillment.",
+    "cause_status": "confirmed",
+    "uncertainties": [
+      "Whether a transfer from WH-BOS can arrive in time to meet the 2026-03-17 promised date is unknown (no transfer transit times provided).",
+      "Customer approval for a partial shipment is not recorded in the available data."
+    ],
+    "recommended_actions": [
+      {
+        "action": "TRANSFER_STOCK",
+        "details": "Initiate an immediate transfer of 10 units of SKU-303 from WH-BOS to WH-DAL to cover the shortfall (find_alternative_stock: WH-BOS available 50, can_cover_required_quantity true; check_inventory: shortage of 10 at WH-DAL)."
+      },
+      {
+        "action": "SHIP_PARTIAL",
+        "details": "Ship what is available from WH-DAL now to minimize delay: 20 units of SKU-303 and 100 units of SKU-606 (check_inventory shows availability). Confirm with customer if partials are acceptable."
+      },
+      {
+        "action": "NOTIFY_CUSTOMER",
+        "details": "Inform Woodgrove Clinic that the order will be split due to a 10-unit shortage of SKU-303 at WH-DAL and provide a revised ETA for the remaining 10 units after the WH-BOS transfer (cite check_inventory shortage and transfer plan)."
+      }
+    ],
+    "recommendation": "Transfer 10 units of SKU-303 from WH-BOS to WH-DAL, ship the available items now as a partial, and notify the customer with the revised plan and ETA.",
+    "recommended_source_warehouse": "WH-BOS",
+    "missing_information": [],
+    "investigation_complete": true
+  },
+  "verification": {
+    "overall": "PASS",
+    "checks": [
+      {
+        "name": "model_submitted_report",
+        "status": "pass",
+        "detail": "report submitted via submit_report"
+      },
+      {
+        "name": "order_looked_up",
+        "status": "pass",
+        "detail": "get_order_details succeeded for ORD-1008"
+      },
+      {
+        "name": "ids_grounded",
+        "status": "pass",
+        "detail": "all IDs in the report appear in tool results"
+      },
+      {
+        "name": "dates_grounded",
+        "status": "pass",
+        "detail": "all factual dates in the report appear in tool results"
+      },
+      {
+        "name": "issue_supported_by_evidence",
+        "status": "pass",
+        "detail": "check_inventory showed available < ordered for SKU-303@WH-DAL (20)"
+      },
+      {
+        "name": "cause_supported_by_evidence",
+        "status": "pass",
+        "detail": "check_inventory showed a shortage"
+      },
+      {
+        "name": "transfer_recommendation_supported",
+        "status": "pass",
+        "detail": "WH-BOS has enough available stock to cover the shortfall (database confirmed)"
+      },
+      {
+        "name": "actions_supported_by_evidence",
+        "status": "pass",
+        "detail": "3 action(s), each with the evidence it needs"
+      },
+      {
+        "name": "drafts_match_recommendations",
+        "status": "skip",
+        "detail": "drafting tools were not offered in this run"
+      },
+      {
+        "name": "approval_respected",
+        "status": "pass",
+        "detail": "nothing was executed; drafts stay pending for a human and the report claims no action was taken"
+      },
+      {
+        "name": "failure_honesty",
+        "status": "skip",
+        "detail": "no tool failures in this run"
+      },
+      {
+        "name": "matches_database",
+        "status": "pass",
+        "detail": "database says INSUFFICIENT_INVENTORY, report says INSUFFICIENT_INVENTORY"
+      },
+      {
+        "name": "cause_matches_database",
+        "status": "pass",
+        "detail": "database says STOCK_SHORTAGE, report says STOCK_SHORTAGE"
+      },
+      {
+        "name": "actions_appropriate",
+        "status": "pass",
+        "detail": "required met 1/1"
+      }
+    ],
+    "reference": {
+      "order_id": "ORD-1008",
+      "fulfillment_status": "PENDING_FULFILLMENT",
+      "past_promise": false,
+      "short_items": [
+        {
+          "sku": "SKU-303",
+          "required": 30,
+          "available": 20,
+          "shortfall": 10
+        }
+      ],
+      "viable_sources": {
+        "SKU-303": [
+          "WH-BOS"
+        ]
+      },
+      "issue_type": "INSUFFICIENT_INVENTORY",
+      "cause_category": "STOCK_SHORTAGE",
+      "acceptable_issue_types": [
+        "INSUFFICIENT_INVENTORY"
+      ],
+      "acceptable_causes": [
+        "STOCK_SHORTAGE"
+      ],
+      "expected_actions": {
+        "required_any_of": [
+          [
+            "TRANSFER_STOCK"
+          ]
+        ],
+        "allowed": [
+          "EXPEDITE_REPLENISHMENT",
+          "NOTIFY_CUSTOMER",
+          "SHIP_PARTIAL",
+          "TRANSFER_STOCK"
+        ]
+      }
+    },
+    "tool_errors_seen": "[]"
+  }
+}
