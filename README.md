@@ -290,10 +290,10 @@ These controls reduce the risk of unsupported conclusions and unauthorized actio
 
 ## Team
 
-| Member | Contributions (from [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md) and commit history) |
+| Member | Contributions |
 |---|---|
-| **Shivakumar Hassan Lokesh** | Fictional database and schema extensions; the five investigation tools; tool registry, validation and fault injection; report schema and new report values; verifier and scoring checks; scenario definitions, including the 9 hard scenarios; tests for tools, verifier, classification, drafting and approvals; documentation. |
-| **Nishchay Linge Gowda** | LLM providers, including Ollama; agent loop and drafting integration; human-approval workflow, execution and audit log; `actions` CLI and Approvals tab; web app; evaluation harness, live model runs and comparison reports; launch and packaging scripts. |
+| **Shivakumar Hassan Lokesh** | Agentic AI tool engineering; LLM evaluation and independent verification framework; evidence grounding and structured output validation; evaluation metrics and scenario scoring; advanced scenario engineering; tool orchestration support, argument validation and fault injection; database design and schema extensions; automated testing for agent reliability, classification, drafting and approval workflows; technical documentation.|
+| **Nishchay Linge Gowda** | Agent orchestration and multi-provider LLM integration; human-in-the-loop approval framework; action drafting and controlled execution; append-only audit logging; evaluation harness and multi-model benchmarking; interactive web application and visualization; command-line interface; live-model experimentation; application launch and packaging. |
 
 Both members shared scenario selection, result review and the final presentation.
 
