@@ -295,15 +295,12 @@ These controls reduce the risk of unsupported conclusions and unauthorized actio
 | **Shivakumar Hassan Lokesh** | Agentic AI tool engineering; LLM evaluation and independent verification framework; evidence grounding and structured output validation; evaluation metrics and scenario scoring; advanced scenario engineering; tool orchestration support, argument validation and fault injection; database design and schema extensions; automated testing for agent reliability, classification, drafting and approval workflows; technical documentation.|
 | **Nishchay Linge Gowda** | Agent orchestration and multi-provider LLM integration; human-in-the-loop approval framework; action drafting and controlled execution; append-only audit logging; evaluation harness and multi-model benchmarking; interactive web application and visualization; command-line interface; live-model experimentation; application launch and packaging. |
 
-Both members shared scenario selection, result review and the final presentation.
 
 ## Academic context
 
 - **Institution:** Northeastern University
 - **Course:** CSYE 7374, Agentic AI, Fall 2026
 - **Project:** Final team project, extending the team's earlier mini project (an investigation-only agent evaluated on 13 scenarios) with human-approved actions, hard scenarios and a multi-model evaluation
-
-**AI-assistance disclosure:** the initial implementation was generated with an AI coding assistant. The team then ran it with real models, reviewed it, and revised the prompt, report schema, verifier and web app based on the results, as documented in [docs/CONTRIBUTIONS.md](docs/CONTRIBUTIONS.md).
 
 ## License
 
